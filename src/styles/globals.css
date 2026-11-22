@@ -474,6 +474,288 @@ html[data-theme='dark'] {
     line-height: 1.4;
     color: rgb(var(--muted));
   }
+
+  /* Draft marker: copy the owner has not signed off (src/data/signal-path-copy.ts) */
+  .draft-tag {
+    display: inline-block;
+    margin-left: 0.35em;
+    padding: 0 0.35em;
+    border: 1px dashed rgb(var(--accent));
+    border-radius: 4px;
+    color: rgb(var(--accent));
+    font-size: 0.6875rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-transform: none;
+    vertical-align: 0.15em;
+    white-space: nowrap;
+  }
+
+  /* Stage filter: the count line above the project list */
+  .filter-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+    min-height: 44px;
+    padding: 0.25rem 0;
+    border-top: 1px solid rgb(var(--accent));
+    border-bottom: 1px solid rgb(var(--line));
+    font-size: 0.9375rem;
+  }
+
+  .filter-status-clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 0.25rem;
+    color: rgb(var(--accent));
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--accent) / 0.4);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .filter-status-clear:hover {
+    text-decoration-color: rgb(var(--accent));
+  }
+
+  /* Signal path (home hero): six stages on one wave, research to users */
+  .signal-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .signal-top {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 4rem;
+      align-items: end;
+    }
+  }
+
+  .signal-path {
+    position: relative;
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .signal-path {
+      margin-top: 3.5rem;
+    }
+  }
+
+  .signal-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .signal-rail {
+    fill: none;
+    stroke: rgb(var(--line-strong));
+    stroke-width: 0.7;
+    stroke-dasharray: 2 3;
+  }
+
+  .signal-sig {
+    fill: none;
+    stroke: rgb(var(--accent));
+    stroke-width: 1.25;
+    opacity: 0.9;
+  }
+
+  .signal-stages {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .signal-stage {
+    display: grid;
+    grid-template-columns: 44px max-content minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 0.5rem;
+    width: 100%;
+    min-height: 64px;
+    padding: 0.5rem 0;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--ink));
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .signal-node {
+    display: grid;
+    grid-row: 1 / span 2;
+    align-self: center;
+    justify-self: center;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgb(var(--line-strong));
+    border-radius: 50%;
+    background: rgb(var(--surface));
+    transition: border-color 200ms;
+  }
+
+  .signal-node::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgb(var(--accent));
+    transform: scale(0);
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .signal-stage:hover .signal-node,
+  .signal-stage[aria-pressed='true'] .signal-node {
+    border-color: rgb(var(--accent));
+  }
+
+  .signal-stage[aria-pressed='true'] .signal-node::after {
+    transform: scale(1);
+  }
+
+  .signal-label {
+    font-family: var(--font-serif), 'Iowan Old Style', Georgia, serif;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    transition: color 200ms;
+  }
+
+  .signal-stage:hover .signal-label,
+  .signal-stage[aria-pressed='true'] .signal-label {
+    color: rgb(var(--accent));
+  }
+
+  .signal-count {
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--muted));
+  }
+
+  .signal-fact {
+    grid-column: 2 / -1;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: rgb(var(--muted));
+  }
+
+  @media (min-width: 900px) {
+    .signal-stages {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+
+    .signal-stage {
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-rows: 44px auto auto;
+      align-content: start;
+      padding: 0 0 0.5rem;
+    }
+
+    .signal-node {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      justify-self: start;
+      margin-left: 1px;
+    }
+
+    .signal-fact {
+      grid-column: 1 / -1;
+      margin-top: 0.35rem;
+    }
+
+    .signal-label {
+      font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    }
+  }
+
+  .signal-detail {
+    min-height: 4.75rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(var(--line));
+    font-size: 0.9375rem;
+  }
+
+  .signal-traces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .signal-traces li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+  }
+
+  .signal-traces a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .signal-many {
+    display: none;
+  }
+
+  /* More names than fit a phone: show a link to the list instead of the names */
+  @media (max-width: 767px) {
+    .signal-traces[data-many] {
+      display: none;
+    }
+
+    .signal-many {
+      display: block;
+    }
+  }
+
+  .signal-trace {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  .signal-trace i {
+    width: 7px;
+    height: 7px;
+    border: 1px solid rgb(var(--line-strong));
+    border-radius: 50%;
+  }
+
+  .signal-trace i.is-on {
+    border-color: rgb(var(--ink));
+    background: rgb(var(--ink));
+  }
+
+  .signal-trace i.is-hit {
+    border-color: rgb(var(--accent));
+    background: rgb(var(--accent));
+  }
 }
 
 /* ============================================================

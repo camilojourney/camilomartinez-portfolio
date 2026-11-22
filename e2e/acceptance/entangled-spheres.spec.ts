@@ -143,8 +143,8 @@ test.describe('Entangled Bloch spheres (Concept 4) on home page', () => {
     const firstOutcome = await status.textContent();
     expect(firstOutcome).toMatch(/A \|0⟩, B \|1⟩|A \|1⟩, B \|0⟩/);
 
-    // Keyboard focus via Tab shows a visible cobalt focus ring, and Arrow/Enter controls work
-    await page.getByLabel('At a glance').getByRole('link', { name: /juancamilomabe@gmail\.com/i }).focus();
+    // The last control before the spheres is the hero's GitHub link. Keyboard focus via Tab shows a visible cobalt focus ring, and Arrow/Enter controls work
+    await page.locator('section[aria-labelledby="hero-heading"]').getByRole('link', { name: 'GitHub' }).focus();
     await page.keyboard.press('Tab');
     await expect(button).toBeFocused();
     const outlineStyle = await button.evaluate((el) => getComputedStyle(el).outlineStyle);
@@ -326,7 +326,7 @@ test.describe('Entangled Bloch spheres (Concept 4) on home page', () => {
     const held = await vectorOffsets(widget);
     await page.clock.runFor(1500);
     expect(await vectorOffsets(widget)).toEqual(held);
-    await page.getByLabel('At a glance').getByRole('link', { name: /juancamilomabe@gmail\.com/i }).focus();
+    await page.locator('section[aria-labelledby="hero-heading"]').getByRole('link', { name: 'GitHub' }).focus();
     await page.clock.runFor(1000);
     expect(Math.abs((await vectorOffsets(widget))[0].y)).toBeLessThan(38);
     await page.keyboard.up('ArrowRight');

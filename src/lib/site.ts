@@ -4,7 +4,11 @@ export const baseUrl =
 
 /** Public contact and profile links. One owner for every page, footer and the chat fallback. */
 export const EMAIL = 'juancamilomabe@gmail.com';
-export const MAILTO = `mailto:${EMAIL}?subject=AI%20Engineer%20Opportunity`;
+/** Host of this site. A link to any other host, subdomains included, leaves the site. */
+export const SITE_HOST = 'camilomartinez.co';
+/** One owner for every mail link: the subject is always encoded the same way. */
+export const mailtoWithSubject = (subject: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
+export const MAILTO = mailtoWithSubject('AI Engineer Opportunity');
 export const LINKEDIN = 'https://www.linkedin.com/in/camilomartinez-ai/';
 export const GITHUB = 'https://github.com/camilojourney';
 export const X_PROFILE = 'https://x.com/camilojourney';
