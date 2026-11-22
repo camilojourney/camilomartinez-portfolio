@@ -8,7 +8,7 @@ const vectorOffsets = (widget: Locator) => widget.locator('line.entangled-vec').
 );
 
 test.describe('Entangled Bloch spheres (Concept 4) on home page', () => {
-  test('renders inline in Selected work header on desktop, animates over time, and makes no WHOOP requests', async ({ page }) => {
+  test('renders in the home hero on desktop, full width between the claim and the call to action, animates over time, and makes no WHOOP requests', async ({ page }) => {
     const whoopRequests: string[] = [];
     const errors: string[] = [];
     page.on('request', (req) => {
@@ -23,26 +23,32 @@ test.describe('Entangled Bloch spheres (Concept 4) on home page', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    const widget = page.getByTestId('entangled-bloch-spheres');
+    const hero = page.locator('section[aria-labelledby="hero-heading"]');
+    const widget = hero.getByTestId('entangled-bloch-spheres');
     await widget.scrollIntoViewIfNeeded();
     await expect(widget).toBeVisible();
 
     const button = widget.getByRole('button');
-    const heading = page.getByRole('heading', { name: 'Selected work', exact: true });
-    const caption = page.getByText('Production systems, research to deployment', { exact: true });
+    const heading = hero.getByRole('heading', { name: 'Camilo Martinez', level: 1 });
+    const lede = hero.locator('.lede');
+    const email = hero.getByRole('link', { name: 'Email me', exact: true });
 
-    const [headBox, btnBox, capBox] = await Promise.all([
+    const [headBox, ledeBox, btnBox, emailBox] = await Promise.all([
       heading.boundingBox(),
+      lede.boundingBox(),
       button.boundingBox(),
-      caption.boundingBox(),
+      email.boundingBox(),
     ]);
     expect(headBox).not.toBeNull();
+    expect(ledeBox).not.toBeNull();
     expect(btnBox).not.toBeNull();
-    expect(capBox).not.toBeNull();
+    expect(emailBox).not.toBeNull();
 
-    // Desktop 3-column layout: heading | spheres | caption
-    expect(btnBox!.x).toBeGreaterThan(headBox!.x + headBox!.width - 2);
-    expect(capBox!.x).toBeGreaterThan(btnBox!.x + btnBox!.width - 2);
+    // Desktop hero: claim, then the pair across the full content width, then the call to action
+    expect(btnBox!.y).toBeGreaterThanOrEqual(ledeBox!.y + ledeBox!.height);
+    expect(emailBox!.y).toBeGreaterThanOrEqual(btnBox!.y + btnBox!.height);
+    expect(Math.abs(btnBox!.x - headBox!.x)).toBeLessThanOrEqual(1);
+    expect(btnBox!.width).toBeGreaterThanOrEqual(1100);
     expect(Math.round(btnBox!.height)).toBe(120);
 
     // Spheres render at 80px diameter (r = 40) on desktop
@@ -63,29 +69,30 @@ test.describe('Entangled Bloch spheres (Concept 4) on home page', () => {
     expect(errors).toEqual([]);
   });
 
-  test('stays visible and stacks under Selected work below 600px with 60px spheres and zero overflow', async ({ page }) => {
+  test('stays visible and stacks under the hero claim below 600px with 60px spheres and zero overflow', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/');
       await page.waitForLoadState('networkidle');
 
-      const widget = page.getByTestId('entangled-bloch-spheres');
+      const hero = page.locator('section[aria-labelledby="hero-heading"]');
+      const widget = hero.getByTestId('entangled-bloch-spheres');
       await widget.scrollIntoViewIfNeeded();
       await expect(widget).toBeVisible();
 
-      const heading = page.getByRole('heading', { name: 'Selected work', exact: true });
+      const lede = hero.locator('.lede');
       const button = widget.getByRole('button');
 
-      const [headBox, btnBox] = await Promise.all([
-        heading.boundingBox(),
+      const [ledeBox, btnBox] = await Promise.all([
+        lede.boundingBox(),
         button.boundingBox(),
       ]);
-      expect(headBox).not.toBeNull();
+      expect(ledeBox).not.toBeNull();
       expect(btnBox).not.toBeNull();
 
-      // Stacked vertically below Selected work heading, 96px tall, 60px diameter spheres
-      expect(btnBox!.y).toBeGreaterThanOrEqual(headBox!.y + headBox!.height);
+      // Stacked vertically below the lede, 96px tall, 60px diameter spheres
+      expect(btnBox!.y).toBeGreaterThanOrEqual(ledeBox!.y + ledeBox!.height);
       expect(Math.round(btnBox!.height)).toBe(96);
       expect(btnBox!.width).toBeGreaterThanOrEqual(width - 48);
 
@@ -143,8 +150,8 @@ test.describe('Entangled Bloch spheres (Concept 4) on home page', () => {
     const firstOutcome = await status.textContent();
     expect(firstOutcome).toMatch(/A \|0⟩, B \|1⟩|A \|1⟩, B \|0⟩/);
 
-    // The last control before the spheres is the hero's GitHub link. Keyboard focus via Tab shows a visible cobalt focus ring, and Arrow/Enter controls work
-    await page.locator('section[aria-labelledby="hero-heading"]').getByRole('link', { name: 'GitHub' }).focus();
+    // The hero text above the pair has no links, so the control before the spheres is the last one in the header. Keyboard focus via Tab shows a visible cobalt focus ring, and Arrow/Enter controls work
+    await page.locator('header').first().locator('a, button').last().focus();
     await page.keyboard.press('Tab');
     await expect(button).toBeFocused();
     const outlineStyle = await button.evaluate((el) => getComputedStyle(el).outlineStyle);
@@ -326,7 +333,7 @@ test.describe('Entangled Bloch spheres (Concept 4) on home page', () => {
     const held = await vectorOffsets(widget);
     await page.clock.runFor(1500);
     expect(await vectorOffsets(widget)).toEqual(held);
-    await page.locator('section[aria-labelledby="hero-heading"]').getByRole('link', { name: 'GitHub' }).focus();
+    await page.locator('section[aria-labelledby="hero-heading"]').getByRole('link', { name: 'Email me', exact: true }).focus();
     await page.clock.runFor(1000);
     expect(Math.abs((await vectorOffsets(widget))[0].y)).toBeLessThan(38);
     await page.keyboard.up('ArrowRight');

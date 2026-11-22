@@ -152,6 +152,18 @@ export function shortestAngleDelta(from: number, to: number): number {
   return wrapped < -Math.PI ? wrapped + tau : wrapped
 }
 
+/**
+ * Within this angle of |0⟩ or |1⟩ the vector reads as vertical and idle drift cannot be seen: the
+ * tip moves by less than its own radius. Pointer steering lands in this band, not on the exact
+ * pole, whenever the pointer leaves from within about a pixel of a sphere's centre.
+ */
+const POLE_CAPTURE_RAD = 0.1
+
+/** Whether idle drift should ease this state back to the resting tilt instead of spinning it in place. */
+export function isAtPole(theta: number): boolean {
+  return theta <= POLE_CAPTURE_RAD || theta >= Math.PI - POLE_CAPTURE_RAD
+}
+
 export function steerFromPointer(
   pointerX: number,
   pointerY: number,

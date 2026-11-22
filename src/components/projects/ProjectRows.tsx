@@ -1,11 +1,7 @@
-'use client'
-
 import Link from 'next/link'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
-import { projects, type ProjectMeta, type ProjectStatus } from '@/data/projects'
-import { projectsAt, stagesOf, type StageId } from '@/data/signal-path'
-import { StageFilterStatus, useStageFilter } from './stage-filter'
+import type { ProjectMeta, ProjectStatus } from '@/data/projects'
 
 const statusLabel: Record<ProjectStatus, string> = {
   live: 'Live',
@@ -103,7 +99,7 @@ function TopicList({
 
 function FeatureRow({ p }: { p: ProjectMeta }) {
   return (
-    <article id={`p-${p.slug}`} className="scroll-mt-32 grid gap-8 py-10 first:pt-0 md:grid-cols-2 md:items-center md:gap-16 md:py-14">
+    <article className="grid gap-8 py-10 first:pt-0 md:grid-cols-2 md:items-center md:gap-16 md:py-14">
       <div>
         <span className={`status ${p.status === 'live' ? 'status-live' : ''}`}>{statusLabel[p.status]}</span>
         <ProjectTitle p={p} className="title-md mt-3" />
@@ -120,7 +116,7 @@ function FeatureRow({ p }: { p: ProjectMeta }) {
 
 function IndexRow({ p }: { p: ProjectMeta }) {
   return (
-    <article id={`p-${p.slug}`} className="scroll-mt-32 grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-5 md:grid-cols-12 md:gap-8 md:py-6">
+    <article className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-5 md:grid-cols-12 md:gap-8 md:py-6">
       <Thumb p={p} sizes="(min-width: 768px) 12vw, 5rem" className="self-start md:col-span-2" />
       <div className="md:col-span-3">
         <ProjectTitle p={p} className="title-sm" />
@@ -137,61 +133,30 @@ function IndexRow({ p }: { p: ProjectMeta }) {
   )
 }
 
-/** Which of a section's projects stay under the picked stage. */
-function keepStage(items: ProjectMeta[], stage: StageId | null): ProjectMeta[] {
-  return stage ? items.filter((p) => stagesOf(p).includes(stage)) : items
-}
-
-/** What a section with nothing left says: where the matches went. */
-function emptyStageNote(stage: StageId | null): string {
-  const elsewhere = stage ? projectsAt(stage, projects).length : 0
-  if (elsewhere === 0) return 'Nothing matches this stage yet.'
-  return `No selected work at this stage. ${elsewhere} ${elsewhere === 1 ? 'project matches' : 'projects match'} below.`
-}
-
-/**
- * One section of the project list. It keeps the projects on the stage picked in the hero, so the
- * list, the count line and the hero control always agree. With no stage picked, or outside a
- * StageFilterProvider, every project shows.
- */
+/** One section of the project list: its heading, then every project in it as a row. */
 export function ProjectSection({
   items,
   variant,
   headingId,
   className,
   head,
-  showStatus,
-  hideWhenEmpty,
 }: {
   items: ProjectMeta[]
   variant: 'feature' | 'index'
   headingId: string
   className: string
   head: ReactNode
-  /** Put the count line above the heading. Only the first section does. */
-  showStatus?: boolean
-  /** Drop the whole section, heading included, when no project in it matches. */
-  hideWhenEmpty?: boolean
 }) {
-  const { stage } = useStageFilter()
-  const visible = keepStage(items, stage)
-  if (hideWhenEmpty && visible.length === 0) return null
-
   const Row = variant === 'feature' ? FeatureRow : IndexRow
 
   return (
     <section className={className} aria-labelledby={headingId}>
-      {showStatus && <StageFilterStatus />}
       {head}
-      {visible.length > 0 ? (
-        <div className="row-list">
-          {visible.map((p) => (
-            <Row key={p.slug} p={p} />
-          ))}
-        </div>
-      ) : (
-        <p className="body-muted py-5 text-[0.9375rem]">{emptyStageNote(stage)}</p>
-      )}
+      <div className="row-list">
+        {items.map((p) => (
+          <Row key={p.slug} p={p} />
+        ))}
+      </div>
     </section>
   )
 }

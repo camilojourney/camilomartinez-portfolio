@@ -40,9 +40,9 @@ header row rather than behind a hamburger menu.
 
 ## Interactive Quantum Pair
 
-The home page's Selected work heading includes two linked Bloch spheres (A and
-B) and a travelling wave. This browser-only illustration has no live WHOOP
-feed and does not appear on `/projects`.
+The home page's hero shows two linked Bloch spheres (A and B) and a travelling
+wave, between the opening claim and the Email me button. This browser-only
+illustration has no live WHOOP feed and does not appear on `/projects`.
 
 - Move the pointer near either sphere to steer it; its partner stays opposite
   and the wave swells. Focus the pair and use arrow keys to rotate A.
@@ -53,7 +53,7 @@ feed and does not appear on `/projects`.
   After a measurement's brief hold, idle states ease away from the poles and
   resume drifting, even while the pair remains focused.
 
-On narrow screens the pair stacks under the heading at full width and remains
+On narrow screens the pair stacks under the hero text at full width and remains
 interactive. With `prefers-reduced-motion`, the wave and idle drift stay still;
 steering jumps directly to the new state, and measurement still works.
 

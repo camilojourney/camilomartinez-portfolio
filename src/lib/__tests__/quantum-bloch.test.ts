@@ -6,6 +6,7 @@ import {
   computeBlochLayout,
   formatBlochReadout,
   formatMeasurementTally,
+  isAtPole,
   measureSingletPair,
   projectBlochVector,
   shortestAngleDelta,
@@ -133,6 +134,34 @@ describe('pointer steering, measurement, and readout formatting', () => {
     const farMidpoint = steerFromPointer(300, layout.cy, layout)
     expect(farMidpoint.pointerNear).toBe(false)
     expect(farMidpoint.swell).toBe(0)
+  })
+
+  it('treats a state within a tenth of a radian of |0⟩ or |1⟩ as at the pole, so idle drift can leave it', () => {
+    expect(isAtPole(0)).toBe(true)
+    expect(isAtPole(Math.PI)).toBe(true)
+    // Both sides of the boundary, at each pole.
+    expect(isAtPole(0.1)).toBe(true)
+    expect(isAtPole(0.11)).toBe(false)
+    expect(isAtPole(Math.PI - 0.1)).toBe(true)
+    expect(isAtPole(Math.PI - 0.11)).toBe(false)
+    expect(isAtPole(Math.PI / 2)).toBe(false)
+    // The resting tilt that idle drift returns to must not count as a pole, or it would never settle.
+    expect(isAtPole(INITIAL_BLOCH_STATE.theta)).toBe(false)
+  })
+
+  it('counts a pointer that leaves half a pixel off a sphere centre as at the pole', () => {
+    const layout = computeBlochLayout(736, 120)
+    const offCentreA = steerFromPointer(layout.spheres[0].cx, layout.cy + 0.5, layout)
+    expect(offCentreA.theta).toBeGreaterThan(0)
+    expect(isAtPole(offCentreA.theta)).toBe(true)
+
+    const offCentreB = steerFromPointer(layout.spheres[1].cx + 0.5, layout.cy, layout)
+    expect(offCentreB.theta).toBeLessThan(Math.PI)
+    expect(isAtPole(offCentreB.theta)).toBe(true)
+
+    // A pointer a third of the way out from the centre steers to a state idle drift leaves alone.
+    const steered = steerFromPointer(layout.spheres[0].cx + layout.radius / 3, layout.cy, layout)
+    expect(isAtPole(steered.theta)).toBe(false)
   })
 
   it('measures singlet pairs with Born probabilities and always opposite outcomes', () => {

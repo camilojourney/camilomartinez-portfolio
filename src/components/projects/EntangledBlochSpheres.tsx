@@ -10,6 +10,7 @@ import {
   computeBlochLayout,
   formatBlochReadout,
   formatMeasurementTally,
+  isAtPole,
   measureSingletPair,
   projectBlochVector,
   shortestAngleDelta,
@@ -177,7 +178,7 @@ function advanceBlochFrame(
 
   state.phase += dt * WAVE_SPEED_RAD_PER_SEC
   if (!state.pointerNear && state.heldArrowKeys.size === 0 && state.heldUntil === 0) {
-    if (state.tTheta === 0 || state.tTheta === Math.PI) {
+    if (isAtPole(state.tTheta)) {
       state.tTheta = INITIAL_BLOCH_STATE.theta
     }
     state.tPhi += dt * IDLE_DRIFT_RAD_PER_SEC
