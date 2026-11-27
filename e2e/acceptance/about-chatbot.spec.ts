@@ -64,17 +64,43 @@ test.describe('About page says what the profile says', () => {
     await expect(page.getByRole('heading', { name: 'About Camilo' })).toBeInViewport();
   });
 
-  test('uses the profile identity and none of the retired claims', async ({ page }) => {
+  test('states the profile facts with none of the retired claims', async ({ page }) => {
     await page.goto('/about');
     const main = page.locator('main');
-    await expect(main).toContainText(
-      'AI evaluation and implementation analyst who designs tests for AI workflows, measures their quality, and puts human review in the loop.',
-    );
+    // The home page already opens with the identity line, so About does not repeat it.
+    await expect(main).not.toContainText('AI evaluation and implementation analyst who designs tests');
     await expect(main).toContainText('Open to AI evaluation, implementation and deployment roles');
     await expect(main).toContainText('Universidad Industrial de Santander');
     for (const retired of [/Applied AI/i, /46 papers/i, /Astoria/i, /production/i, /real people use/i, /2018/]) {
       await expect(main).not.toContainText(retired);
     }
+  });
+
+  test('the facts block starts on the same edge as the Timeline column below it', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/about');
+    const left = (locator: import('@playwright/test').Locator) => locator.evaluate((el) => el.getBoundingClientRect().left);
+    const facts = await left(page.locator('main header dl'));
+    const timeline = await left(page.getByRole('heading', { name: 'Timeline', exact: true }));
+    expect(Math.abs(facts - timeline)).toBeLessThan(1);
+  });
+
+  test('the story and the working rules read as the owner corrected them', async ({ page }) => {
+    await page.goto('/about');
+    const main = page.locator('main');
+    await expect(main).toContainText(
+      'Syncloom turns one written idea into posts in English or Spanish. Nothing is published until I approve the exact version, so a draft I edit needs my approval again. Its first version also scored every post with LLM judges and rubrics before it reached me.',
+    );
+    await expect(main.getByRole('heading', { name: 'Autonomous when it is safe', exact: true })).toBeVisible();
+    await expect(main).toContainText(
+      "I let a workflow run on its own once it passes its tests, and keep a person's approval on the steps where a mistake would matter.",
+    );
+    for (const replaced of [/approval belongs to the exact draft/i, /Human review in the loop/, /Nothing goes out until a person/i]) {
+      await expect(main).not.toContainText(replaced);
+    }
+    await expect(main.locator('.panel')).toContainText(
+      'Hey! Ask me about Camilo: his skills, his story, what he built, what he enjoys doing, or what he is looking for.',
+    );
   });
 
   test('the site is titled Camilo Martinez', async ({ page }) => {

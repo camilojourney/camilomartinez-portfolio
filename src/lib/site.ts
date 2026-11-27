@@ -16,7 +16,7 @@ export const X_PROFILE = 'https://x.com/camilojourney';
  * footer, the page titles and the chat fallback read them here so they cannot drift apart.
  */
 export const SITE_NAME = board.copy.name;
-export const IDENTITY = board.copy.lede.replace(/<\/?em>/g, '');
+export const IDENTITY = board.copy.lede;
 /** The short form of the identity, for titles: the role without what it does. */
 export const ROLE = IDENTITY.split(' who ')[0] ?? IDENTITY;
 export const OPEN_TO = board.copy.caption;

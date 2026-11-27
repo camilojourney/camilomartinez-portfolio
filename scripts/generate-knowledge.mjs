@@ -11,7 +11,7 @@ const knowledgeFiles = [
 
 // The review board owns how the owner names and describes himself, as it does for every page.
 const board = JSON.parse(readFileSync(join('src/data', 'board.json'), 'utf8'));
-const identity = [`# ${board.copy.name}`, board.copy.lede.replace(/<\/?em>/g, ''),
+const identity = [`# ${board.copy.name}`, board.copy.lede,
   `${board.copy.caption}, ${board.copy.captionTail}.`].join('\n');
 
 const projectNotes = board.projects

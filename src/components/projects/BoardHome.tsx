@@ -15,7 +15,7 @@ export default function BoardHome() {
   const tips=entangledTips(INITIAL_BLOCH_STATE,c.stages.length)
   const {pathRef,svgRef,railRef,sigRef,nodeRefs,hover}=useSignalWave(index)
   return <section className="board-home" aria-label="Stage path">
-    <div className="bh-intro"><div><h1 className="display">{c.name}</h1><p className="lede">{c.lede.split(/(<em>.*?<\/em>)/).map((s,i)=>s.startsWith('<em>')?<em key={i}>{s.slice(4,-5)}</em>:s)}</p></div><div><h2 className="title-lg">{c.headline}</h2><p className="body-muted mt-3">{c.pitch}</p></div></div>
+    <div className="bh-intro"><div><h1 className="display">{c.name}</h1><p className="lede">{c.lede}</p></div><div><h2 className="title-lg">{c.headline}</h2><p className="body-muted mt-3">{c.pitch}</p></div></div>
     <p className="board-kicker path-label">{c.pathLabel}</p>
     <div className="board-path" ref={pathRef}><svg ref={svgRef} aria-hidden="true" className="bp-wave"><path ref={railRef} className="rail"/><path ref={sigRef} className="signal"/></svg>
     <ol aria-label={c.pathLabel}>{c.stages.map((s,i)=><li key={s.id}><button type="button" aria-pressed={index===i} onClick={()=>pick(index===i?-1:i)} onPointerEnter={()=>hover(i)} onPointerLeave={()=>hover(-1)}>

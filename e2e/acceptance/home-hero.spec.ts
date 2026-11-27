@@ -42,3 +42,12 @@ test('the spheres turn on their own when motion is allowed', async ({ page }) =>
   const before = await directions(page);
   await expect.poll(async () => (await directions(page)).filter((d, i) => d !== before[i]).length).toBe(5);
 });
+
+test('the opening line reads in one typeface, with no slanted phrases', async ({ page }) => {
+  await page.goto('/');
+  const lede = page.getByRole('region', { name: 'Stage path' }).locator('.lede');
+  await expect(lede).toHaveText(
+    'AI evaluation and implementation analyst who designs tests for AI workflows, measures their quality, and puts human review in the loop.',
+  );
+  await expect(lede.locator('em')).toHaveCount(0);
+});

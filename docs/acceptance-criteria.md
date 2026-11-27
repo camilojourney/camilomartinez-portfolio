@@ -79,7 +79,8 @@ Given the user navigates to /about
 When the page loads
 Then the page title is "About | Camilo Martinez" and the header reads "Camilo Martinez"
 And the page stays at the top instead of scrolling down to its chat
-And the opening line is the owner's profile identity line, with no retired claim (Applied AI Engineer, 46 papers, Astoria)
+And it does not repeat the home page's opening line, and carries no retired claim (Applied AI Engineer, 46 papers, Astoria)
+And the facts block starts on the same left edge as the Timeline column below it
 
 ---
 

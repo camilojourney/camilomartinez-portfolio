@@ -166,7 +166,7 @@ export default function Chat() {
                         className="rounded-full border border-line flex-shrink-0"
                     />
                     <div className="bg-surface-2 rounded-2xl rounded-tl-md p-4 max-w-sm">
-                        <p className="text-[14px] leading-relaxed">Hey! Ask me about Camilo: his skills, his story, what he built, or what he is looking for.</p>
+                        <p className="text-[14px] leading-relaxed">Hey! Ask me about Camilo: his skills, his story, what he built, what he enjoys doing, or what he is looking for.</p>
                     </div>
                 </div>
 

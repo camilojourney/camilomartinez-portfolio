@@ -1,7 +1,7 @@
 import PageShell from '@/components/shared/page-shell'
 import ScrollReveal from '@/components/shared/scroll-reveal'
 import { SKILLS } from '@/data/profile'
-import { IDENTITY, LINKEDIN, MAILTO, OPEN_TO, PLACE } from '@/lib/site'
+import { LINKEDIN, MAILTO, OPEN_TO, PLACE } from '@/lib/site'
 import Chat from './chat'
 
 /**
@@ -48,7 +48,7 @@ const timeline = [
 
 const values = [
     { title: 'The pass rule comes first', desc: 'I set the pass rule before the results come in, and I say so when a product does not pass.' },
-    { title: 'Human review in the loop', desc: 'Nothing goes out until a person has approved the exact version. An edit is not permission to publish.' },
+    { title: 'Autonomous when it is safe', desc: 'I let a workflow run on its own once it passes its tests, and keep a person\'s approval on the steps where a mistake would matter.' },
     { title: 'Documentation before code', desc: 'I write each project\'s vision and specs, direct AI coding agents to build it, and test the result.' },
     { title: 'Honest about gaps', desc: 'I do not perform expertise I do not have. If I do not know something, I say so, then I go learn it.' },
 ]
@@ -57,12 +57,12 @@ export default function AboutPage() {
     return (
         <PageShell currentPage="about" maxWidth="wide">
             {/* Hero */}
-            <header className="rise-in grid gap-8 border-b border-line pb-12 md:grid-cols-12 md:gap-12 md:pb-16">
-                <div className="md:col-span-8">
+            {/* Same columns and gap as the story and timeline below, so the facts sit above the timeline. */}
+            <header className="rise-in grid gap-8 border-b border-line pb-12 md:grid-cols-12 md:gap-16 md:pb-16">
+                <div className="md:col-span-7">
                     <h1 className="display">About Camilo</h1>
-                    <p className="lede mt-6">{IDENTITY}</p>
                 </div>
-                <dl className="facts self-end md:col-span-4">
+                <dl className="facts self-end md:col-span-5">
                     <dt>Based in</dt>
                     <dd>New York, NY</dd>
                     <dt>Education</dt>
@@ -94,7 +94,7 @@ export default function AboutPage() {
                                 With <strong>Invoz</strong>, I worked on speech recognition from the speaker&apos;s point of view: can I dictate into the app I already use, and which sounds make me harder to understand?
                             </p>
                             <p>
-                                In the first version of <strong>Syncloom</strong>, I used judges and rubrics to score posts before review. In the Rust version, approval belongs to the exact draft. An edit is not permission to publish.
+                                <strong>Syncloom</strong> turns one written idea into posts in English or Spanish. Nothing is published until I approve the exact version, so a draft I edit needs my approval again. Its first version also scored every post with LLM judges and rubrics before it reached me.
                             </p>
                             <p>
                                 I build these with AI coding agents. I write the vision and the specs, review what the agents produce and add human review before anything goes out.
