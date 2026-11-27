@@ -1,28 +1,31 @@
 import { Metadata } from 'next'
 import PageShell from '@/components/shared/page-shell'
-import { baseUrl, EMAIL, GITHUB, LINKEDIN, MAILTO, X_PROFILE } from '@/lib/site'
+import { baseUrl, EMAIL, GITHUB, IDENTITY, LINKEDIN, MAILTO, OPEN_TO, PLACE, SITE_NAME, X_PROFILE } from '@/lib/site'
+
+const CONTACT_DESCRIPTION = `Get in touch with ${SITE_NAME}. ${IDENTITY} ${OPEN_TO}, ${PLACE}.`
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Get in touch with Juan Camilo Martinez. Applied AI Engineer in NYC, open to AI Engineer roles in audio/speech ML and multi-agent systems.',
+  description: CONTACT_DESCRIPTION,
   openGraph: {
-    title: 'Contact | Juan Camilo Martinez',
-    description: 'Applied AI Engineer in NYC. Open to AI Engineer roles in audio/speech ML and multi-agent systems.',
+    title: `Contact | ${SITE_NAME}`,
+    description: CONTACT_DESCRIPTION,
     url: `${baseUrl}/contact`,
     images: [{ url: `${baseUrl}/og?title=${encodeURIComponent('Get in Touch')}` }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact | Juan Camilo Martinez',
-    description: 'Applied AI Engineer in NYC. Open to AI Engineer roles in audio/speech ML and multi-agent systems.',
+    title: `Contact | ${SITE_NAME}`,
+    description: CONTACT_DESCRIPTION,
   },
 }
 
+/** Each line restates the owner's public profile; add nothing the profile does not say. */
 const bring = [
-  { label: 'Production AI', detail: 'Speech ML and agent systems that real users depend on, not demos.' },
-  { label: '46 papers', detail: 'Synthesized into one 11-dimension speech scoring pipeline.' },
-  { label: 'Multi-agent systems', detail: 'Orchestration, event buses, guardrails and observability in production.' },
-  { label: 'New York City', detail: 'Available immediately. Open to US remote.' },
+  { label: 'AI evaluation', detail: 'Tests and benchmarks for AI workflows, scored with rubrics and LLM judges before human review.' },
+  { label: 'Implementation', detail: 'A workflow mapped into steps, the AI that runs it configured and tested, the APIs connected and failures made visible.' },
+  { label: 'Data analysis', detail: 'Operating data in SQL and Python, KPIs, dashboards and decisions. MS in Business Analytics, Baruch College.' },
+  { label: 'New York City', detail: 'Available immediately. On site, hybrid or US remote.' },
 ]
 
 export default function ContactPage() {
@@ -32,8 +35,7 @@ export default function ContactPage() {
         <div className="md:col-span-7">
           <h1 className="display">Let&apos;s talk</h1>
           <p className="lede mt-6">
-            Seeking <em>Applied AI Engineer</em> roles in audio/speech ML, multi-agent systems, and production AI.
-            Email is the fastest way to reach me.
+            {OPEN_TO}. Email is the fastest way to reach me.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={MAILTO} className="btn-primary">

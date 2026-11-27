@@ -14,7 +14,7 @@ Each scenario follows **Given-When-Then**:
 
 ## 1. Board shelf and stage path (AC-001 through AC-010)
 
-Given the home page, selecting any of the five stuck points exposes that stage's advice, project(s) and contact action. Selecting the same point restores the idle hint. The signal holds still under reduced motion.
+Given the home page, selecting any of the five stuck points exposes that stage's advice, project(s) and contact action. Selecting the same point restores the idle hint. The five spheres each point a different way; when motion is allowed they turn on their own, and steering one with the mouse moves all five. The signal and the spheres hold still under reduced motion.
 
 Given the Projects page, the shelf shows exactly Invoz, Syncloom, Pilaster, Personal Fitness Analytics System, Job Tracker and Elucy in that order. Each opens its own story and displays the chosen artwork with the board's alt text. Syncloom has a public source mark; no other board entry does. Earlier verified case studies remain available by direct URL rather than as shelf entries.
 
@@ -77,7 +77,9 @@ Then the user is on /projects
 
 Given the user navigates to /about
 When the page loads
-Then "Juan Camilo Martinez" text is visible
+Then the page title is "About | Camilo Martinez" and the header reads "Camilo Martinez"
+And the page stays at the top instead of scrolling down to its chat
+And the opening line is the owner's profile identity line, with no retired claim (Applied AI Engineer, 46 papers, Astoria)
 
 ---
 
@@ -141,7 +143,7 @@ Then a chat interface or chatbot component is visible
 Given the user opens the chatbot and the chat API is unavailable or its response stream is incomplete
 When the user sends a message
 Then the chatbot states that the AI service is temporarily unavailable
-And it states that Camilo is open to Applied AI Engineer roles in NYC, including remote or hybrid teams
+And it states that Camilo is open to AI evaluation, implementation and deployment roles in NYC, including remote or hybrid teams
 And it provides a working email link to juancamilomabe@gmail.com
 And it does not display a partial answer or duplicate the fallback message
 And it offers to retry the last question without including the failed exchange in conversation history

@@ -28,11 +28,12 @@ export default function Chat() {
     const messagesEndRef = useRef<null | HTMLDivElement>(null);
     const [animatingMessageIds, setAnimatingMessageIds] = useState<Set<number>>(new Set());
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
-
-    useEffect(scrollToBottom, [messages]);
+    // Keep the newest message in view inside the chat box. The page itself must never move: on
+    // load there is no message yet, and scrolling the page here dragged /about down to the chat.
+    useEffect(() => {
+        const box = messagesEndRef.current?.parentElement;
+        if (messages.length && box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+    }, [messages]);
 
     const getBotResponse = (question: string): string => {
         const q = question.toLowerCase().trim();

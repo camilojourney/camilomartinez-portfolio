@@ -112,7 +112,7 @@ export default async function Blog({ params }: PageProps) {
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
               '@type': 'Person',
-              name: 'Juan Camilo Martinez',
+              name: 'Camilo Martinez',
             },
           }),
         }}

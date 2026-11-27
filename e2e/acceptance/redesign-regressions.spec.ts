@@ -32,7 +32,7 @@ for (const key of ['Enter', 'Space']) {
 
 test('keyboard activation of the teaser still opens chat', async ({ page }) => {
   await page.goto('/');
-  const teaser = page.getByRole('button', { name: /Built a speech ML pipeline from 46 papers/ });
+  const teaser = page.getByRole('button', { name: /Ask how I test AI workflows/ });
   await teaser.focus();
   await teaser.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();

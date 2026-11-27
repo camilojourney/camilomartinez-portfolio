@@ -4,13 +4,17 @@ import {
   antipodeState,
   buildEntanglementWavePath,
   computeBlochLayout,
+  entangledStates,
   formatBlochReadout,
   formatMeasurementTally,
   isAtPole,
   measureSingletPair,
+  pointerState,
   projectBlochVector,
+  sharedStateFor,
   shortestAngleDelta,
   steerFromPointer,
+  turnGroup,
 } from '@/lib/quantum-bloch'
 
 describe('quantum-bloch layout and geometry', () => {
@@ -241,5 +245,103 @@ describe('pointer steering, measurement, and readout formatting', () => {
     expect(multiple).toBe(
       'Pair 3: A |1⟩, B |0⟩ (P(A=0) was 19%). 3 pairs measured, opposite every time.',
     )
+  })
+})
+
+describe('a group of entangled spheres', () => {
+  const tips = (shared: { theta: number; phi: number }, count: number) =>
+    entangledStates(shared, count).map((s) => projectBlochVector(0, 0, 28, s.theta, s.phi))
+
+  it('points every sphere a different way', () => {
+    for (const count of [2, 5, 6]) {
+      const group = tips(INITIAL_BLOCH_STATE, count)
+      expect(group).toHaveLength(count)
+      for (let a = 0; a < count; a += 1) {
+        for (let b = a + 1; b < count; b += 1) {
+          // More than the tip's own width apart, so the difference can be seen.
+          expect(Math.hypot(group[a]!.x - group[b]!.x, group[a]!.y - group[b]!.y)).toBeGreaterThan(7)
+        }
+      }
+    }
+  })
+
+  it('moves every sphere when the shared state moves', () => {
+    const before = tips({ theta: 0.9, phi: 0.2 }, 5)
+    const after = tips({ theta: 0.9, phi: 0.9 }, 5)
+    for (let i = 0; i < 5; i += 1) {
+      expect(Math.hypot(before[i]!.x - after[i]!.x, before[i]!.y - after[i]!.y)).toBeGreaterThan(1)
+    }
+  })
+
+  it('keeps the first sphere on the shared state and gives none for an empty group', () => {
+    expect(entangledStates({ theta: 0.9, phi: -0.6 }, 5)[0]).toEqual({ theta: 0.9, phi: -0.6 })
+    expect(entangledStates(INITIAL_BLOCH_STATE, 0)).toEqual([])
+  })
+
+  it('finds the shared state that puts one chosen sphere on a wanted state', () => {
+    const wanted = { theta: 1.3, phi: 2.1 }
+    for (const index of [0, 1, 2, 3, 4]) {
+      const member = entangledStates(sharedStateFor(wanted, index, 5), 5)[index]!
+      const got = projectBlochVector(0, 0, 28, member.theta, member.phi)
+      const want = projectBlochVector(0, 0, 28, wanted.theta, wanted.phi)
+      expect(got.x).toBeCloseTo(want.x, 6)
+      expect(got.y).toBeCloseTo(want.y, 6)
+    }
+  })
+})
+
+describe('steering a sphere with the pointer', () => {
+  it('stands the vector up at the centre and lays it toward a far pointer', () => {
+    expect(pointerState(0, 0, 40).theta).toBe(0)
+    const right = pointerState(200, 0, 40)
+    expect(right.theta).toBeCloseTo(Math.PI)
+    expect(right.phi).toBeCloseTo(0)
+    expect(pointerState(0, 44, 40).theta).toBeCloseTo(Math.PI / 2)
+    expect(pointerState(0, 44, 40).phi).toBeCloseTo(Math.PI / 2)
+  })
+
+  it('gives the two-sphere layout the same answer as before', () => {
+    const layout = computeBlochLayout(600, 120)
+    const near = steerFromPointer(layout.spheres[0].cx + 30, layout.cy - 20, layout)
+    const direct = pointerState(30, -20, layout.radius)
+    expect(near.theta).toBeCloseTo(direct.theta)
+    expect(near.phi).toBeCloseTo(direct.phi)
+  })
+})
+
+describe('how a group of spheres moves over time', () => {
+  const start = { theta: 0.9, phi: 0 }
+  const run = (frames: number, steer: { theta: number; phi: number } | null, still: boolean) => {
+    let motion = { shared: start, clock: 0, arrived: false }
+    for (let i = 0; i < frames; i += 1) motion = turnGroup(motion.shared, motion.clock, steer, 1 / 60, 0.14, still)
+    return motion
+  }
+
+  it('turns steadily when left alone: about a tenth of a turn each second, tilt kept off the poles', () => {
+    const after = run(60, null, false)
+    expect(after.shared.phi).toBeCloseTo(0.6, 2)
+    expect(after.shared.theta).toBeGreaterThan(0.6)
+    expect(after.shared.theta).toBeLessThan(1.2)
+  })
+
+  it('holds still under reduced motion', () => {
+    expect(run(60, null, true).shared).toEqual(start)
+  })
+
+  it('eases toward the pointer and says when it has arrived', () => {
+    const steer = { theta: 1.6, phi: 2 }
+    const first = run(1, steer, false)
+    expect(first.arrived).toBe(false)
+    expect(first.shared.theta).toBeGreaterThan(0.9)
+    expect(first.shared.theta).toBeLessThan(1.6)
+    const later = run(120, steer, false)
+    expect(later.arrived).toBe(true)
+    expect(later.shared.theta).toBeCloseTo(1.6, 2)
+    expect(later.shared.phi).toBeCloseTo(2, 2)
+  })
+
+  it('jumps straight to the pointer under reduced motion', () => {
+    const steer = { theta: 1.6, phi: 2 }
+    expect(run(1, steer, true)).toEqual({ shared: steer, clock: 0, arrived: true })
   })
 })

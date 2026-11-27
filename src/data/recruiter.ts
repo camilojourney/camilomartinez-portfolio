@@ -1,7 +1,8 @@
-import { EMAIL } from '@/lib/site';
+import { EMAIL, OPEN_TO } from '@/lib/site';
 
 export const RECRUITER_FACTS = {
-  targetRoles: 'Applied AI Engineer roles',
+  // The board's caption reads "Open to <roles>"; the chat sentence supplies its own "open to".
+  targetRoles: OPEN_TO.replace(/^Open to /, ''),
   location: 'NYC',
   workModes: 'remote/hybrid teams',
   email: EMAIL,

@@ -1,7 +1,8 @@
 /**
- * Pure geometry, state, and measurement math for the Concept 4 entangled Bloch spheres.
- * Sphere A shows (theta, phi); sphere B always shows the antipode (pi - theta, phi + pi)
- * representing a singlet entangled pair.
+ * Pure geometry, state, and measurement math for entangled Bloch spheres.
+ * A pair: sphere A shows (theta, phi) and sphere B always shows the antipode (pi - theta, phi + pi),
+ * a singlet. A group: every sphere shows one shared state turned by its own fixed angle
+ * (`entangledStates`), so no two point the same way and moving one moves them all.
  */
 
 export interface BlochAngles {
@@ -106,6 +107,26 @@ export function antipodeState(theta: number, phi: number): BlochAngles {
   }
 }
 
+/**
+ * The states of a group of `count` entangled spheres. Sphere i is the shared state turned by
+ * i / count of a full turn around the vertical axis, and every second sphere is flipped to the
+ * other hemisphere, so neighbours point opposite ways. For two spheres this is the antipode pair.
+ */
+export function entangledStates(shared: BlochAngles, count: number): BlochAngles[] {
+  return Array.from({ length: Math.max(0, count) }, (_, i) => ({
+    theta: i % 2 ? Math.PI - shared.theta : shared.theta,
+    phi: shared.phi + (i * Math.PI * 2) / count,
+  }))
+}
+
+/** The shared state that makes sphere `index` of a group show `wanted`: the inverse of `entangledStates`. */
+export function sharedStateFor(wanted: BlochAngles, index: number, count: number): BlochAngles {
+  return {
+    theta: index % 2 ? Math.PI - wanted.theta : wanted.theta,
+    phi: wanted.phi - (index * Math.PI * 2) / count,
+  }
+}
+
 export function projectBlochVector(
   cx: number,
   cy: number,
@@ -145,6 +166,65 @@ export function buildEntanglementWavePath(
   return d
 }
 
+/** Length of a state vector drawn in a sphere of radius 40: its tip stays inside the outline. */
+export const GROUP_VECTOR_LENGTH = 32
+
+/** Where each sphere of a group draws its vector tip, around its own centre (0, 0). */
+export function entangledTips(shared: BlochAngles, count: number): ProjectedPoint[] {
+  return entangledStates(shared, count).map((s) => projectBlochVector(0, 0, GROUP_VECTOR_LENGTH, s.theta, s.phi))
+}
+
+/** One easing step of a shared state toward a target, turning the short way round. `ease` is the share closed. */
+function easeState(current: BlochAngles, target: BlochAngles, ease: number): BlochAngles {
+  return {
+    theta: current.theta + (target.theta - current.theta) * ease,
+    phi: current.phi + shortestAngleDelta(current.phi, target.phi) * ease,
+  }
+}
+
+/** Left alone, the shared state turns once round the vertical axis in about ten seconds, nodding as it goes. */
+const DRIFT_RAD_PER_SEC = 0.6
+const NOD_RAD = 0.25
+const NOD_RAD_PER_SEC = 0.5
+const ARRIVED_RAD = 0.002
+
+export interface GroupMotion {
+  shared: BlochAngles
+  /** Seconds the state has spent drifting; drives the nod. */
+  clock: number
+  /** Whether a steer has reached its target. True while drifting. */
+  arrived: boolean
+}
+
+/**
+ * Moves a group's shared state one frame of `dt` seconds: toward `steer` while a pointer holds it,
+ * else drifting round with a slow nod about the resting tilt. `ease` is the share of a gap closed.
+ * `still` is reduced motion: no drift, and a steer jumps instead of easing.
+ */
+export function turnGroup(
+  shared: BlochAngles,
+  clock: number,
+  steer: BlochAngles | null,
+  dt: number,
+  ease: number,
+  still: boolean,
+): GroupMotion {
+  if (steer) {
+    const next = still ? steer : easeState(shared, steer, ease)
+    const arrived =
+      Math.abs(next.theta - steer.theta) < ARRIVED_RAD &&
+      Math.abs(shortestAngleDelta(next.phi, steer.phi)) < ARRIVED_RAD
+    return { shared: next, clock, arrived }
+  }
+  if (still) return { shared, clock, arrived: true }
+  const rest = INITIAL_BLOCH_STATE.theta + NOD_RAD * Math.sin((clock + dt) * NOD_RAD_PER_SEC)
+  return {
+    shared: { theta: shared.theta + (rest - shared.theta) * ease, phi: shared.phi + dt * DRIFT_RAD_PER_SEC },
+    clock: clock + dt,
+    arrived: true,
+  }
+}
+
 /** Shortest signed angle from `from` to `to` in [-pi, pi]. */
 export function shortestAngleDelta(from: number, to: number): number {
   const tau = Math.PI * 2
@@ -164,6 +244,18 @@ export function isAtPole(theta: number): boolean {
   return theta <= POLE_CAPTURE_RAD || theta >= Math.PI - POLE_CAPTURE_RAD
 }
 
+/** How far from a sphere's centre, in radii, the pointer lays its vector over onto the far pole. */
+const STEER_REACH_RADII = 2.2
+
+/**
+ * The state a sphere takes when the pointer sits (dx, dy) pixels from its centre: upright under the
+ * pointer, leaning toward it as it moves away, fully over at `STEER_REACH_RADII` radii.
+ */
+export function pointerState(dx: number, dy: number, radius: number): BlochAngles {
+  const reach = Math.min(1, Math.hypot(dx, dy) / (radius * STEER_REACH_RADII))
+  return { theta: reach * Math.PI, phi: Math.atan2(dy, dx) }
+}
+
 export function steerFromPointer(
   pointerX: number,
   pointerY: number,
@@ -178,11 +270,9 @@ export function steerFromPointer(
 
   const nearA = dA < dB
   const targetSphere = nearA ? sphereA : sphereB
-  const angle = Math.atan2(pointerY - layout.cy, pointerX - targetSphere.cx)
-  const dist = Math.min(1, Math.hypot(pointerX - targetSphere.cx, pointerY - layout.cy) / (layout.radius * 2.2))
-
-  const theta = nearA ? dist * Math.PI : Math.PI - dist * Math.PI
-  const phi = nearA ? angle : angle + Math.PI
+  const steered = pointerState(pointerX - targetSphere.cx, pointerY - layout.cy, layout.radius)
+  // Steering sphere B sets the pair through its antipode.
+  const { theta, phi } = nearA ? steered : antipodeState(steered.theta, steered.phi)
 
   return { theta, phi, swell, pointerNear }
 }

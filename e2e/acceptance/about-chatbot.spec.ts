@@ -4,7 +4,7 @@ test.describe('About & Chatbot', () => {
   test('AC-018: About page loads', async ({ page }) => {
     await page.goto('/about');
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveTitle(/Juan Camilo Martinez/);
+    await expect(page).toHaveTitle(/^About \| Camilo Martinez$/);
     await expect(page.getByRole('heading', { name: 'About Camilo' })).toBeVisible();
   });
 
@@ -44,12 +44,55 @@ test.describe('About & Chatbot', () => {
     await input.press('Enter');
 
     await expect(chatWidget).toContainText(/AI service is unavailable|AI service.*temporarily unavailable/i);
-    await expect(chatWidget).toContainText(/open to Applied AI Engineer roles/i);
+    await expect(chatWidget).toContainText(/open to AI evaluation, implementation and deployment roles/i);
     await expect(chatWidget).toContainText(/NYC|New York/i);
     await expect(chatWidget).toContainText(/remote\/hybrid|remote or hybrid|hybrid.*remote/i);
 
     const emailLink = chatWidget.getByRole('link', { name: /juancamilomabe@gmail\.com/i });
     await expect(emailLink).toHaveAttribute('href', /^mailto:juancamilomabe@gmail\.com(?:\?|$)/);
+  });
+});
+
+test.describe('About page says what the profile says', () => {
+  test('opens at the top, not scrolled down to the chat', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/about');
+    await page.waitForLoadState('networkidle');
+    // The chat used to pull the page down to itself about a second after load.
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('heading', { name: 'About Camilo' })).toBeInViewport();
+  });
+
+  test('uses the profile identity and none of the retired claims', async ({ page }) => {
+    await page.goto('/about');
+    const main = page.locator('main');
+    await expect(main).toContainText(
+      'AI evaluation and implementation analyst who designs tests for AI workflows, measures their quality, and puts human review in the loop.',
+    );
+    await expect(main).toContainText('Open to AI evaluation, implementation and deployment roles');
+    await expect(main).toContainText('Universidad Industrial de Santander');
+    for (const retired of [/Applied AI/i, /46 papers/i, /Astoria/i, /production/i, /real people use/i, /2018/]) {
+      await expect(main).not.toContainText(retired);
+    }
+  });
+
+  test('the site is titled Camilo Martinez', async ({ page }) => {
+    await page.goto('/about');
+    await expect(page.getByRole('link', { name: 'Camilo Martinez, home' })).toHaveText('Camilo Martinez');
+    await expect(page.getByRole('contentinfo')).not.toContainText('Juan Camilo');
+  });
+});
+
+test.describe('Contact page', () => {
+  test('What I bring comes from the profile', async ({ page }) => {
+    await page.goto('/contact');
+    const bring = page.getByRole('region', { name: 'What I bring' });
+    await expect(bring).toContainText('AI evaluation');
+    await expect(bring).toContainText('rubrics and LLM judges');
+    for (const retired of [/Production AI/i, /46 papers/i, /Multi-agent/i, /Speech ML/i]) {
+      await expect(page.locator('main')).not.toContainText(retired);
+    }
   });
 });
 
@@ -59,7 +102,7 @@ test.describe('About Page Mobile', () => {
   test('AC-028: About page on mobile', async ({ page }) => {
     await page.goto('/about');
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveTitle(/Juan Camilo Martinez/);
+    await expect(page).toHaveTitle(/^About \| Camilo Martinez$/);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
   });

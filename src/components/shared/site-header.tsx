@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import ThemeToggle from './theme-toggle'
-import { MAILTO } from '@/lib/site'
+import { MAILTO, SITE_NAME } from '@/lib/site'
 
 export type NavPage =
   | 'home'
@@ -41,9 +41,9 @@ export default function SiteHeader({ currentPage = 'home' }: SiteHeaderProps) {
         <Link
           href="/"
           className="nav-focus-target font-serif text-[1.375rem] leading-none text-ink"
-          aria-label="Juan Camilo Martinez, home"
+          aria-label={`${SITE_NAME}, home`}
         >
-          Juan Camilo Martinez
+          {SITE_NAME}
         </Link>
 
         <nav aria-label="Primary" className="order-3 flex w-full gap-3 pt-1 text-[0.9375rem] md:order-2 md:ml-6 md:w-auto md:gap-5 md:pt-0">

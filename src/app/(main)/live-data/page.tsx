@@ -9,14 +9,14 @@ export const metadata: Metadata = {
     title: 'Live Health Data',
     description: 'Real-time fitness analytics from WHOOP: recovery scores, HRV trends, and resting heart rate, visualized live.',
     openGraph: {
-        title: 'Live Health Data | Juan Camilo Martinez',
+        title: 'Live Health Data | Camilo Martinez',
         description: 'Real-time fitness analytics from WHOOP: recovery, HRV, and resting heart rate.',
         url: `${baseUrl}/live-data`,
         images: [{ url: `${baseUrl}/og?title=${encodeURIComponent('Live Health Data')}` }],
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'Live Health Data | Juan Camilo Martinez',
+        title: 'Live Health Data | Camilo Martinez',
         description: 'Real-time fitness analytics from WHOOP: recovery, HRV, and resting heart rate.',
     },
 }

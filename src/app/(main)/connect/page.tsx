@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { ArrowDownToLine, ArrowUpRight, ContactRound, Instagram, Linkedin } from 'lucide-react'
-import { baseUrl, LINKEDIN } from '@/lib/site'
+import { baseUrl, IDENTITY, LINKEDIN, ROLE } from '@/lib/site'
 
 const profileLinks = [
   {
@@ -35,22 +35,20 @@ const profileLinks = [
 export const metadata: Metadata = {
   title: 'Connect',
   description:
-    'Connect with Juan Camilo Martinez on LinkedIn and Instagram.',
+    'Connect with Camilo Martinez on LinkedIn and Instagram.',
   alternates: {
     canonical: `${baseUrl}/connect`,
   },
   openGraph: {
-    title: 'Connect | Juan Camilo Martinez',
-    description:
-      'Applied AI engineer building workflow systems, agent orchestration, and evaluation-driven AI products.',
+    title: 'Connect | Camilo Martinez',
+    description: IDENTITY,
     url: `${baseUrl}/connect`,
     images: [{ url: `${baseUrl}/og?title=${encodeURIComponent('Connect with Camilo')}` }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Connect | Juan Camilo Martinez',
-    description:
-      'Applied AI engineer building workflow systems, agent orchestration, and evaluation-driven AI products.',
+    title: 'Connect | Camilo Martinez',
+    description: IDENTITY,
   },
 }
 
@@ -78,7 +76,7 @@ export default function ConnectPage() {
           <p className="caption mb-2">Quick connect</p>
           <h1 className="font-serif text-4xl text-ink">Camilo Martinez</h1>
           <p className="body-muted mx-auto mt-3 max-w-xs text-sm">
-            Applied AI engineer building workflow systems, agents, and evaluation-driven products.
+            {IDENTITY}
           </p>
         </div>
 
@@ -121,7 +119,7 @@ export default function ConnectPage() {
           })}
         </div>
 
-        <p className="caption mt-8 text-center text-xs">NYC · Applied AI · Business Analytics</p>
+        <p className="caption mt-8 text-center text-xs">New York City · {ROLE}</p>
       </section>
     </div>
   )

@@ -1,8 +1,9 @@
 import { ImageResponse } from 'next/og'
+import { ROLE } from '@/lib/site'
 
 export function GET(request: Request) {
   const url = new URL(request.url)
-  const title = url.searchParams.get('title') || 'Applied AI Engineer'
+  const title = url.searchParams.get('title') || ROLE
 
   return new ImageResponse(
     (

@@ -5,18 +5,18 @@ import { baseUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description: 'Technical writing on AI systems, speech ML, multi-agent architecture, and engineering practice by Juan Camilo Martinez.',
+  description: 'Writing on AI evaluation, implementation and engineering practice by Camilo Martinez.',
   openGraph: {
-    title: 'Blog | Juan Camilo Martinez',
-    description: 'Technical writing on AI systems, speech ML, multi-agent architecture, and engineering practice.',
+    title: 'Blog | Camilo Martinez',
+    description: 'Writing on AI evaluation, implementation and engineering practice.',
     url: `${baseUrl}/blog`,
     type: 'website',
     images: [{ url: `${baseUrl}/og?title=${encodeURIComponent('Technical Blog')}` }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blog | Juan Camilo Martinez',
-    description: 'Technical writing on AI systems, speech ML, multi-agent architecture, and engineering practice.',
+    title: 'Blog | Camilo Martinez',
+    description: 'Writing on AI evaluation, implementation and engineering practice.',
   },
   alternates: {
     types: {

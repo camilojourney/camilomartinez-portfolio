@@ -2,6 +2,14 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 import {
+  INITIAL_BLOCH_STATE,
+  entangledTips,
+  pointerState,
+  sharedStateFor,
+  turnGroup,
+  type BlochAngles,
+} from '@/lib/quantum-bloch'
+import {
   AMP_EASE_PER_FRAME,
   WAVE_SPEED_RAD_PER_SEC,
   buildRailPath,
@@ -11,7 +19,23 @@ import {
   type PathPoint,
 } from '@/lib/signal-path'
 
+/** A pointer within this many node radii of a sphere's centre steers it. */
+const STEER_RANGE_RADII = 2.6
+const fmt = (n: number) => n.toFixed(1)
+
+interface Arrow {
+  vec: SVGPathElement | null
+  tip: SVGCircleElement | null
+}
+
 interface WaveState {
+  /** The one state every sphere shows, each turned by its own fixed angle. */
+  shared: BlochAngles
+  /** Where the pointer is steering the shared state, or null while it drifts. */
+  steer: BlochAngles | null
+  clock: number
+  arrows: Arrow[]
+  radius: number
   points: PathPoint[]
   amps: number[]
   phase: number
@@ -24,8 +48,11 @@ interface WaveState {
 }
 
 /**
- * Draws the wave through the stage nodes and keeps it running only while it can be seen.
- * Under prefers-reduced-motion the wave holds still: the phase never advances and amplitude snaps.
+ * Draws the wave through the stage nodes and turns their entangled state vectors, and keeps both
+ * running only while they can be seen. Every sphere shows one shared state turned by its own angle,
+ * so a pointer steering one sphere moves them all.
+ * Under prefers-reduced-motion nothing moves on its own: the phase and the shared state hold still,
+ * and amplitude and steering snap instead of easing.
  */
 export function useSignalWave(picked: number) {
   const pathRef = useRef<HTMLDivElement | null>(null)
@@ -34,6 +61,11 @@ export function useSignalWave(picked: number) {
   const sigRef = useRef<SVGPathElement | null>(null)
   const nodeRefs = useRef<(HTMLSpanElement | null)[]>([])
   const wave = useRef<WaveState>({
+    shared: { ...INITIAL_BLOCH_STATE },
+    steer: null,
+    clock: 0,
+    arrows: [],
+    radius: 0,
     points: [],
     amps: [],
     phase: 0,
@@ -48,6 +80,11 @@ export function useSignalWave(picked: number) {
   const paint = useCallback(() => {
     const w = wave.current
     sigRef.current?.setAttribute('d', buildSignalPath(w.points, w.amps, w.phase))
+    entangledTips(w.shared, w.arrows.length).forEach((tip, i) => {
+      w.arrows[i]?.vec?.setAttribute('d', `M0 0L${fmt(tip.x)} ${fmt(tip.y)}`)
+      w.arrows[i]?.tip?.setAttribute('cx', fmt(tip.x))
+      w.arrows[i]?.tip?.setAttribute('cy', fmt(tip.y))
+    })
   }, [])
 
   const kick = useCallback(() => {
@@ -63,9 +100,12 @@ export function useSignalWave(picked: number) {
       const { amps, settled } = easeAmplitudes(w.amps, target, ease, w.still)
       w.amps = amps
       if (!w.still) w.phase += dt * WAVE_SPEED_RAD_PER_SEC
+      const turn = turnGroup(w.shared, w.clock, w.steer, dt, ease, w.still)
+      w.shared = turn.shared
+      w.clock = turn.clock
       paint()
       const travelling = !w.still && w.onScreen && !document.hidden
-      if (travelling || !settled) w.raf = requestAnimationFrame(step)
+      if (travelling || !settled || !turn.arrived) w.raf = requestAnimationFrame(step)
     }
     w.last = performance.now()
     w.raf = requestAnimationFrame(step)
@@ -95,14 +135,42 @@ export function useSignalWave(picked: number) {
       w.points = nodeRefs.current.flatMap((node) => {
         if (!node) return []
         const r = node.getBoundingClientRect()
+        w.radius = r.width / 2
         return [{ x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top }]
       })
+      w.arrows = nodeRefs.current.map((node) => ({
+        vec: node?.querySelector<SVGPathElement>('[data-vec]') ?? null,
+        tip: node?.querySelector<SVGCircleElement>('[data-tip]') ?? null,
+      }))
       railRef.current?.setAttribute('d', buildRailPath(w.points))
       if (w.amps.length !== w.points.length - 1) {
         w.amps = segmentAmplitudeTargets(w.points.length - 1, w.picked, w.hovered)
       }
       paint()
     }
+
+    // A mouse near a sphere leans that sphere toward it; the others follow through the shared state.
+    const onPointer = (event: PointerEvent) => {
+      const box = pathRef.current
+      if (!box || event.pointerType !== 'mouse') return
+      const base = box.getBoundingClientRect()
+      const x = event.clientX - base.left
+      const y = event.clientY - base.top
+      const reach = w.radius * STEER_RANGE_RADII
+      const near = w.points
+        .map((p, i) => ({ i, dx: x - p.x, dy: y - p.y }))
+        .filter((n) => Math.hypot(n.dx, n.dy) <= reach)
+        .sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0]
+      w.steer = near ? sharedStateFor(pointerState(near.dx, near.dy, w.radius), near.i, w.points.length) : null
+      kick()
+    }
+    const onPointerGone = () => {
+      w.steer = null
+      kick()
+    }
+    const pathBox = pathRef.current
+    pathBox?.addEventListener('pointermove', onPointer)
+    pathBox?.addEventListener('pointerleave', onPointerGone)
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const onMotion = () => {
@@ -134,6 +202,8 @@ export function useSignalWave(picked: number) {
       w.raf = 0
       resize?.disconnect()
       intersect?.disconnect()
+      pathBox?.removeEventListener('pointermove', onPointer)
+      pathBox?.removeEventListener('pointerleave', onPointerGone)
       motion.removeEventListener('change', onMotion)
       document.removeEventListener('visibilitychange', kick)
     }
@@ -141,5 +211,3 @@ export function useSignalWave(picked: number) {
 
   return { pathRef, svgRef, railRef, sigRef, nodeRefs, hover }
 }
-
-/** Six dots, one per stage: the stages this project covers, the picked one in blue. */

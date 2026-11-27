@@ -390,7 +390,7 @@ export default function ChatWidget() {
           >
             <X className="h-3.5 w-3.5" />
           </button>
-          Built a speech ML pipeline from 46 papers. Ask me about it.
+          Ask how I test AI workflows.
           <span
             aria-hidden
             className="absolute -bottom-[7px] right-[22px] h-0 w-0 border-l-[7px] border-r-[7px] border-t-[7px] border-l-transparent border-r-transparent border-t-ink"

@@ -39,24 +39,20 @@ OS color preference; if browser storage is unavailable, it starts in light mode.
 The Work, About, Blog, and Contact links stay visible on mobile, on a separate
 header row rather than behind a hamburger menu.
 
-## Interactive Quantum Pair
+## Entangled Stage Path
 
-The home page's hero shows two linked Bloch spheres (A and B) and a travelling
-wave, between the opening claim and the Email me button. This browser-only
-illustration has no live WHOOP feed and does not appear on `/projects`.
+The home page's stage path draws each of the five stuck points as a Bloch sphere,
+joined by a travelling wave. The five spheres share one state: each shows it
+turned by its own fixed angle, so no two vectors point the same way and they all
+move together. This browser-only illustration has no live WHOOP feed.
 
-- Move the pointer near either sphere to steer it; its partner stays opposite
-  and the wave swells. Focus the pair and use arrow keys to rotate A.
-- Click the pair or press Enter/Space to measure. The displayed `P(A=0)` gives
-  A's probability of yielding |0⟩; B always takes the opposite outcome. The matching
-  poles flash, with phase-aware state amplitudes and a measurement tally below.
-- When the pointer is away and no arrow keys are held, both states drift together.
-  After a measurement's brief hold, idle states ease away from the poles and
-  resume drifting, even while the pair remains focused.
+- Left alone, the shared state turns slowly, so every vector circles its sphere.
+- Move the mouse near a sphere to lean its vector toward the pointer; the other
+  four follow at once.
+- Picking or hovering a stuck point swells the wave on both sides of it.
 
-On narrow screens the pair stacks under the hero text at full width and remains
-interactive. With `prefers-reduced-motion`, the wave and idle drift stay still;
-steering jumps directly to the new state, and measurement still works.
+With `prefers-reduced-motion`, the wave and the vectors hold still, and steering
+jumps directly to the new state. The geometry lives in `src/lib/quantum-bloch.ts`.
 
 ## Workflow: Explore → Plan → Execute → Review
 

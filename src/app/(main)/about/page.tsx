@@ -1,18 +1,32 @@
 import PageShell from '@/components/shared/page-shell'
 import ScrollReveal from '@/components/shared/scroll-reveal'
-import { LINKEDIN, MAILTO } from '@/lib/site'
+import { IDENTITY, LINKEDIN, MAILTO, OPEN_TO, PLACE } from '@/lib/site'
 import Chat from './chat'
 
+/**
+ * Every fact on this page comes from the owner's public profile (identity, summary, experience,
+ * projects, education, skills). Add nothing here that the profile does not say.
+ */
 const timeline = [
     {
-        year: '2018',
-        title: 'Petroleum Engineering, Colombia',
-        description: 'Graduated. Learned to think in systems, constraints, and optimization under pressure.',
+        year: '2014 - 2021',
+        title: 'BS Petroleum Engineering',
+        description: 'Universidad Industrial de Santander, Colombia.',
     },
     {
-        year: '2022',
-        title: 'NYC, MS Business Analytics, Baruch',
-        description: 'Moved to New York with no safety net. Bartended four nights a week. Built ML projects every other waking hour.',
+        year: '2020 - 2021',
+        title: 'Data Research Analyst, Torre.ai',
+        description: 'Cleaned and validated professional-profile data for a recruiting marketplace and analyzed how users behaved on it.',
+    },
+    {
+        year: '2021 - 2023',
+        title: 'Co-Founder, CPS Technology',
+        description: 'Ran the store and ads for a Mercado Libre computer-accessories business that reached about US$4K in monthly sales.',
+    },
+    {
+        year: '2023 - 2026',
+        title: 'MS Business Analytics, Baruch College',
+        description: 'Zicklin School of Business, New York. CUNY Startups Accelerator, Spring 2024.',
     },
     {
         year: '2025 - 2026',
@@ -26,35 +40,35 @@ const timeline = [
     },
     {
         year: 'Now',
-        title: 'Production AI systems, still hungry',
-        description: 'Shipping audio ML, agent infrastructure, and full-stack applications from Queens. Looking for a team that builds things that matter.',
+        title: OPEN_TO,
+        description: `${PLACE}.`,
     },
 ]
 
 const skills = [
     {
-        title: 'Audio/Speech ML',
-        description: 'Whisper, wav2vec2, Parselmouth, Silero VAD. I built a production pronunciation scoring system, not a wrapper around an API.',
+        title: 'AI',
+        description: 'LLM evaluation, AI agents, prompt engineering, LangGraph, Langfuse, MCP, OpenAI API, Claude, Gemini, Hugging Face',
     },
     {
-        title: 'Multi-Agent Systems',
-        description: 'LangGraph orchestration, Redis event bus, health preflight, observability, silo isolation. I think about agent reliability the way SREs think about uptime.',
+        title: 'Build',
+        description: 'Python, SQL, API integration, Rust, TypeScript and JavaScript with AI coding agents (Claude Code, Codex, Cursor)',
     },
     {
-        title: 'Full-Stack & Data',
-        description: 'TypeScript, Next.js, FastAPI, PostgreSQL, Redis. I build the entire stack because waiting for someone else to unblock you is a luxury early-stage does not have.',
+        title: 'Data',
+        description: 'Excel, Google Sheets, Tableau, Power BI, Looker Studio, pandas, Postgres, BigQuery, dbt, Airflow',
     },
     {
-        title: 'Business-Aware Engineering',
-        description: 'MS in Business Analytics means I think about cost-per-inference and unit economics at the architecture stage. Not after launch.',
+        title: 'Cloud',
+        description: 'AWS (S3, Lambda, Kinesis), Google Cloud Run, Vercel, Docker, Git',
     },
 ]
 
 const values = [
-    { title: 'Systems over motivation', desc: 'I do not rely on feeling motivated. I build structures that produce output regardless: automated pipelines, daily commits, public accountability.' },
-    { title: 'Depth over breadth', desc: '46 papers for one feature. Agent orchestration for one system. I would rather master one hard problem than skim ten easy ones.' },
-    { title: 'Ship then measure', desc: 'Working software is the only credible argument. I ship first, measure impact, then iterate based on what actually happened, not what I imagined would happen.' },
-    { title: 'Honest about gaps', desc: 'I do not perform expertise I do not have. If I do not know something, I say so, then I go learn it. That is faster than pretending.' },
+    { title: 'The pass rule comes first', desc: 'I set the pass rule before the results come in, and I say so when a product does not pass.' },
+    { title: 'Human review in the loop', desc: 'Nothing goes out until a person has approved the exact version. An edit is not permission to publish.' },
+    { title: 'Documentation before code', desc: 'I write each project\'s vision and specs, direct AI coding agents to build it, and test the result.' },
+    { title: 'Honest about gaps', desc: 'I do not perform expertise I do not have. If I do not know something, I say so, then I go learn it.' },
 ]
 
 export default function AboutPage() {
@@ -64,18 +78,17 @@ export default function AboutPage() {
             <header className="rise-in grid gap-8 border-b border-line pb-12 md:grid-cols-12 md:gap-12 md:pb-16">
                 <div className="md:col-span-8">
                     <h1 className="display">About Camilo</h1>
-                    <p className="lede mt-6">
-                        Applied AI engineer. Immigrant. Runner. I build things that work and I do not stop until they ship.
-                    </p>
+                    <p className="lede mt-6">{IDENTITY}</p>
                 </div>
                 <dl className="facts self-end md:col-span-4">
                     <dt>Based in</dt>
-                    <dd>Astoria, Queens, New York</dd>
+                    <dd>New York, NY</dd>
                     <dt>Education</dt>
-                    <dd>MS Business Analytics, Baruch College; BS Petroleum Engineering</dd>
+                    <dd>MS Business Analytics, Baruch College; BS Petroleum Engineering, Universidad Industrial de Santander</dd>
                     <dt>Status</dt>
                     <dd>
-                        <span className="status status-live text-ink">Open to Applied AI Engineer roles</span>
+                        {/* The line wraps here, so the dot sits on its first line instead of the middle of the block. */}
+                        <span className="status status-live items-start text-ink before:mt-[0.4rem] before:shrink-0">{OPEN_TO}</span>
                     </dd>
                 </dl>
             </header>
@@ -87,10 +100,13 @@ export default function AboutPage() {
                         <h2 id="story-heading" className="title-lg">The real version</h2>
                         <div className="prose mt-6">
                             <p>
-                                I studied petroleum engineering in Colombia. Good at it, but knew I wanted something different. Moved to New York with a plan: get a master&apos;s degree, learn to build software, figure out the rest later.
+                                I studied petroleum engineering in Colombia. My first data job was at Torre.ai, a recruiting marketplace, where I cleaned and validated professional-profile data and analyzed how users behaved on it.
                             </p>
                             <p>
-                                &ldquo;Figure out the rest later&rdquo; turned out to mean bartending four nights a week at a cocktail bar in Manhattan while taking a full course load at Baruch. The other hours went to building things. Not tutorials. Not demos. <strong>Actual applications that real people use.</strong>
+                                Then I co-founded CPS Technology, a computer-accessories store on Mercado Libre that reached about US$4K in monthly sales. I ran the store and the ads, tested products with small ad budgets before buying stock, and reported sales, margin and ad spend to my co-founder, who planned inventory and logistics from it.
+                            </p>
+                            <p>
+                                In 2023 I started an MS in Business Analytics at Baruch College in New York and began building my own AI projects. <strong>I design AI products and test whether they work, with the pass rule set before the results come in, and I say so when they do not.</strong>
                             </p>
                             <p>
                                 With <strong>Invoz</strong>, I worked on speech recognition from the speaker&apos;s point of view: can I dictate into the app I already use, and which sounds make me harder to understand?
@@ -99,7 +115,7 @@ export default function AboutPage() {
                                 In the first version of <strong>Syncloom</strong>, I used judges and rubrics to score posts before review. In the Rust version, approval belongs to the exact draft. An edit is not permission to publish.
                             </p>
                             <p>
-                                I ship production systems and keep improving them. I run regularly, I am trying to hit every street in Astoria, and I am looking for a team where the bar is high and the problems are real.
+                                I build these with AI coding agents. I write the vision and the specs, review what the agents produce and add human review before anything goes out.
                             </p>
                         </div>
                     </section>
@@ -111,7 +127,7 @@ export default function AboutPage() {
                         <h2 id="timeline-heading" className="title-lg">Timeline</h2>
                         <ol className="row-list mt-6">
                             {timeline.map((item) => (
-                                <li key={item.year} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-4 py-4">
+                                <li key={item.title} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-4 py-4">
                                     <span className="pt-0.5 text-sm font-medium tabular-nums text-muted">{item.year}</span>
                                     <div>
                                         <h3 className="title-sm text-base">{item.title}</h3>
@@ -170,8 +186,8 @@ export default function AboutPage() {
             {/* CTA */}
             <ScrollReveal>
                 <section className="border-t border-line py-12 md:py-16" aria-labelledby="cta-heading">
-                    <h2 id="cta-heading" className="title-lg">Looking for Applied AI Engineer roles</h2>
-                    <p className="body-muted mt-3 max-w-xl">Available now. Based in New York City, open to US remote.</p>
+                    <h2 id="cta-heading" className="title-lg">{OPEN_TO}</h2>
+                    <p className="body-muted mt-3 max-w-xl">Available now. {PLACE}.</p>
                     <div className="mt-6 flex flex-wrap gap-3">
                         <a href={MAILTO} className="btn-primary">
                             Send email
