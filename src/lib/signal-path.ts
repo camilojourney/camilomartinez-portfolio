@@ -170,28 +170,35 @@ export function buildSignalPath(
   touches: readonly Touch[] = [],
 ): string {
   if (points.length < 2) return ''
-  let d = ''
+  const samples: string[] = []
   for (let i = 0; i < points.length - 1; i += 1) {
     const from = points[i]
     const to = points[i + 1]
     if (!from || !to) continue
-    const { x: x1, y: y1 } = from
-    const { x: x2, y: y2 } = to
-    const length = Math.hypot(x2 - x1, y2 - y1) || 1
-    const ux = (x2 - x1) / length
-    const uy = (y2 - y1) / length
-    const cycles = Math.max(MIN_CYCLES, Math.round(length / PX_PER_CYCLE))
-    const steps = Math.max(1, Math.ceil(length / SAMPLE_STEP_PX))
-    const lent = NEIGHBOUR_SHARE_PX * Math.max(touches[i - 1]?.grip ?? 0, touches[i + 1]?.grip ?? 0)
+    const amp = (amps[i] ?? 0) + lentAmplitude(touches, i)
     // Segment i > 0 starts on the node the previous segment ended on, so skip that duplicate sample.
-    for (let s = i === 0 ? 0 : 1; s <= steps; s += 1) {
-      const u = s / steps
-      const along = u * length
-      const resting = ((amps[i] ?? 0) + lent) * Math.sin(Math.PI * u) * Math.sin(u * cycles * 2 * Math.PI - phase)
-      const touch = touches[i]
-      const offset = touch ? touchedOffset(resting, touch, u, phase) : resting
-      d += `${d ? 'L' : 'M'}${fmt(x1 + ux * along - uy * offset)} ${fmt(y1 + uy * along + ux * offset)} `
-    }
+    samples.push(...segmentSamples(from, to, amp, phase, touches[i]).slice(i === 0 ? 0 : 1))
   }
-  return d.trimEnd()
+  return samples.map((xy, n) => `${n ? 'L' : 'M'}${xy}`).join(' ')
+}
+
+/** Amplitude the gripped segments either side lend to segment `i`. */
+function lentAmplitude(touches: readonly Touch[], i: number): number {
+  return NEIGHBOUR_SHARE_PX * Math.max(touches[i - 1]?.grip ?? 0, touches[i + 1]?.grip ?? 0)
+}
+
+/** One segment as "x y" samples, from its first node to its second inclusive. */
+function segmentSamples(from: PathPoint, to: PathPoint, amp: number, phase: number, touch?: Touch): string[] {
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
+  const ux = (to.x - from.x) / length
+  const uy = (to.y - from.y) / length
+  const cycles = Math.max(MIN_CYCLES, Math.round(length / PX_PER_CYCLE))
+  const steps = Math.max(1, Math.ceil(length / SAMPLE_STEP_PX))
+  return Array.from({ length: steps + 1 }, (_, s) => {
+    const u = s / steps
+    const along = u * length
+    const resting = amp * Math.sin(Math.PI * u) * Math.sin(u * cycles * 2 * Math.PI - phase)
+    const offset = touch ? touchedOffset(resting, touch, u, phase) : resting
+    return `${fmt(from.x + ux * along - uy * offset)} ${fmt(from.y + uy * along + ux * offset)}`
+  })
 }
