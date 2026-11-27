@@ -15,14 +15,14 @@ const timeline = [
         description: 'Moved to New York with no safety net. Bartended four nights a week. Built ML projects every other waking hour.',
     },
     {
-        year: '2023',
-        title: 'Invoz.ai, from papers to production',
-        description: 'Read 46 research papers. Built a speech ML pipeline that scores pronunciation across 11 dimensions. First time I felt like a real engineer.',
+        year: '2025 - 2026',
+        title: 'Invoz',
+        description: 'A Mac dictation app and speaking coach for people who want to be understood at work.',
     },
     {
-        year: '2024',
-        title: 'Holus, the systems problem',
-        description: 'Autonomous agents. Redis pub/sub. Silo isolation. Proved to myself that the hard part of AI is not the model. It is everything around it.',
+        year: '2025 - 2026',
+        title: 'Syncloom',
+        description: 'Turn an idea into a draft, keep its edit history and approve the exact version before it can post.',
     },
     {
         year: 'Now',
@@ -93,10 +93,10 @@ export default function AboutPage() {
                                 &ldquo;Figure out the rest later&rdquo; turned out to mean bartending four nights a week at a cocktail bar in Manhattan while taking a full course load at Baruch. The other hours went to building things. Not tutorials. Not demos. <strong>Actual applications that real people use.</strong>
                             </p>
                             <p>
-                                The project that changed everything was <strong>Invoz</strong>. I wanted to build a speech scoring system, so I read 46 research papers on audio processing and taught myself signal processing from scratch. That project became an 11-dimension pronunciation scorer running Whisper, wav2vec2, Parselmouth, and Silero VAD in production. It taught me that going genuinely deep on a hard problem is more valuable than being broadly familiar with easy ones.
+                                With <strong>Invoz</strong>, I worked on speech recognition from the speaker&apos;s point of view: can I dictate into the app I already use, and which sounds make me harder to understand?
                             </p>
                             <p>
-                                Then I built <strong>Holus</strong>, an autonomous agent system with Redis pub/sub, silo isolation, guardrails, and self-improvement loops. That project confirmed what I suspected: <strong>the hard problems in AI are not the models. They are the systems around them.</strong> Orchestration, reliability, observability, failure recovery. The stuff that does not make good Twitter threads but determines whether your system works at 3 AM.
+                                In the first version of <strong>Syncloom</strong>, I used judges and rubrics to score posts before review. In the Rust version, approval belongs to the exact draft. An edit is not permission to publish.
                             </p>
                             <p>
                                 I ship production systems and keep improving them. I run regularly, I am trying to hit every street in Astoria, and I am looking for a team where the bar is high and the problems are real.

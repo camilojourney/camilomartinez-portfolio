@@ -20,8 +20,12 @@ for (const width of [390, 1024]) {
       '/projects/focus-time',
       '/projects/hrv-research',
       '/projects/nlp-data-science',
-      '/projects/holus',
-      '/projects/holus-observatory',
+      '/projects/syncloom',
+      '/projects/elucy',
+      '/projects/job-tracker',
+      '/projects/invoz-ai',
+      '/projects/pilaster',
+      '/projects/fitness-dashboard',
       '/projects/holusight',
     ]) {
       test(`${route} has 44px links and controls without horizontal overflow`, async ({ page }) => {

@@ -20,7 +20,7 @@ export function CaseStudy({ children }: { children: ReactNode }) {
         </svg>
         All projects
       </Link>
-      {children}
+      <div role="region" aria-label="Project story">{children}</div>
     </PageShell>
   )
 }

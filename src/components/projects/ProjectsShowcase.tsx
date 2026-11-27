@@ -44,8 +44,8 @@ function ClassicHero() {
           <dd>Open to roles</dd>
           <dt>Location</dt>
           <dd>New York City or US remote</dd>
-          <dt>Proof</dt>
-          <dd>11-dimension speech scorer built from 46 papers; multi-agent orchestration in production</dd>
+          <dt>Selected work</dt>
+          <dd>{featured.map(project => project.title).join(', ')}</dd>
           <dt>Email</dt>
           <dd>
             <a href={MAILTO} className="link mobile-link-target">
@@ -92,6 +92,7 @@ export default function ProjectsShowcase({
     <PageShell currentPage={currentPage} maxWidth="full" className="pt-0 md:pt-0">
       {showEntangledSpheres ? <EntangledHero /> : <ClassicHero />}
 
+      <div role="region" aria-label="Project catalogue">
       {/* Featured */}
       <ProjectSection
         items={featured}
@@ -103,7 +104,7 @@ export default function ProjectsShowcase({
             <h2 id="featured-heading" className="title-lg">
               Selected work
             </h2>
-            <p className="caption">Production systems, research to deployment</p>
+            <p className="caption">Applications and research</p>
           </div>
         }
       />
@@ -138,6 +139,7 @@ export default function ProjectsShowcase({
           </div>
         }
       />
+      </div>
     </PageShell>
   )
 }

@@ -8,24 +8,21 @@ test.describe('Projects Grid', () => {
 
   test('AC-001: Invoz card renders', async ({ page }) => {
     await expect(page.getByText('Invoz', { exact: true }).first()).toBeVisible();
-    // Tag appears in card, use exact match to avoid matching description text
-    await expect(page.getByText('Audio/Speech ML', { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: /View live app/i }).first()).toBeVisible();
+    await expect(page.getByText('Swift', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Invoz website' })).toHaveAttribute('href', 'https://invoz.io');
   });
 
-  test('AC-002: Holus content engine card renders', async ({ page }) => {
-    await expect(page.getByText('Social Media Automatization', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Publishing API', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Federated publishing API')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Try content generator' })).toBeVisible();
+  test('AC-002: Syncloom is a review workflow with a public source', async ({ page }) => {
+    const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Syncloom', exact: true }) });
+    await expect(card).toContainText('English or Spanish posts for review.');
+    await expect(card.getByRole('link', { name: 'GitHub repository' })).toHaveAttribute('href', 'https://github.com/camilojourney/syncloom');
   });
 
-  test('AC-003: Holus Observatory card renders', async ({ page }) => {
-    await expect(page.getByText('Holus Observatory')).toBeVisible();
-    await expect(page.getByText('Observability', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('observability dashboard')).toBeVisible();
+  test('AC-003: Elucy links to the learning app, not an unconfirmed monitoring deployment', async ({ page }) => {
+    const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Elucy', exact: true }) });
+    await expect(card).toContainText('saves their progress.');
+    await expect(card.getByRole('link', { name: 'Elucy website' })).toHaveAttribute('href', 'https://elucy.camilomartinez.co');
     await expect(page.getByRole('link', { name: 'Watch agents live' })).toHaveCount(0);
-    await expect(page.locator('a[href="/projects/holus-observatory"]').first()).toBeVisible();
   });
 
   test('AC-004: Pilaster card renders', async ({ page }) => {
@@ -34,11 +31,11 @@ test.describe('Projects Grid', () => {
 
   test('AC-005: Genpeli card renders', async ({ page }) => {
     await expect(page.getByText('Genpeli', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Video AI', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Video editing', { exact: true }).first()).toBeVisible();
   });
 
-  test('AC-006: Job Tracker CRM card renders', async ({ page }) => {
-    await expect(page.getByText('Job Tracker CRM')).toBeVisible();
+  test('AC-006: Job Tracker card renders', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Job Tracker' })).toBeVisible();
   });
 
   test('AC-007: Holusight card renders', async ({ page }) => {
@@ -56,7 +53,7 @@ test.describe('Projects Grid', () => {
   test('AC-010: Chatbot reframed as engineering story', async ({ page }) => {
     // Chatbot is tier 3 inside the personal/research section.
     await expect(page.getByText('How I Built This Chatbot')).toBeVisible();
-    await expect(page.getByText('LLM-as-judge evaluation')).toBeVisible();
+    await expect(page.getByText('LLM evaluation', { exact: true })).toBeVisible();
     await expect(page.getByText('Self-Improving AI Chatbot')).not.toBeVisible();
   });
 });

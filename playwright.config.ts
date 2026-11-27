@@ -10,6 +10,8 @@ const baseURL =
 
 export default defineConfig({
   testDir: './e2e',
+  // Local PNG tests need a named, isolated regular-Chrome session, never hosted CI.
+  testIgnore: process.env.PROJECT_VISUALS === '1' ? [] : ['**/visual/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

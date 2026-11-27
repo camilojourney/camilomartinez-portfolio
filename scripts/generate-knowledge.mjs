@@ -4,19 +4,22 @@ import { join } from 'node:path';
 const knowledgeFiles = [
   'bio.md',
   'skills.md',
-  'projects.md',
   'values.md',
   'faq.md',
   'fitness.md',
 ];
 
-const body = knowledgeFiles
-  .map((file) => readFileSync(join('src/data/knowledge', file), 'utf8').trim())
+const projectNotes = ['current-projects.json', 'supporting-projects.json']
+  .flatMap(file => JSON.parse(readFileSync(join('src/data', file), 'utf8')))
+  .map(p => [`## ${p.title}`, p.dates, ...p.bullets, p.appHref, p.github].filter(Boolean).join('\n'))
+  .join('\n\n');
+
+const body = [...knowledgeFiles.map(file => readFileSync(join('src/data/knowledge', file), 'utf8').trim()), projectNotes]
   .join('\n\n---\n\n');
 
 const escaped = body.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 
 writeFileSync(
   'src/data/knowledge.ts',
-  `// Auto-generated knowledge base. Run \`pnpm generate:knowledge\` after editing src/data/knowledge/*.md.\nexport const KNOWLEDGE_BASE = \`\n${escaped}\n\`;\n`,
+  `// Auto-generated knowledge base. Run \`pnpm generate:knowledge\` after editing knowledge notes or the project catalogs.\nexport const KNOWLEDGE_BASE = \`\n${escaped}\n\`;\n`,
 );

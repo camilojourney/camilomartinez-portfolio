@@ -33,7 +33,7 @@ vi.mock('next/link', () => ({
 import ProjectDetailPage, { generateStaticParams } from '../[slug]/page';
 
 function getHeroImageSrc(html: string) {
-  const match = html.match(/alt="[^"]*hero visual[^"]*"[^>]*src="([^"]+)"/);
+  const match = html.match(/<figure\b[^>]*>[\s\S]*?<img\b[^>]*\bsrc="([^"]+)"/);
 
   return match?.[1];
 }
@@ -41,7 +41,7 @@ function getHeroImageSrc(html: string) {
 describe('project case study assets', () => {
   it('renders public hero images for case-study pages', async () => {
     const params = await generateStaticParams();
-    const slugs = params.map(({ slug }) => slug).filter((slug) => slug !== 'astoria-conquest');
+    const slugs = params.map(({ slug }) => slug);
 
     for (const slug of slugs) {
       const page = await ProjectDetailPage({ params: Promise.resolve({ slug }) });
@@ -49,7 +49,7 @@ describe('project case study assets', () => {
       const heroImageSrc = getHeroImageSrc(html);
 
       expect(heroImageSrc, `missing hero image for ${slug}`).toBeDefined();
-      expect(heroImageSrc?.startsWith('/images/previews_main/')).toBe(true);
+      expect(heroImageSrc?.startsWith('/images/') ).toBe(true);
       expect(existsSync(join(process.cwd(), 'public', heroImageSrc ?? ''))).toBe(true);
     }
   });
@@ -57,8 +57,8 @@ describe('project case study assets', () => {
   it('renders the Astoria Conquest preview image', () => {
     const html = renderToStaticMarkup(<ProjectsShowcase currentPage="projects" />);
 
-    expect(html).toContain('Astoria Conquest preview');
-    expect(html).toContain('/images/previews_main/astoria_conquest.png');
-    expect(existsSync(join(process.cwd(), 'public', 'images/previews_main/astoria_conquest.png'))).toBe(true);
+    expect(html).toContain('Street coverage from the portfolio’s public map');
+    expect(html).toContain('/images/projects/astoria-conquest.png');
+    expect(existsSync(join(process.cwd(), 'public', 'images/projects/astoria-conquest.png'))).toBe(true);
   });
 });

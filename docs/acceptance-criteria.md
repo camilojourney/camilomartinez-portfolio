@@ -17,32 +17,17 @@ Each scenario follows **Given-When-Then**:
 ### AC-001: Invoz entry renders
 **Priority:** P0
 
-Given the user navigates to /projects
-When the page loads
-Then "Invoz" title is visible
-And "Audio/Speech ML" tag is visible
-And a "View live app" link exists
+Given /projects loads, the Invoz card has the Swift tag and links to https://invoz.io.
 
-### AC-002: Holus content engine entry renders
+### AC-002: Syncloom entry renders
 **Priority:** P0
 
-Given the user navigates to /projects
-When the page loads
-Then "Social Media Automatization" title is visible
-And "Publishing API" tag is visible
-And "Federated publishing API" text is in the description
-And a "Try content generator" link exists
+Given /projects loads, Syncloom describes English or Spanish drafts for review and links to its public repository.
 
-### AC-003: Holus Observatory entry renders (separate from Holus)
+### AC-003: Elucy entry renders
 **Priority:** P0
 
-Given the user navigates to /projects
-When the page loads
-Then "Holus Observatory" title is visible
-And "Observability" tag is visible
-And "observability dashboard" text is in the description
-And no live-app link is rendered until Camilo confirms the canonical destination
-And the internal case study remains available
+Given /projects loads, Elucy describes the private learning app and links to the supplied Elucy hostname, not a monitoring deployment.
 
 ---
 
@@ -61,14 +46,14 @@ Then "Pilaster" title is visible
 Given the user navigates to /projects
 When the page loads
 Then "Genpeli" title is visible
-And "Video AI" tag is visible
+And "Video editing" tag is visible
 
-### AC-006: Job Tracker CRM entry renders
+### AC-006: Job Tracker entry renders
 **Priority:** P1
 
 Given the user navigates to /projects
 When the page loads
-Then "Job Tracker CRM" title is visible
+Then "Job Tracker" title is visible
 
 ### AC-007: Holusight entry renders
 **Priority:** P1
@@ -101,30 +86,22 @@ Then "Social Media Pipeline" text is NOT visible anywhere on the page
 Given the user navigates to /projects
 When the page loads
 Then "How I Built This Chatbot" title is visible
-And "LLM-as-judge evaluation" text is in the description
+And "LLM evaluation" is a topic
 And "Self-Improving AI Chatbot" is NOT visible as a project title
 
 ---
 
 ## 4. Case Study Pages
 
-### AC-011: Holus case study loads
+### AC-011: Syncloom separates the two versions
 **Priority:** P0
 
-Given the user navigates to /projects/holus
-When the page loads
-Then "Holus Content Engine" title is visible
-And "Specialized agents" text is visible
-And the page does NOT link to holusight.com
+Given /projects/syncloom loads, the case study distinguishes current revision approval from the first version’s judges.
 
-### AC-012: Holus Observatory case study loads
+### AC-012: Elucy distinguishes design from implementation
 **Priority:** P0
 
-Given the user navigates to /projects/holus-observatory
-When the page loads
-Then "Holus Observatory" title is visible
-And "Multi-Agent Monitoring Dashboard" text is visible
-And no "View Live App" link is rendered until the canonical URL decision is resolved
+Given /projects/elucy loads, the decision log is implemented, the project-to-knowledge layer is being designed, and no private source link is offered.
 
 ### AC-013: Genpeli case study loads
 **Priority:** P1
@@ -132,7 +109,7 @@ And no "View Live App" link is rendered until the canonical URL decision is reso
 Given the user navigates to /projects/genpeli
 When the page loads
 Then "Genpeli" title is visible
-And "AI Video Editing Pipeline" text is visible
+And The description covers transcription, clips and captions
 
 ### AC-014: Invoz case study loads
 **Priority:** P1
@@ -164,8 +141,8 @@ Then "Social Media Pipeline" title is visible
 **Priority:** P0
 
 Given the user navigates to /projects
-When the user clicks "Case study" on the Holus Observatory entry
-Then the user is on /projects/holus-observatory
+When the user clicks "Case study" on the Syncloom entry
+Then the user is on /projects/syncloom
 When the user clicks "All projects"
 Then the user is on /projects
 
@@ -180,12 +157,10 @@ Then "Juan Camilo Martinez" text is visible
 
 ## 6. External Links (must resolve)
 
-### AC-019: Holus Observatory demo link works
+### AC-019: Retired monitoring link is not offered
 **Priority:** P0
 
-Given the user opens https://holus-observatory.vercel.app
-Then the response is successful, a redirect, or the specific HTTP 401 protected-preview status
-And the response is never HTTP 404
+Given the work index loads, it does not link to the unconfirmed monitoring deployment.
 
 ### AC-020: Invoz link works
 **Priority:** P1
@@ -202,7 +177,7 @@ Then the page loads successfully (HTTP 200 or redirect)
 ### AC-022: Genpeli link works
 **Priority:** P1
 
-Given the user opens https://www.editai.ai
+Given the user opens https://editai.ai
 Then the page loads successfully (HTTP 200 or redirect)
 
 ### AC-023: Holusight 404 is not linked
@@ -218,11 +193,10 @@ And the portfolio does not link to that URL
 Given the user opens https://ai-advisor-board.vercel.app
 Then the page loads successfully (HTTP 200)
 
-### AC-025: Job Tracker link works
+### AC-025: Job Tracker links only to a public story
 **Priority:** P1
 
-Given the user opens https://job-tracker-swart-eta.vercel.app
-Then the page loads successfully (HTTP 200)
+Given /projects/job-tracker loads, the private source and stale deployment are not linked.
 
 ---
 

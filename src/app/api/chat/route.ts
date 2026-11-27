@@ -1,5 +1,4 @@
 import { KNOWLEDGE_BASE } from '@/data/knowledge';
-import { HOLUS_OBSERVATORY_DESTINATION_DECISION } from '@/data/project-destinations';
 import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK, RECRUITER_FACTS } from '@/data/recruiter';
 import { createChatClient, resolveChatProvider } from '@/lib/openai';
 import type OpenAI from 'openai';
@@ -30,10 +29,6 @@ const rateLimitStore = new Map<string, RateLimitEntry>();
 const RECRUITER_EMAIL_LINK =
   `[${RECRUITER_FACTS.email}](mailto:${RECRUITER_FACTS.email})`;
 
-const HOLUS_OBSERVATORY_LINK_GUIDANCE = HOLUS_OBSERVATORY_DESTINATION_DECISION.canonicalHref
-  ? `Holus Observatory → [live app](${HOLUS_OBSERVATORY_DESTINATION_DECISION.canonicalHref})`
-  : `Holus Observatory has no confirmed canonical destination; do not provide a live app link. ${HOLUS_OBSERVATORY_DESTINATION_DECISION.recommendation}`;
-
 const SYSTEM_PROMPT = [
   'You are a sharp assistant on Juan Camilo Martinez\'s portfolio. Answer like a human, not a brochure.',
   '',
@@ -48,19 +43,9 @@ const SYSTEM_PROMPT = [
   '4. No filler: no "Want to learn more?", no "Feel free to ask", no "Visit the contact page" unless it is the ONLY relevant answer.',
   '5. Never mention age. Never say "I am not familiar."',
   '6. Include links inline when relevant:',
-  `   - ${HOLUS_OBSERVATORY_LINK_GUIDANCE}`,
-  '   - Holus content engine → [social media app](https://public-phi-rouge-11.vercel.app)',
-  '   - Pilaster → [pilaster.ai](https://pilaster.ai)',
-  '   - Genpeli → [editai.ai](https://www.editai.ai)',
-  '   - Invoz → [invoz.io](https://invoz.io)',
-  '   - Job Tracker → [job-tracker](https://job-tracker-swart-eta.vercel.app)',
-  '   - AI Advisor Board → [ai-advisor-board.vercel.app](https://ai-advisor-board.vercel.app)',
-  '   - Holusight has no working live app URL right now; describe it without a link.',
+  '   - For projects, use only the links listed with that project in the knowledge base. Never invent a repository or deployment URL.',
   `   - Contact / email → ${RECRUITER_EMAIL_LINK}`,
   '   - Portfolio → [camilomartinez.co](https://camilomartinez.co)',
-  '',
-  'BAD: "Pilaster is an AI content versioning system that Camilo is working on. It is a creative studio..."',
-  'GOOD: "AI content versioning system with RAG and version control. [pilaster.ai](https://pilaster.ai)"',
   '',
   'BAD: "You can contact Camilo through the contact page."',
   `GOOD: "Reach him at ${RECRUITER_EMAIL_LINK}"`,

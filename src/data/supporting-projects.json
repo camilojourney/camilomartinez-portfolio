@@ -1,0 +1,156 @@
+[
+  {
+    "slug": "ai-advisor-board",
+    "title": "AI Advisory Board",
+    "bullets": [
+      "Ask a business question and follow a discussion between the sales, customer success and research directors.",
+      "Each director reviews the question from a different perspective before the board brings their recommendations together."
+    ],
+    "tags": [
+      "Multi-agent systems",
+      "Hackathon"
+    ],
+    "previewImage": "/images/projects/ai-advisor-board.png",
+    "caption": "The board before a question is submitted. No discussion was sent to a model.",
+    "appHref": "https://ai-advisor-board.vercel.app",
+    "appLabel": "Advisory board",
+    "github": "https://github.com/Bench-amblee/ai-advisory-board"
+  },
+  {
+    "slug": "genpeli",
+    "title": "Genpeli",
+    "bullets": [
+      "Genpeli turns a longer video into shorter clips for a creator to review.",
+      "The editing pipeline transcribes speech, cuts clips and adds word-level captions."
+    ],
+    "tags": [
+      "Video editing",
+      "FFmpeg",
+      "Whisper"
+    ],
+    "previewImage": "/images/projects/genpeli.png",
+    "caption": "Genpeli’s EditAI front end, before any media is uploaded.",
+    "appHref": "https://editai.ai",
+    "appLabel": "EditAI website"
+  },
+  {
+    "slug": "interactive-chatbot",
+    "title": "How I Built This Chatbot",
+    "bullets": [
+      "A portfolio assistant answers questions about my work using project notes and a fitness snapshot when one is available.",
+      "A separate evaluation endpoint scores an answer. It is not an automatic grade on every conversation."
+    ],
+    "tags": [
+      "Chat",
+      "LLM evaluation"
+    ],
+    "previewImage": "/images/projects/interactive-chatbot.png",
+    "caption": "The portfolio chat before a message is sent.",
+    "appHref": "/about#chat-heading",
+    "appLabel": "Open the chat",
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+  },
+  {
+    "slug": "focus-time",
+    "title": "Focus Time",
+    "bullets": [
+      "A desktop timer asks what you are working on and checks in during a focus session.",
+      "The session review collects check-ins and notes so you can look back at the session."
+    ],
+    "tags": [
+      "Tauri",
+      "Rust",
+      "Desktop"
+    ],
+    "previewImage": "/images/projects/focus-time.png",
+    "caption": "The app’s timer interface, opened without a native session or personal history.",
+    "appHref": "/apps/focus-time",
+    "appLabel": "App details",
+    "github": "https://github.com/camilojourney/Focusing-App"
+  },
+  {
+    "slug": "astoria-conquest",
+    "title": "Astoria Conquest",
+    "bullets": [
+      "Explore which Astoria streets I have covered on runs.",
+      "The street map combines a base street network with recorded coverage. Selecting a run highlights its route."
+    ],
+    "tags": [
+      "Maps",
+      "Street coverage"
+    ],
+    "previewImage": "/images/projects/astoria-conquest.png",
+    "caption": "Street coverage from the portfolio’s public map, with the run list omitted.",
+    "appHref": "/apps/astoria-conquest",
+    "appLabel": "Explore the map",
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+  },
+  {
+    "slug": "accountability-partner",
+    "title": "Accountability Partner",
+    "bullets": [
+      "A weekly habit dashboard for workout, meditation and sleep routines.",
+      "The dashboard reads weekly summaries and shows an empty state when no records are available."
+    ],
+    "tags": [
+      "WHOOP",
+      "Weekly summaries"
+    ],
+    "previewImage": "/images/projects/accountability-partner.png",
+    "caption": "The dashboard running without workout records. No personal readings are shown.",
+    "appHref": "/apps/accountability-partner",
+    "appLabel": "Open the dashboard",
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+  },
+  {
+    "slug": "nlp-data-science",
+    "title": "NLP Data Science",
+    "bullets": [
+      "A research presentation on classifying pronunciation error severity in second-language speech.",
+      "The deck describes the supervised learning task, data and evaluation."
+    ],
+    "tags": [
+      "NLP",
+      "Speech assessment"
+    ],
+    "previewImage": "/images/projects/nlp-data-science.png",
+    "caption": "Title of the published pronunciation severity study.",
+    "appHref": "/nlp-presentation_final.html",
+    "appLabel": "Read the presentation",
+    "github": "https://github.com/camilojourney/pronunciation-error-detection"
+  },
+  {
+    "slug": "hrv-research",
+    "title": "HRV Research",
+    "bullets": [
+      "A research report asks what drives heart rate variability.",
+      "Read the research question, data sources and analysis in the original report."
+    ],
+    "tags": [
+      "WHOOP",
+      "Research"
+    ],
+    "previewImage": "/images/projects/hrv-research.png",
+    "caption": "The published research report, cropped above the results.",
+    "appHref": "/hrv-research.html",
+    "appLabel": "Read the report",
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+  },
+  {
+    "slug": "uber-nyc-dashboard",
+    "title": "Uber NYC · Spring 2025",
+    "bullets": [
+      "Compare daily New York trip counts with weather and stock prices in a Plotly Dash dashboard.",
+      "The charts use the project’s daily trip, weather and stock datasets from spring 2025."
+    ],
+    "tags": [
+      "Plotly Dash",
+      "Data analysis"
+    ],
+    "previewImage": "/images/previews_main/uber_dashboard.png",
+    "caption": "Charts from the dashboard using the project’s aggregated public datasets.",
+    "appHref": "https://uber.camilomartinez.co",
+    "appLabel": "Open the dashboard",
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+  }
+]

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import ProjectDestinations from './ProjectDestinations'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import type { ProjectMeta, ProjectStatus } from '@/data/projects'
@@ -10,30 +11,13 @@ const statusLabel: Record<ProjectStatus, string> = {
   concept: 'Concept',
 }
 
-function appLabel(p: ProjectMeta): string {
-  return p.appLabel || (p.isExternalApp ? 'Launch live app' : 'View live app')
-}
-
 function ProjectLinks({ p, className = '' }: { p: ProjectMeta; className?: string }) {
   return (
     <div className={`flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] font-medium ${className}`}>
       <Link href={p.caseStudyHref} className="link mobile-link-target">
         Case study
       </Link>
-      {p.appHref && (
-        <a
-          href={p.appHref}
-          {...(p.isExternalApp ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          className="link mobile-link-target"
-        >
-          {appLabel(p)}
-        </a>
-      )}
-      {p.apiHref && (
-        <a href={p.apiHref} target="_blank" rel="noopener noreferrer" className="link mobile-link-target">
-          {p.apiLabel || 'API docs'}
-        </a>
-      )}
+      <ProjectDestinations project={p} />
     </div>
   )
 }
@@ -49,7 +33,7 @@ function Thumb({
   priority?: boolean
   className?: string
 }) {
-  const contain = p.slug === 'astoria-conquest'
+  const contain = Boolean(p.caption) || p.slug === 'astoria-conquest'
   return (
     <Link
       href={p.caseStudyHref}
@@ -57,7 +41,7 @@ function Thumb({
       aria-label={`${p.title} case study`}
     >
       {p.previewImage ? (
-        <Image src={p.previewImage} alt={`${p.title} preview`} fill sizes={sizes} priority={priority} />
+        <Image src={p.previewImage} alt={p.caption || `${p.title} preview`} fill sizes={sizes} priority={priority} />
       ) : (
         <span className="flex h-full items-center justify-center text-sm text-muted">Preview coming soon</span>
       )}
@@ -101,15 +85,16 @@ function FeatureRow({ p }: { p: ProjectMeta }) {
   return (
     <article className="grid gap-8 py-10 first:pt-0 md:grid-cols-2 md:items-center md:gap-16 md:py-14">
       <div>
-        <span className={`status ${p.status === 'live' ? 'status-live' : ''}`}>{statusLabel[p.status]}</span>
+        {p.dates && <span className="caption">{p.dates}</span>}
         <ProjectTitle p={p} className="title-md mt-3" />
         <p className="body-muted mt-3 max-w-[52ch]">{p.description}</p>
         <TopicList tags={p.tags} label="Topics" className="mt-4" />
         <ProjectLinks p={p} className="mt-5" />
       </div>
-      <div className="order-first md:order-none">
-        <Thumb p={p} sizes="(min-width: 768px) 50vw, 100vw" priority />
-      </div>
+      <figure className="order-first min-w-0 md:order-none">
+        <Thumb p={p} sizes="(min-width: 768px) 50vw, 100vw" priority={p.slug === 'invoz-ai'} />
+        {p.caption && <figcaption className="caption mt-3">{p.caption}</figcaption>}
+      </figure>
     </article>
   )
 }
@@ -123,7 +108,7 @@ function IndexRow({ p }: { p: ProjectMeta }) {
         <TopicList
           tags={p.tags}
           label="Status and topics"
-          status={statusLabel[p.status]}
+          status={p.status ? statusLabel[p.status] : undefined}
           className="mt-1 text-[0.8125rem]"
         />
       </div>

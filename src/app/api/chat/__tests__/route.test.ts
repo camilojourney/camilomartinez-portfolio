@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { KNOWLEDGE_BASE } from '@/data/knowledge';
-import { HOLUS_OBSERVATORY_DESTINATION_DECISION } from '@/data/project-destinations';
 import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK, RECRUITER_FACTS } from '@/data/recruiter';
 import type { ChatProviderConfig } from '@/lib/openai';
 
@@ -121,23 +120,17 @@ describe('Chat API Route', () => {
     for (const fact of Object.values(RECRUITER_FACTS)) {
       expect(systemContent).toContain(fact);
     }
-    expect(systemContent).not.toContain('https://holusight.com');
-    expect(systemContent).toContain('Holusight has no working live app URL right now');
-    expect(systemContent).toContain('Holus Observatory has no confirmed canonical destination');
-    expect(systemContent).not.toContain('https://holus-observatory.vercel.app');
+    expect(systemContent).toContain('use only the links listed with that project');
     expect(systemContent).not.toContain('https://frontend-six-rho-96.vercel.app');
   });
 
-  it('keeps the Holus Observatory destination unresolved with both candidates recorded', () => {
-    expect(KNOWLEDGE_BASE).not.toContain('Live destination:');
-    expect(HOLUS_OBSERVATORY_DESTINATION_DECISION.canonicalHref).toBeNull();
-    expect(HOLUS_OBSERVATORY_DESTINATION_DECISION.candidates.map(({ href }) => href)).toEqual([
-      'https://holus-observatory.vercel.app',
-      'https://frontend-six-rho-96.vercel.app',
-    ]);
-    expect(HOLUS_OBSERVATORY_DESTINATION_DECISION.recommendation).toContain(
-      'verify which deployment serves Holus Observatory rather than Genpeli',
-    );
+  it('grounds project links in public destinations and excludes private repositories', () => {
+    expect(KNOWLEDGE_BASE).toContain('https://github.com/camilojourney/syncloom');
+    expect(KNOWLEDGE_BASE).toContain('https://invoz.io');
+    for (const name of ['job-tracker', 'pilaster', 'invoz', 'elucy', 'genpeli']) {
+      expect(KNOWLEDGE_BASE).not.toContain(`github.com/camilojourney/${name}`);
+    }
+    expect(KNOWLEDGE_BASE).not.toContain('https://job-tracker-swart-eta.vercel.app');
   });
 
   it('strips unsupported history roles and caps history length before calling the provider', async () => {

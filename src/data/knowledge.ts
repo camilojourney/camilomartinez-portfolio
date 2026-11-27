@@ -1,4 +1,4 @@
-// Auto-generated knowledge base. Run `pnpm generate:knowledge` after editing src/data/knowledge/*.md.
+// Auto-generated knowledge base. Run `pnpm generate:knowledge` after editing knowledge notes or the project catalogs.
 export const KNOWLEDGE_BASE = `
 # Juan Camilo Martinez - Bio
 
@@ -65,59 +65,6 @@ Juan Camilo Martinez (also known as Camilo) is an AI Engineer based in New York 
 
 ---
 
-# Projects
-
-## Invoz - Audio ML Pipeline
-Status: Live
-URL: https://invoz.io
-Description: Audio ML pipeline built from 46 research papers. Scores spoken English across 11 dimensions (7 acoustic + 4 linguistic) using Whisper, wav2vec2, Parselmouth, Silero VAD, and LLM-based coaching. Deployed end to end at invoz.io.
-
-## Holus Observatory - Multi-Agent Monitoring Dashboard
-Status: Live
-Description: Real-time observability dashboard for the Holus multi-agent system. Agent status grid, quality heatmaps, content pipeline kanban, engagement tracker, follower growth charts, and system health monitoring. Built with Next.js, TypeScript, Tailwind CSS.
-
-## Holus Content Engine - Multi-Agent Orchestration Framework
-Status: Live
-Description: Multi-agent orchestration framework that coordinates content, product, and execution workflows across multiple AI projects. Specialized agents communicate via Redis event bus with silo isolation, guardrails, health preflight, and self-improvement loops.
-
-## Pilaster - AI Workflow Memory Platform
-Status: Live
-URL: https://pilaster.ai
-Description: Version control and memory system for AI generation workflows. Tracks iterations with intent notes, parameter diffs, and failure pattern warnings across ComfyUI and multi-backend pipelines.
-
-## AI Advisory Board
-Status: Live
-URL: https://ai-advisor-board.vercel.app
-Description: Multi-agent reasoning system where specialized agents debate strategy, sales, and market trends to reach collective decisions.
-
-## Holusight - Document Search Engine
-Status: Prototype
-Description: Hybrid document retrieval system combining BM25, vector search, and reciprocal rank fusion reranking with Claude-powered answer synthesis.
-
-## Job Tracker CRM
-Status: Live
-URL: https://job-tracker-swart-eta.vercel.app
-Description: End-to-end job search CRM with Kanban workflow, AI-generated cover letters, resume tailoring, and pipeline management.
-
-## Genpeli - AI Video Editing Pipeline
-Status: Live
-URL: https://www.editai.ai
-Description: Local-first AI video editing pipeline. Smart cuts, word-by-word captions, audio normalization, and social media delivery for short-form content.
-
-## How I Built This Chatbot
-Status: Live
-Description: The engineering behind the portfolio chatbot. LLM-as-judge evaluation, feedback collection, live context injection from WHOOP/Strava APIs, and curated knowledge grounding.
-
-## Fitness Dashboard
-Status: Live
-Description: Real-time health analytics integrating WHOOP and Strava APIs with natural language querying via RAG-style contextual retrieval.
-
-## Astoria Conquest
-Status: Live
-Description: Geospatial routing app to run every street in Astoria, Queens. Graph theory + GPS matching + live map visualization.
-
----
-
 # Values & Principles - Juan Camilo Martinez
 
 ## Core Values
@@ -164,8 +111,8 @@ New York City. Open to on-site, hybrid, or remote. NYC-based roles preferred.
 ## What are his strongest technical areas?
 Multi-agent systems (LangGraph, custom orchestration), RAG architectures (pgvector, retrieval design), production Python (FastAPI, data pipelines), TypeScript/Next.js full-stack, and AI evaluation systems.
 
-## Has he worked on enterprise AI systems?
-Yes. Holus is a federated multi-agent orchestration system designed for enterprise deployment. Built with proper observability (Langfuse), guardrails, and verification gates.
+## How does he handle AI review?
+In Syncloom, the exact version of a post must be approved. The first version used judges and rubrics to score posts before review.
 
 ## What is his educational background?
 Master of Science in Business Analytics from Baruch College (CUNY), plus a background in petroleum engineering before his AI pivot.
@@ -196,4 +143,101 @@ He builds complete systems and labels prototypes honestly instead of presenting 
 - Morning workout is non-negotiable - sets the tone for the day
 - Consistency over intensity
 - Data-driven: tracks metrics to find patterns, not just to feel good
+
+---
+
+## Invoz
+2025 - 2026
+Built Invoz, a Mac app that turns speech into text in any app and helps people improve how they speak at work.
+Designed it to help people be understood, not to change their accent, with a Rust backend and a native Swift Mac app.
+Developed feedback on the sounds that most hurt understanding, and designed a path of words to practice next.
+Created a benchmark that counts the words Invoz gets wrong for speakers of different first languages.
+https://invoz.io
+
+## Syncloom
+2025 - 2026
+Built Syncloom in Rust with AI coding agents, turning one written idea into English or Spanish posts for review.
+Enforced approval rules so nothing posts until the exact version is approved, and saved every edit for future tuning.
+Scored posts with LLM judges and rubrics before my review in the first version, and paused it after three failed runs.
+https://github.com/camilojourney/syncloom
+
+## Pilaster
+2025 - 2026
+Built Pilaster, which saves the exact recipe behind each AI image or video so creators can reuse what worked.
+Created an AI assistant that reads past results and recommends the setting changes to try next, with reasons.
+https://pilaster.ai
+
+## Personal Fitness Analytics System
+2025
+Built a live dashboard that combines WHOOP and Strava data to show whether to train hard or recover today.
+Automated the daily pull of my WHOOP recovery, sleep and strain data and my Strava runs into one Postgres database.
+Added a chat assistant that answers anyone from my real data, and built an AI grader that scores answers.
+/apps/fitness-dashboard
+https://github.com/camilojourney/camilomartinez-portfolio
+
+## Job Tracker
+2026
+Built a job-search assistant that pulls roles from company career systems through their APIs and ranks them by fit.
+Classified each role with an LLM, and kept the ranking rule-based so the model could not override the evidence.
+Showed the reason and official link behind every recommendation, and left each application and message in my hands.
+
+## Elucy
+2026
+Built Elucy, a private learning app that teaches any topic a person chooses and saves their progress.
+Implemented a Rust decision log that records each gut estimate, computed odds, final choice and review date.
+Designing a layer that maps a person's projects to the knowledge they need and helps close their gaps.
+https://elucy.camilomartinez.co
+
+## AI Advisory Board
+Ask a business question and follow a discussion between the sales, customer success and research directors.
+Each director reviews the question from a different perspective before the board brings their recommendations together.
+https://ai-advisor-board.vercel.app
+https://github.com/Bench-amblee/ai-advisory-board
+
+## Genpeli
+Genpeli turns a longer video into shorter clips for a creator to review.
+The editing pipeline transcribes speech, cuts clips and adds word-level captions.
+https://editai.ai
+
+## How I Built This Chatbot
+A portfolio assistant answers questions about my work using project notes and a fitness snapshot when one is available.
+A separate evaluation endpoint scores an answer. It is not an automatic grade on every conversation.
+/about#chat-heading
+https://github.com/camilojourney/camilomartinez-portfolio
+
+## Focus Time
+A desktop timer asks what you are working on and checks in during a focus session.
+The session review collects check-ins and notes so you can look back at the session.
+/apps/focus-time
+https://github.com/camilojourney/Focusing-App
+
+## Astoria Conquest
+Explore which Astoria streets I have covered on runs.
+The street map combines a base street network with recorded coverage. Selecting a run highlights its route.
+/apps/astoria-conquest
+https://github.com/camilojourney/camilomartinez-portfolio
+
+## Accountability Partner
+A weekly habit dashboard for workout, meditation and sleep routines.
+The dashboard reads weekly summaries and shows an empty state when no records are available.
+/apps/accountability-partner
+https://github.com/camilojourney/camilomartinez-portfolio
+
+## NLP Data Science
+A research presentation on classifying pronunciation error severity in second-language speech.
+The deck describes the supervised learning task, data and evaluation.
+/nlp-presentation_final.html
+https://github.com/camilojourney/pronunciation-error-detection
+
+## HRV Research
+A research report asks what drives heart rate variability.
+Read the research question, data sources and analysis in the original report.
+/hrv-research.html
+https://github.com/camilojourney/camilomartinez-portfolio
+
+## Uber NYC · Spring 2025
+Compare daily New York trip counts with weather and stock prices in a Plotly Dash dashboard.
+The charts use the project’s daily trip, weather and stock datasets from spring 2025.
+https://uber.camilomartinez.co
+https://github.com/camilojourney/camilomartinez-portfolio
 `;

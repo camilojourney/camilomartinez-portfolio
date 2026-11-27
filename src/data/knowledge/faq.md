@@ -12,8 +12,8 @@ New York City. Open to on-site, hybrid, or remote. NYC-based roles preferred.
 ## What are his strongest technical areas?
 Multi-agent systems (LangGraph, custom orchestration), RAG architectures (pgvector, retrieval design), production Python (FastAPI, data pipelines), TypeScript/Next.js full-stack, and AI evaluation systems.
 
-## Has he worked on enterprise AI systems?
-Yes. Holus is a federated multi-agent orchestration system designed for enterprise deployment. Built with proper observability (Langfuse), guardrails, and verification gates.
+## How does he handle AI review?
+In Syncloom, the exact version of a post must be approved. The first version used judges and rubrics to score posts before review.
 
 ## What is his educational background?
 Master of Science in Business Analytics from Baruch College (CUNY), plus a background in petroleum engineering before his AI pivot.

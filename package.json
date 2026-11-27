@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:visual:projects": "PROJECT_VISUALS=1 playwright test e2e/visual/projects.spec.ts --workers=1 --reporter=line",
     "test:coverage": "vitest run --coverage",
     "test:backend": "cd backend && uv run --extra dev pytest",
     "test:all": "pnpm test:run && pnpm test:backend",
@@ -76,6 +77,7 @@
     "typescript": "5.3.3"
   },
   "devDependencies": {
+    "@argos-ci/iris": "1.1.0",
     "@playwright/test": "^1.58.2",
     "@types/geojson": "^7946.0.16",
     "@types/node": "20.11.17",

@@ -9,6 +9,7 @@ My personal site and fitness analytics app (WHOOP + Strava), deployed on Vercel.
 
 - [`docs/README.md`](docs/README.md): Navigation and runbooks
 - [`docs/playbooks/development.md`](docs/playbooks/development.md): Local setup and development
+- [`docs/playbooks/project-visuals.md`](docs/playbooks/project-visuals.md): Local project screenshot comparisons (Playwright and Iris)
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): Frontend and backend architecture
 - [`docs/ux-system.md`](docs/ux-system.md): Visual design and styling reference
 

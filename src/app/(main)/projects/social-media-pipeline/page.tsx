@@ -60,12 +60,9 @@ const examples: Example[] = [
 ]
 
 const features = [
-  ['Smart mode detection', 'Automatically switches between tweet mode (up to 280 characters) and thread mode beyond that.'],
-  ['Multi-format generation', 'Creates tweets, threads, reel scripts, and captions from a single input.'],
-  ['Bilingual support', 'DeepL integration for high-quality Spanish translations.'],
-  ['Voice preservation', 'Prompts are built to keep your authentic voice and tone intact.'],
-  ['One-click actions', 'Copy content or share directly to social platforms with a single click.'],
-  ['Platform optimization', 'Content optimized for X, Instagram, and other social platforms.'],
+  ['Choose formats', 'Select the platforms for a draft before generating posts.'],
+  ['Review text', 'Read each generated draft before deciding whether to use it.'],
+  ['Copy a draft', 'Copy the text for a selected platform. Nothing is posted from the composer.'],
 ] as const
 
 function Output({ label, children }: { label: string; children: React.ReactNode }) {
@@ -85,13 +82,13 @@ export default function SocialMediaPipelineProjectPage() {
   return (
     <CaseStudy>
       <CaseStudyHeader
-        status="Live"
+        status="Portfolio tool"
         title="Social Media Pipeline"
-        lede="AI-powered content transformation that preserves your authentic voice while maximizing engagement."
+        lede="Write one thought, choose your platforms and review the resulting drafts. The composer does not publish posts."
         facts={[
           ['Input', 'One raw thought'],
           ['Output', 'Tweets, threads, reel scripts, captions, Spanish'],
-          ['Stack', 'Next.js, OpenAI, DeepL, TypeScript'],
+          ['Stack', 'Next.js, TypeScript, Groq'],
         ]}
         actions={
           <>
@@ -104,7 +101,7 @@ export default function SocialMediaPipelineProjectPage() {
               rel="noopener noreferrer"
               className="btn-secondary"
             >
-              View source
+              GitHub repository
             </a>
           </>
         }
@@ -112,8 +109,8 @@ export default function SocialMediaPipelineProjectPage() {
 
       <figure className="thumb thumb-contain mt-10 aspect-[2/1] md:mt-14">
         <Image
-          src="/images/previews_main/socia_media_creation.png"
-          alt="Social media pipeline content generation preview"
+          src="/images/projects/social-media-pipeline.png"
+          alt="Empty composer with example prompts and platform choices"
           fill
           sizes="(min-width: 1280px) 72rem, 100vw"
           className="object-contain"
@@ -121,34 +118,16 @@ export default function SocialMediaPipelineProjectPage() {
         />
       </figure>
 
-      <div className="mt-6 md:mt-10">
-        <CaseStudySection title="The problem" id="problem">
-          <ul>
-            <li>Authentic thoughts get lost in algorithm optimization.</li>
-            <li>Content creators sacrifice their voice for engagement.</li>
-            <li>Manual adaptation across platforms is time-consuming.</li>
-            <li>Bilingual creators need separate content strategies.</li>
-          </ul>
-        </CaseStudySection>
+      <p className="caption mt-3">The running composer with its built-in examples. No prompt was submitted.</p>
 
-        <CaseStudySection title="The solution" id="solution">
-          <ul>
-            <li>Preserve authentic voice while optimizing structure.</li>
-            <li>Enhance clarity without changing personality.</li>
-            <li>Generate multiple formats from one input.</li>
-            <li>Automatic bilingual content with DeepL integration.</li>
-          </ul>
-        </CaseStudySection>
-      </div>
-
-      {/* Live examples */}
+      {/* The examples below are stored in the page, not generated on demand. */}
       <section className="border-b border-line py-10 md:py-14" aria-labelledby="examples-heading">
         <div className="grid gap-4 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-4">
             <h2 id="examples-heading" className="title-md">
               The transformation
             </h2>
-            <p className="body-muted mt-2 text-[0.9375rem]">Pick an input to see every format the pipeline produces from it.</p>
+            <p className="body-muted mt-2 text-[0.9375rem]">Choose a saved example to compare the original thought with its sample outputs.</p>
             <div className="mt-5 flex flex-col gap-2" role="tablist" aria-label="Examples">
               {examples.map((example, index) => {
                 const selected = activeExample === index
@@ -236,15 +215,15 @@ export default function SocialMediaPipelineProjectPage() {
       </CaseStudySection>
 
       <CaseStudySection title="Built with" id="stack">
-        <TechList items={['Next.js 13', 'OpenAI GPT', 'DeepL API', 'TypeScript']} />
+        <TechList items={['Next.js', 'Groq', 'TypeScript']} />
       </CaseStudySection>
 
       <CaseStudyCta
-        title="Ready to amplify your authentic voice?"
-        body="Transform your thoughts into engaging content while preserving what makes you unique. Want to see how this was built? The technical story covers implementation details with code examples."
+        title="Use the composer"
+        body="Choose a platform, review the draft and copy the text you want to keep."
         href="/apps/social-media-pipeline"
-        label="View live app"
-        secondary={{ href: '/docs/social-media-pipeline-implementation.html', label: 'Read the technical story' }}
+        label="Open composer"
+        secondary={{ href: 'https://github.com/camilojourney/camilomartinez-portfolio', label: 'Read the source' }}
       />
     </CaseStudy>
   )

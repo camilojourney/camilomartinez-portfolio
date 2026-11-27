@@ -1,0 +1,21 @@
+# Local project comparisons
+
+`pnpm test:visual:projects` runs Playwright Test with a named `chrome-devtools-axi` browser. It compares PNGs entirely on disk with `@argos-ci/iris`. It does not use a hosted reporter, an account or an upload token. Regular acceptance tests for project text, links and assets remain under `e2e/acceptance/`.
+
+Start a **production** build on loopback. In another terminal, use a fresh profile, real HOME and regular Chrome:
+
+```sh
+export PLAYWRIGHT_BASE_URL=http://127.0.0.1:3005
+export CHROME_DEVTOOLS_AXI_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+export CHROME_DEVTOOLS_AXI_SESSION=portfolio-project-visuals-$(date +%s)
+export CHROME_DEVTOOLS_AXI_USER_DATA_DIR=$(mktemp -d /tmp/portfolio-project-visuals.XXXXXX)
+unset CHROME_DEVTOOLS_AXI_BROWSER_URL CHROME_DEVTOOLS_AXI_AUTO_CONNECT CHROME_DEVTOOLS_AXI_MCP_SERVER_URL CHROME_DEVTOOLS_AXI_PORT
+export CHROME_DEVTOOLS_AXI_CHROME_ARGS='--proxy-server=http://127.0.0.1:9 --disable-background-networking --force-device-scale-factor=1 --force-prefers-reduced-motion'
+pnpm test:visual:projects
+```
+
+The suite creates fresh child profiles inside the chosen temporary directory. Each child session asks the OS for an available loopback bridge port instead of relying on AXI's fixed session-name hash range. A failure is surfaced, not retried. Each width gets separate catalogue and story sessions so a desktop or detail visit cannot warm a larger image candidate for a thumbnail. Before navigating, the driver requires exactly one `about:blank` tab, selects its returned ID, and verifies the exact loopback origin. Each test attaches its browser-selected image URLs and natural/displayed widths. A refused bootstrap or different pixels is a test failure.
+
+The suite checks the nominal phone or desktop viewport before expanding **height only** for an isolated content crop. This keeps the real sticky header and floating chat outside the project image, without turning off the page's CSS. Baselines cover light and dark at both widths. The screenshot must decode, be free of contact text and have no horizontal overflow. Baselines are not auto-updated. For an intentional visual change, review the actual PNG and diff first. Move only the superseded baseline elsewhere, run the same suite with `RECORD_PROJECT_BASELINES=1` to create the missing file, inspect it and rerun without that flag. Never set the recording flag to get an unexplained change to pass.
+
+Project wording lives in `src/data/current-projects.json`, with supporting and unlisted studies alongside it. Regenerate assistant context with `pnpm generate:knowledge` after changing a listed project. The public-only CV fixture is independent of the rendering data; never read a private CV in CI.
