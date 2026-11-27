@@ -107,3 +107,32 @@ test.describe('About Page Mobile', () => {
     expect(overflow).toBe(false);
   });
 });
+
+test.describe("The chat says what the profile says", () => {
+  test('the About chat answers its three suggested questions from the profile', async ({ page }) => {
+    await page.goto('/about');
+    const chat = page.locator('main .panel');
+    for (const [button, said] of [
+      ['Technical skills', /LLM evaluation, AI agents, prompt engineering/],
+      ['His story', /AI evaluation and implementation analyst who designs tests for AI workflows/],
+      ['Before tech', /Torre\.ai[\s\S]*CPS Technology/],
+    ] as const) {
+      await chat.getByRole('button', { name: button, exact: true }).click();
+      await expect(chat).toContainText(said, { timeout: 15_000 });
+    }
+    for (const retired of [/NLP/, /Data Analytics/, /mock data/i, /hospitality/i, /career as a petroleum engineer/i, /core stack/i]) {
+      await expect(chat).not.toContainText(retired);
+    }
+  });
+
+  test('the floating chat introduces him by his role and offers questions he can answer', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Chat with AI assistant/i }).click();
+    const widget = page.locator('[data-chat-widget]');
+    await expect(widget).toContainText('AI evaluation and implementation analyst');
+    await expect(widget.getByRole('button', { name: 'How do you test an AI workflow?', exact: true })).toBeVisible();
+    for (const retired of [/Applied AI Engineer/i, /speech ML/i, /multi-agent/i, /AI Engineer roles/i]) {
+      await expect(widget).not.toContainText(retired);
+    }
+  });
+});

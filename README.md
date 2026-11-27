@@ -70,3 +70,10 @@ The portfolio chat route supports OpenAI-compatible providers in this order:
 facts in `src/data/recruiter.ts`. If the chat API is unavailable, the widget
 states that clearly, gives the same grounded availability summary, and provides
 a direct email link.
+
+What the chat knows about the owner is five short notes in `src/data/knowledge/`
+plus the project wording from `src/data/board.json`. The notes restate his public
+profile and nothing else. After editing one, run `pnpm generate:knowledge`;
+`node scripts/generate-knowledge.mjs --check` fails when the generated copy is
+behind, and the unit tests run it. The skill lines shown on the About page and
+used by its chat live in `src/data/profile.ts`.

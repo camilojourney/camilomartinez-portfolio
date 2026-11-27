@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
 import { test, expect, type Locator } from '@playwright/test';
 import polyline from '@mapbox/polyline';
 
@@ -44,20 +45,28 @@ async function expectGraphicalContrast(elements: Locator, property: Parameters<t
   return paintedContrast(elements, property);
 }
 
+// Vite comes with Vitest and is not a dependency of its own, so a strict package manager gives it
+// no entry in node_modules/.bin. Find it the way Vitest does.
+function viteBin(): string {
+  const fromVitest = createRequire(require.resolve('vitest/package.json'));
+  return join(dirname(fromVitest.resolve('vite/package.json')), 'bin', 'vite.js');
+}
+
 test.describe('Rendered chart palette', () => {
   test.describe.configure({ mode: 'serial' });
   test.use({ reducedMotion: 'reduce' });
   let fixtureServer: ChildProcess;
 
   test.beforeAll(async ({ request }) => {
-    fixtureServer = spawn(resolve('node_modules/.bin/vite'), [resolve('e2e/fixtures/charts'), '--host', '127.0.0.1', '--port', '3017', '--strictPort'], { stdio: 'inherit' });
+    fixtureServer = spawn(process.execPath, [viteBin(), resolve('e2e/fixtures/charts'), '--host', '127.0.0.1', '--port', '3017', '--strictPort'], { stdio: 'inherit' });
     await expect.poll(async () => {
       try {
         return (await request.get('http://127.0.0.1:3017')).status();
       } catch {
         return 0;
       }
-    }).toBe(200);
+      // The first start prepares its dependencies and can take longer than the default five seconds.
+    }, { timeout: 30_000 }).toBe(200);
   });
 
   test.afterAll(() => { fixtureServer?.kill('SIGTERM'); });

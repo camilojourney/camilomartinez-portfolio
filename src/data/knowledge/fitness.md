@@ -1,18 +1,5 @@
-# Fitness & Health - Juan Camilo Martinez
+# Fitness data
 
-## Routine
-- Works out 4-5 days per week, morning sessions before work
-- Tracks everything with WHOOP band: sleep, HRV, recovery score daily
-- Runs regularly, tracking every street in Astoria, Queens (Astoria Conquest project)
-- Public morning workout accountability streak documented on the portfolio
-- Treats fitness like a system - same time, same structure, compound improvements
-
-## Live Data
-- For specific numbers (exact sleep hours, HRV score, workout count, km run) direct people to the live Fitness Dashboard at /apps/fitness-dashboard - it shows real-time WHOOP and Strava data
-- Sleep target: 7-8 hours per night
-- HRV used as daily readiness signal for training intensity
-
-## Philosophy
-- Morning workout is non-negotiable - sets the tone for the day
-- Consistency over intensity
-- Data-driven: tracks metrics to find patterns, not just to feel good
+- He tracks recovery, sleep and strain with WHOOP and his runs with Strava.
+- His fitness dashboard combines the two to show whether to train hard or recover today.
+- For specific numbers (sleep hours, recovery, strain, runs), direct people to the live Fitness Dashboard at /apps/fitness-dashboard.

@@ -66,7 +66,7 @@ for (const submission of ['input', 'send', 'suggestion', 'retry']) {
       await page.getByRole('button', { name: 'Chat with AI assistant', exact: true }).click();
       const input = page.getByRole('textbox', { name: 'Your question' });
       if (submission === 'suggestion') {
-        await page.getByRole('button', { name: "What's your speech ML pipeline?", exact: true }).press('Enter');
+        await page.getByRole('button', { name: 'How do you test an AI workflow?', exact: true }).press('Enter');
       } else {
         await input.fill('Tell me about your work');
         if (submission === 'send') {

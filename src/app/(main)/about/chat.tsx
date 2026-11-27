@@ -2,7 +2,9 @@
 
 import { useState, FormEvent, useEffect, useRef } from 'react';
 import Image from 'next/image';
+import { SKILLS } from '@/data/profile';
 import { aiService } from '@/lib/api/config';
+import { EMAIL, IDENTITY, OPEN_TO } from '@/lib/site';
 
 interface Message {
     id: number;
@@ -20,6 +22,26 @@ interface AIQueryResponse {
     message?: string;
 }
 
+/**
+ * What this chat says when the AI service cannot answer. Every sentence restates the owner's
+ * public profile; add nothing the profile does not say.
+ */
+const STORY = `Camilo is an ${IDENTITY} He studied petroleum engineering in Colombia, worked with data at Torre.ai, co-founded CPS Technology, then started an MS in Business Analytics at Baruch College in New York and began building his own AI projects.`;
+const BEFORE_TECH =
+    'He studied petroleum engineering at Universidad Industrial de Santander in Colombia. He then worked as a Data Research Analyst at Torre.ai, a recruiting marketplace, and co-founded CPS Technology, a computer-accessories store on Mercado Libre.';
+const SKILL_LINES = SKILLS.map(({ title, description }) => `${title}: ${description}.`).join(' ');
+const FITNESS = 'For his sleep, recovery and training numbers, see the live Fitness Dashboard at /apps/fitness-dashboard.';
+const UNKNOWN = `Here I can tell you about his skills, his story and what he did before tech. ${OPEN_TO}. For anything else, email him at ${EMAIL}.`;
+
+function getBotResponse(question: string): string {
+    const q = question.toLowerCase();
+    if (q.includes('before tech')) return BEFORE_TECH;
+    if (q.includes('skills')) return SKILL_LINES;
+    if (q.includes('story') || q.includes('about camilo') || q.includes('who is camilo')) return STORY;
+    if (q.includes('sleep')) return FITNESS;
+    return UNKNOWN;
+}
+
 export default function Chat() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
@@ -34,29 +56,6 @@ export default function Chat() {
         const box = messagesEndRef.current?.parentElement;
         if (messages.length && box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
     }, [messages]);
-
-    const getBotResponse = (question: string): string => {
-        const q = question.toLowerCase().trim();
-        if (q.includes('about camilo') || q.includes('who is camilo')) {
-            return "I am a Data Analyst and AI Developer who builds intelligent applications that understand and generate language. With a Master's degree in Data Analytics and a specialty in NLP, I develop solutions ranging from automated content creation to personalized AI coaching. My philosophy is simple: data, used correctly, empowers us to achieve more.";
-        }
-        if (q.includes('story')) {
-            return "My journey began with a foundation in engineering, which gave me a rigorous, analytical mindset. This drive led me to New York City to pursue a Master of Science in Data Analytics from Baruch College. Now, I'm channeling that background into my true passion: building the next generation of AI applications. Outside of tech, I'm a dedicated athlete, finding that the discipline from running and the gym directly translates to the focus needed to solve complex coding challenges.";
-        }
-        if (q.includes('technical skills')) {
-            return "My core stack is Next.js, React, TypeScript, and Python. I specialize in Natural Language Processing (NLP) and have hands-on experience with deploying to cloud platforms like Vercel and AWS. I am proficient in SQL and passionate about data infrastructure, believing that clean, well-engineered data is the foundation of any great AI model.";
-        }
-        if (q.includes('soft skills')) {
-            return "My approach is built on three pillars: Collaborative Problem-Solving (best ideas come from teamwork and debate), Adaptability (my background taught me to thrive in dynamic environments), and Resilience (I see challenges as opportunities and bring high-energy to everything I do).";
-        }
-        if (q.includes('sleep')) {
-            return "Based on mock data from his Whoop sensor, my average sleep last week was 7 hours and 15 minutes, consistent with my quarterly average. I track sleep performance as a key metric for optimal cognitive output.";
-        }
-        if (q.includes('before tech')) {
-            return "I began my career as a petroleum engineer, building a strong analytical foundation. While pursuing my Master's degree in NYC, I worked in hospitality, an experience that gave me a deep, real-world understanding of user empathy, user experience, and real-time problem-solving -- skills that are now invaluable in how I design intuitive apps.";
-        }
-        return "That is a great question! I am programmed with specific info about Camilo's professional life. Try asking about his skills, story, or past experience.";
-    };
 
     const handleSendMessage = async (e: FormEvent) => {
         e.preventDefault();
@@ -167,7 +166,7 @@ export default function Chat() {
                         className="rounded-full border border-line flex-shrink-0"
                     />
                     <div className="bg-surface-2 rounded-2xl rounded-tl-md p-4 max-w-sm">
-                        <p className="text-[14px] leading-relaxed">Hey! Ask me anything about Camilo -- his skills, his story, what he built, or what he is looking for.</p>
+                        <p className="text-[14px] leading-relaxed">Hey! Ask me about Camilo: his skills, his story, what he built, or what he is looking for.</p>
                     </div>
                 </div>
 

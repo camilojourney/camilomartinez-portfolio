@@ -5,6 +5,7 @@ import { Send, Loader2, X } from 'lucide-react';
 import Image from 'next/image';
 import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/recruiter';
 import { parseSseChunk, renderChatContent, type ParsedSseEvent } from '@/lib/chat/format';
+import { ROLE } from '@/lib/site';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -14,13 +15,13 @@ interface Message {
 
 const INITIAL_MESSAGE: Message = {
   role: 'assistant',
-  content: "I can answer questions about my speech ML pipeline, multi-agent architecture, or availability.",
+  content: 'I can answer questions about how I test AI workflows, the projects I built, or my availability.',
 };
 
 const SUGGESTED = [
-  "What's your speech ML pipeline?",
-  'How does your multi-agent system work?',
-  'Are you open to AI Engineer roles?',
+  'How do you test an AI workflow?',
+  'What did you build?',
+  'What roles are you open to?',
 ];
 
 const DEFAULT_RATE_LIMIT_DELAY_MS = 60_000;
@@ -274,7 +275,7 @@ export default function ChatWidget() {
               />
               <div>
                 <p className="text-sm font-semibold leading-none text-ink">Ask Camilo</p>
-                <p className="mt-1 text-xs text-muted">Applied AI Engineer</p>
+                <p className="mt-1 text-xs text-muted">{ROLE}</p>
               </div>
             </div>
             <button

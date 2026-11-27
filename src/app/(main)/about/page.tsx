@@ -1,5 +1,6 @@
 import PageShell from '@/components/shared/page-shell'
 import ScrollReveal from '@/components/shared/scroll-reveal'
+import { SKILLS } from '@/data/profile'
 import { IDENTITY, LINKEDIN, MAILTO, OPEN_TO, PLACE } from '@/lib/site'
 import Chat from './chat'
 
@@ -42,25 +43,6 @@ const timeline = [
         year: 'Now',
         title: OPEN_TO,
         description: `${PLACE}.`,
-    },
-]
-
-const skills = [
-    {
-        title: 'AI',
-        description: 'LLM evaluation, AI agents, prompt engineering, LangGraph, Langfuse, MCP, OpenAI API, Claude, Gemini, Hugging Face',
-    },
-    {
-        title: 'Build',
-        description: 'Python, SQL, API integration, Rust, TypeScript and JavaScript with AI coding agents (Claude Code, Codex, Cursor)',
-    },
-    {
-        title: 'Data',
-        description: 'Excel, Google Sheets, Tableau, Power BI, Looker Studio, pandas, Postgres, BigQuery, dbt, Airflow',
-    },
-    {
-        title: 'Cloud',
-        description: 'AWS (S3, Lambda, Kinesis), Google Cloud Run, Vercel, Docker, Git',
     },
 ]
 
@@ -145,7 +127,7 @@ export default function AboutPage() {
                 <section className="border-t border-line py-12 md:py-16" aria-labelledby="skills-heading">
                     <h2 id="skills-heading" className="title-lg">What I build with</h2>
                     <dl className="row-list mt-6">
-                        {skills.map((skill) => (
+                        {SKILLS.map((skill) => (
                             <div key={skill.title} className="grid gap-2 py-5 md:grid-cols-12 md:gap-8">
                                 <dt className="title-sm md:col-span-4">{skill.title}</dt>
                                 <dd className="body-muted md:col-span-8">{skill.description}</dd>

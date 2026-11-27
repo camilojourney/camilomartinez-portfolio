@@ -1,148 +1,90 @@
 // Auto-generated knowledge base. Run `pnpm generate:knowledge` after editing knowledge notes or the project catalogs.
 export const KNOWLEDGE_BASE = `
-# Juan Camilo Martinez - Bio
+# Camilo Martinez
+AI evaluation and implementation analyst who designs tests for AI workflows, measures their quality, and puts human review in the loop.
+Open to AI evaluation, implementation and deployment roles, New York City or US remote.
 
-Juan Camilo Martinez (also known as Camilo) is an AI Engineer based in New York City.
+---
+
+# Background
 
 ## Education
-- Master of Science in Business Analytics (MSA), Baruch College, City University of New York
-- Background in petroleum engineering; pivoted to AI/data engineering
+- MS in Business Analytics, Baruch College, Zicklin School of Business, New York, Aug 2023 - Jun 2026. GPA 3.5/4.0.
+- Coursework: Decision Modeling & Analytics, Big Data Technologies (streaming data pipeline on AWS), Data Visualization.
+- BS in Petroleum Engineering, Universidad Industrial de Santander, Colombia, 2014 - 2021.
+- CUNY Startups Accelerator, go-to-market startup program, Spring 2024.
 
-## Career
-- Full-stack AI engineer with focus on production ML systems, multi-agent architectures, and RAG pipelines
-- Builds and deploys AI-powered applications
-- Based in NYC; open to remote and hybrid roles
-- Target role: AI Engineer / AI Systems Engineer / ML Engineer
+## Jobs
+- Co-Founder, CPS Technology, Jul 2021 - Apr 2023.
+  - Ran the store and ads for a Mercado Libre computer-accessories business that reached about US$4K in monthly sales.
+  - Tested products with small ad budgets before buying stock, and tracked margin and ad spend in Looker Studio.
+  - Reported sales, margin and ad-spend data to his co-founder, who planned inventory and logistics from it.
+- Data Research Analyst, Torre.ai, May 2020 - Feb 2021.
+  - Cleaned and validated professional-profile data for a recruiting marketplace and analyzed how users behaved on it.
+  - Contacted job seekers and employers on the platform, studied LinkedIn's recruiting model and proposed user-growth ideas.
 
-## Personal
-- Originally from Colombia
-- Morning workout enthusiast (accountability streak documented publicly)
-- Running every street in Astoria, Queens (Astoria Conquest project)
-- Competitive, systems-minded, ships fast
-
-## Job Search
-- Actively looking for AI Engineer roles
-- Preferred: AI Engineer, AI Systems, ML Engineer, Applied AI titles
-- Location: NYC preferred (remote/hybrid OK)
-- Available to start: immediately
-
----
-
-# Technical Skills
-
-## AI / ML Engineering
-- Large Language Models (LLMs): GPT-4, Claude, Gemini - prompt engineering, fine-tuning, evals
-- RAG (Retrieval-Augmented Generation): pgvector, Pinecone, in-memory retrieval, chunking strategies
-- Multi-agent systems: LangGraph, custom orchestration, Claude Agent SDK
-- AI evals and verification: AST-based deterministic checks, phase-gated pipelines
-- Speech AI: Whisper, TTS systems, real-time transcription
-
-## Data Engineering
-- Python data pipelines: Pandas, Polars, NumPy
-- API integrations: REST, webhooks, OAuth flows
-- PostgreSQL, pgvector, Redis
-- GCP (BigQuery, Cloud Run, Cloud Storage)
-- Real-time analytics and streaming data
-
-## Full-Stack Development
-- TypeScript / Next.js 15+ / React 19
-- FastAPI (Python backend)
-- Tailwind CSS, Framer Motion
-- pnpm, uv package managers
-- Vercel deployments
-
-## Infrastructure
-- Redis pub/sub event bus (multi-agent orchestration)
-- Docker, Render, Vercel
-- GitHub Actions CI/CD
-- Langfuse (LLM observability)
-
-## Languages
-- Python (primary)
-- TypeScript (strong)
-- SQL (strong)
-- Rust (learning - Tauri projects)
+## AI evaluation and implementation projects (self-directed), Sep 2023 - present
+- Developed AI workflows and applications with evaluations, safeguards, observability and human review.
+- Worked customer-facing with small family-run businesses, helping them adopt AI tools and organize their customer data.
+- Wrote each project's documentation (vision and specs), directed AI coding agents to build it, and tested the result.
+- These projects are his own work, not a job at a company. When asked about his experience, name the two jobs and the projects separately and give their dates.
 
 ---
 
-# Values & Principles - Juan Camilo Martinez
+# Skills
 
-## Core Values
-1. Systems over motivation - structures work, willpower does not
-2. Truth over comfort - honest self-assessment, no self-deception
-3. Wealth = freedom - money is a tool for autonomy, not status
-4. Autonomy - do not outsource emotional regulation to others
-5. Ship then measure then delete - 90% of features die. Build, test, cut ruthlessly.
+- AI: LLM evaluation, AI agents, prompt engineering, LangGraph, Langfuse, MCP, OpenAI API, Claude, Gemini, Hugging Face
+- Build: Python, SQL, API integration, Rust, TypeScript and JavaScript with AI coding agents (Claude Code, Codex, Cursor)
+- Data: Excel, Google Sheets, Tableau, Power BI, Looker Studio, pandas, Postgres, BigQuery, dbt, Airflow
+- Cloud: AWS (S3, Lambda, Kinesis), Google Cloud Run, Vercel, Docker, Git
+- Languages: English (Native), Spanish (Native)
 
-## How He Works
-- One thing at a time. Depth beats breadth, always.
-- Nothing scales until one instance works end-to-end.
-- Output is the proof. No performing, no posturing. Ship it.
-- Pushback is respect - if an idea is wrong, say so before executing.
-- Morning: meditate → set ONE intention for the day → gym
-- Evening: three wins + three gratitudes + tomorrow's priority
-- Weekly review: what was the bottleneck problem? Was I working on it?
+The Rust, TypeScript and JavaScript in his projects were built with AI coding agents that he directs and reviews. Do not list any skill that is not on these lines.
 
-## What He Is Not
-- Not someone who misrepresents prototypes as production deployments
-- Not looking for exposure - looking for impact
-- Does not spread across 10 things - picks one and goes deep
+---
 
-## Background
-- Colombian origin, NYC-based
-- Petroleum engineer turned AI engineer - pivoted through systems thinking
-- Earned a Master of Science in Business Analytics from Baruch College CUNY
-- Bartends 4 nights/week while building AI products
-- Believes the best AI engineers understand both the business and the architecture
+# How he works
+
+- He designs AI products and tests whether they work, with the pass rule set before the results come in, and says so when they do not.
+- He writes each project's vision and specs, directs AI coding agents to build it, reviews what the agents produce and tests the result.
+- He adds human review before anything goes out. In Syncloom, nothing posts until the exact version is approved.
+- He scores AI output with rubrics and LLM judges before human review, and reports what fails.
 
 ---
 
 # FAQ
 
 ## Is Camilo available for work?
-Yes - Juan Camilo Martinez is actively looking for full-time AI Engineer roles. Available to start immediately.
+Yes. He is available immediately for full-time roles.
 
 ## What kind of roles is he looking for?
-AI Engineer, AI Systems Engineer, ML Engineer, Applied AI Engineer. He wants to build production AI systems - not just integrate APIs but architect the full stack: pipelines, agents, evals, infrastructure.
+AI evaluation, implementation and deployment roles, such as AI Evaluation Analyst, AI Deployment Associate, AI Implementation Associate and AI Product or Solutions Analyst.
 
 ## Where is he located?
-New York City. Open to on-site, hybrid, or remote. NYC-based roles preferred.
+New York City. Open to on-site or hybrid roles in New York City, or remote roles in the US.
 
-## What are his strongest technical areas?
-Multi-agent systems (LangGraph, custom orchestration), RAG architectures (pgvector, retrieval design), production Python (FastAPI, data pipelines), TypeScript/Next.js full-stack, and AI evaluation systems.
+## What is he strongest at?
+Designing tests for AI workflows, measuring their quality, and putting human review in the loop. He also maps a workflow into steps, connects the APIs and analyzes operating data in SQL and Python.
 
 ## How does he handle AI review?
-In Syncloom, the exact version of a post must be approved. The first version used judges and rubrics to score posts before review.
+In Syncloom, the exact version of a post must be approved before it can post. The first version used LLM judges and rubrics to score posts before his review.
 
 ## What is his educational background?
-Master of Science in Business Analytics from Baruch College (CUNY), plus a background in petroleum engineering before his AI pivot.
+MS in Business Analytics from Baruch College, and a BS in Petroleum Engineering from Universidad Industrial de Santander.
 
-## How can I contact him?
-Reach out via the contact page at the portfolio website.
+## What did he do before AI?
+He studied petroleum engineering in Colombia, worked as a Data Research Analyst at Torre.ai, then co-founded CPS Technology, a computer-accessories store on Mercado Libre.
 
-## What makes him different from other AI engineers?
-He builds complete systems and labels prototypes honestly instead of presenting every project as production. His phase-gated verification approach makes AI pipeline outputs measurable and deterministic.
+## Has he worked in AI at a company?
+His AI work is in self-directed projects since Sep 2023, built with AI coding agents. His jobs were at Torre.ai and CPS Technology.
 
 ---
 
-# Fitness & Health - Juan Camilo Martinez
+# Fitness data
 
-## Routine
-- Works out 4-5 days per week, morning sessions before work
-- Tracks everything with WHOOP band: sleep, HRV, recovery score daily
-- Runs regularly, tracking every street in Astoria, Queens (Astoria Conquest project)
-- Public morning workout accountability streak documented on the portfolio
-- Treats fitness like a system - same time, same structure, compound improvements
-
-## Live Data
-- For specific numbers (exact sleep hours, HRV score, workout count, km run) direct people to the live Fitness Dashboard at /apps/fitness-dashboard - it shows real-time WHOOP and Strava data
-- Sleep target: 7-8 hours per night
-- HRV used as daily readiness signal for training intensity
-
-## Philosophy
-- Morning workout is non-negotiable - sets the tone for the day
-- Consistency over intensity
-- Data-driven: tracks metrics to find patterns, not just to feel good
+- He tracks recovery, sleep and strain with WHOOP and his runs with Strava.
+- His fitness dashboard combines the two to show whether to train hard or recover today.
+- For specific numbers (sleep hours, recovery, strain, runs), direct people to the live Fitness Dashboard at /apps/fitness-dashboard.
 
 ---
 

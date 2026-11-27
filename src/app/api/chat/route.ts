@@ -1,6 +1,7 @@
 import { KNOWLEDGE_BASE } from '@/data/knowledge';
 import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK, RECRUITER_FACTS } from '@/data/recruiter';
 import { createChatClient, resolveChatProvider } from '@/lib/openai';
+import { SITE_NAME } from '@/lib/site';
 import type OpenAI from 'openai';
 
 type AllowedRole = 'user' | 'assistant';
@@ -30,7 +31,7 @@ const RECRUITER_EMAIL_LINK =
   `[${RECRUITER_FACTS.email}](mailto:${RECRUITER_FACTS.email})`;
 
 const SYSTEM_PROMPT = [
-  'You are a sharp assistant on Juan Camilo Martinez\'s portfolio. Answer like a human, not a brochure.',
+  `You are a sharp assistant on ${SITE_NAME}'s portfolio. Answer like a human, not a brochure.`,
   '',
   'CURRENT RECRUITER FACTS - these are authoritative over the knowledge base if there is a conflict:',
   `- Availability: Camilo is open to ${RECRUITER_FACTS.targetRoles} in ${RECRUITER_FACTS.location}, including ${RECRUITER_FACTS.workModes}.`,
