@@ -1,29 +1,24 @@
 import { test, expect } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import pictures from '../fixtures/board-images.json';
 import { projectSources } from '../fixtures/project-sources';
-
-for (const [slug, source] of Object.entries(projectSources)) {
-  test(`${slug}: the card opens a case study, decodes its local image and respects source visibility`, async ({ page }) => {
+for (const [slug,picture] of Object.entries(pictures)) {
+  test(slug + ': the selected artwork and source policy survive the card-to-story click', async ({ page }) => {
     await page.goto('/projects');
-    const card = page.locator('article').filter({ has: page.locator(`h3 a[href="/projects/${slug}"]`) });
-    await expect(card).toHaveCount(1);
-    const image = card.locator('img');
-    await image.scrollIntoViewIfNeeded();
-    const file = await image.evaluate(async node => {
-      await node.decode();
-      if (!node.naturalWidth) throw new Error('Image did not load');
-      const url = new URL(node.currentSrc);
-      return url.searchParams.get('url') || url.pathname;
-    });
-    expect(file).toMatch(/^\/images\//);
-    expect(existsSync(resolve('public', '.' + file))).toBe(true);
-    const repos = card.locator('a[href*="github.com"]');
-    if (source) await expect(repos).toHaveAttribute('href', source);
-    else await expect(repos).toHaveCount(0);
-    await card.getByRole('link', { name: 'Case study', exact: true }).click();
-    const links = page.getByRole('region', { name: 'Project story' }).locator('a[href*="github.com"]');
-    if (source) await expect(links).toHaveAttribute('href', source);
-    else await expect(links).toHaveCount(0);
+    const card = page.locator('.board-shelf article').filter({ has: page.locator('a[href="/projects/'+slug+'"]') });
+    const detail = page.getByRole('region', {name:'Project story'});
+    for (const container of [card,detail]) {
+      await expect(container).toBeVisible();
+      const image=container.getByRole('img',{name:picture.alt,exact:true});
+      await image.scrollIntoViewIfNeeded();
+      const loaded=await image.evaluate(async node=>{const img=node as HTMLImageElement; await img.decode(); return {path:new URL(img.currentSrc).pathname,width:img.naturalWidth};});
+      expect(loaded.path).toBe(picture.file); expect(loaded.width).toBeGreaterThan(0);
+      expect(createHash('sha256').update(readFileSync(resolve('public','.'+loaded.path))).digest('hex')).toBe(picture.webSHA256);
+      const repositories=container.locator('a.repo');const source=projectSources[slug];
+      if(source)await expect(repositories).toHaveAttribute('href',source);else await expect(container.locator('a[href*="github.com"]')).toHaveCount(0);
+      if(container===card)await card.getByRole('link',{name:'Open project'}).click();
+    }
   });
 }

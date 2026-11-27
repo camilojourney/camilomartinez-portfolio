@@ -48,7 +48,7 @@
     "title": "Data Analytics Portfolio",
     "bullets": [
       "This portfolio includes an analysis of heart rate variability, a speech assessment study and a dashboard on New York rideshare demand.",
-      "The studies and dashboard are linked from the research section of the projects list."
+      "The NYC dashboard compares trip counts with weather and stock prices."
     ],
     "tags": [
       "Research",
@@ -57,7 +57,7 @@
     "previewImage": "/images/previews_main/uber_dashboard.png",
     "caption": "The NYC dashboard shows trip counts, weather and stock prices.",
     "github": "https://github.com/camilojourney/camilomartinez-portfolio",
-    "appHref": "/projects#personal-heading",
-    "appLabel": "Browse the research"
+    "appHref": "/projects/uber-nyc-dashboard",
+    "appLabel": "See the NYC dashboard case study"
   }
 ]

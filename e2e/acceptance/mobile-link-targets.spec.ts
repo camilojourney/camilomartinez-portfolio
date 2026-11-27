@@ -26,7 +26,7 @@ for (const width of [390, 1024]) {
       '/projects/invoz-ai',
       '/projects/pilaster',
       '/projects/fitness-dashboard',
-      '/projects/holusight',
+      '/projects/genpeli',
     ]) {
       test(`${route} has 44px links and controls without horizontal overflow`, async ({ page }) => {
         await page.goto(route);

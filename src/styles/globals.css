@@ -9,16 +9,16 @@
    Values are RGB triplets so Tailwind opacity modifiers work.
    ============================================================ */
 :root {
-  --page: 247 246 242;
+  --page: 248 247 243;
   --surface: 255 255 255;
   --surface-2: 240 239 234;
-  --ink: 23 23 23;
-  --muted: 91 90 85;
-  --line: 217 214 204;
-  --line-strong: 138 136 128;
-  --accent: 31 58 147;
+  --ink: 20 20 20;
+  --muted: 70 69 63;
+  --line: 214 211 200;
+  --line-strong: 110 108 100;
+  --accent: 30 58 138;
   --accent-ink: 255 255 255;
-  --live: 21 110 66;
+  --live: 17 98 54;
   --warn: 143 87 5;
   --danger: 185 28 28;
   --map-covered: 92 203 138;
@@ -40,16 +40,16 @@
 }
 
 html[data-theme='dark'] {
-  --page: 19 19 17;
-  --surface: 27 27 24;
-  --surface-2: 36 36 32;
-  --ink: 237 235 228;
-  --muted: 166 164 156;
-  --line: 43 43 39;
-  --line-strong: 104 103 97;
-  --accent: 157 178 255;
-  --accent-ink: 19 19 17;
-  --live: 92 203 138;
+  --page: 20 20 18;
+  --surface: 28 28 25;
+  --surface-2: 38 38 31;
+  --ink: 238 236 230;
+  --muted: 186 184 175;
+  --line: 51 51 46;
+  --line-strong: 133 131 122;
+  --accent: 168 187 255;
+  --accent-ink: 20 20 18;
+  --live: 111 214 154;
   --warn: 245 181 68;
   --danger: 248 113 113;
 

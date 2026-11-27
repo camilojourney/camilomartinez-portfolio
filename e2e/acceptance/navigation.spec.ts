@@ -1,14 +1,8 @@
 import { test, expect } from '@playwright/test';
-
-test.describe('Navigation', () => {
-  test('AC-017: Projects grid → case study → back', async ({ page }) => {
-    await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
-    // Find the Syncloom case study link
-    const studyLink = page.locator('a[href="/projects/syncloom"]').filter({ hasText: 'Case study' }).first();
-    await studyLink.click();
-    await expect(page).toHaveURL(/\/projects\/syncloom/);
-    await page.getByRole('link', { name: /Back to Projects|← Projects|All Projects/i }).click();
-    await expect(page).toHaveURL(/\/projects/);
-  });
+test('a reader can follow a stage to the project and return to the shelf',async({page})=>{
+  await page.goto('/');await page.getByRole('button',{name:/Can.t trust it/}).click();
+  await page.locator('.stage-cards a[href="/projects/syncloom"]').click();
+  await expect(page).toHaveURL(/\/projects\/syncloom$/);
+  await page.getByRole('link',{name:'← Selected projects'}).click();
+  await expect(page.getByRole('region',{name:'Project catalogue'})).toBeVisible();
 });

@@ -1,4 +1,5 @@
 import '@/styles/globals.css'
+import '@/styles/board.css'
 import '@/styles/animations.css'
 import type { Metadata } from 'next'
 import { Inter, Instrument_Serif } from 'next/font/google'

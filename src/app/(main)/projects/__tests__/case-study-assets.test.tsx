@@ -5,7 +5,7 @@ import type { ComponentPropsWithoutRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import ProjectsShowcase from '@/components/projects/ProjectsShowcase';
+import { Shelf } from '@/components/projects/BoardProject';
 
 /* eslint-disable @next/next/no-img-element */
 vi.mock('next/image', () => ({
@@ -54,11 +54,19 @@ describe('project case study assets', () => {
     }
   });
 
-  it('renders the Astoria Conquest preview image', () => {
-    const html = renderToStaticMarkup(<ProjectsShowcase currentPage="projects" />);
+  it('takes an analytics collection reader to an existing dashboard case study', async () => {
+    const page = await ProjectDetailPage({ params: Promise.resolve({ slug: 'data-analytics-portfolio' }) });
+    const html = renderToStaticMarkup(page);
+    expect(html).toContain('href="/projects/uber-nyc-dashboard"');
+    expect((await generateStaticParams()).map(({ slug }) => slug)).toContain('uber-nyc-dashboard');
+  });
 
-    expect(html).toContain('Street coverage from the portfolio’s public map');
-    expect(html).toContain('/images/projects/astoria-conquest.png');
-    expect(existsSync(join(process.cwd(), 'public', 'images/projects/astoria-conquest.png'))).toBe(true);
+  it('renders all six board pictures in the public shelf', () => {
+    const html = renderToStaticMarkup(<Shelf />);
+    for (const id of ['invoz', 'syncloom', 'pilaster', 'fitness', 'job-tracker', 'elucy']) {
+      const file = '/images/board/' + id + '.webp';
+      expect(html).toContain(file);
+      expect(existsSync(join(process.cwd(), 'public', file))).toBe(true);
+    }
   });
 });

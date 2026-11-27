@@ -1,0 +1,38 @@
+{
+  "invoz-ai": {
+    "file": "/images/board/invoz.webp",
+    "alt": "A woman speaks in a small team meeting while two colleagues listen; a faint ribbon of light carries her words across",
+    "sourceSHA256": "8461f772533133f2f535ff2bf8b30c3b9a868ff80f7d50cb0219996e80fc371e",
+    "webSHA256": "bff65dbac6e3cc52625de1bc3bf639149779218183087f90ac7a3200f8f41571"
+  },
+  "syncloom": {
+    "file": "/images/board/syncloom.webp",
+    "alt": "A person at a desk in the evening pushes one of three floating draft cards forward so it glows",
+    "sourceSHA256": "79606c82d312dded5674089c55b38c964d832ebc46d5eb96face22ddbea8cc0b",
+    "webSHA256": "1f2b4825452eea2c9fe6453780809e13e4bbc7def8552aefb208bb06c2d8b359"
+  },
+  "pilaster": {
+    "file": "/images/board/pilaster.webp",
+    "alt": "A creator holds a printed portrait with a card of colour swatches clipped to it, in front of a screen of nine variations with one outlined",
+    "sourceSHA256": "6d497c7b7fe0b178a0166f0a4bfd7b44da8c6dd659dfe1e2069f6b58c196f49b",
+    "webSHA256": "de7e6a2b9bf1830d7ed0efb7788ca49b5468c54ba58557a6b9df58accec78a68"
+  },
+  "fitness-dashboard": {
+    "file": "/images/board/fitness.webp",
+    "alt": "A clay-style gauge between a running shoe and a pillow, fed by a fitness band and a sports watch",
+    "sourceSHA256": "4baf250160ecbd9fb179cf8227e7f5932f00d98741b312400bd1349739b78944",
+    "webSHA256": "28dcdeb27427d3edca01c574498cc65af7d5594445c09221ddc5783b1c2df549"
+  },
+  "job-tracker": {
+    "file": "/images/board/job-tracker.webp",
+    "alt": "Many grey clay-style cards pour into a funnel; three blue cards with link icons stand on a podium and a hand takes the one under the star",
+    "sourceSHA256": "a95235264b33d6a4376a201ebc8c2e011fd45fa0a98e721dbb04cfa423558790",
+    "webSHA256": "3af88f58bcca382528a038d79682c6f3a46e8fa96f6f5d92e10806c10d8371c5"
+  },
+  "elucy": {
+    "file": "/images/board/elucy.webp",
+    "alt": "A person in a private study at night looks up at a glowing map of connected points above an open notebook",
+    "sourceSHA256": "7291693fd8c10179939e10a77a7b6d138d9eaea7ba2615d4b51e21e5154ac674",
+    "webSHA256": "91b933d3f2557578a9afd7be4ab1bdfe0803ca2f0b5d9533f1aa5cf94a176afd"
+  }
+}

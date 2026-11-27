@@ -28,11 +28,10 @@ test.describe('Case Study Pages', () => {
     await expect(page.getByRole('heading', { name: /Invoz/ })).toBeVisible();
   });
 
-  test('AC-015: Holusight case study loads', async ({ page }) => {
-    await page.goto('/projects/holusight');
-    await page.waitForLoadState('networkidle');
-    await expect(page.getByRole('heading', { name: /Holusight/ })).toBeVisible();
-    await expect(page.locator('a[href*="holusight.com"]')).toHaveCount(0);
+  test('AC-015: the two unsupported presentations are omitted', async ({ request }) => {
+    for (const old of ['ai-coaching-app', 'holusight']) {
+      expect((await request.get('/projects/' + old)).status()).toBe(404);
+    }
   });
 
   test('AC-016: Social Media Pipeline case study loads', async ({ page }) => {

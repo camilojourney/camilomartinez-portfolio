@@ -1,0 +1,419 @@
+{
+  "copy": {
+    "name": "Camilo Martinez",
+    "lede": "AI evaluation and implementation analyst who designs <em>tests for AI workflows</em>, measures their quality, and puts <em>human review</em> in the loop.",
+    "headline": "Where is your AI stuck?",
+    "pitch": "Pick the problem that sounds like your team. Each stop gives you one thing to try next.",
+    "pathLabel": "Where teams get stuck",
+    "idleHint": "Pick a stuck point for a practical next step.",
+    "idleButton": "Tell me where you're stuck",
+    "caption": "Open to AI evaluation, implementation and deployment roles",
+    "captionTail": "New York City or US remote",
+    "howLabel": "In practice",
+    "browseLabel": "Browse selected projects →",
+    "openLabel": "Open project",
+    "githubLabel": "Code on GitHub",
+    "shelfKicker": "Selected work",
+    "shelfTitle": "Projects",
+    "shelfLede": "Choose a question. See how the project answers it.",
+    "builtLabel": "What I built",
+    "seeLabel": "See it",
+    "backHome": "← Back to the stage path",
+    "backShelf": "← Selected projects",
+    "another": "Explore another project →",
+    "stages": [
+      {
+        "id": "fit",
+        "label": "Where it fits",
+        "stuck": "No one is sure which work AI should take on.",
+        "action": "Pick a task someone repeats. What would a useful answer let them do next?",
+        "how": "Someone speaks English at work and is not sure they were understood. What should they practice next? Invoz gives feedback on the sounds that most hurt understanding, so they can choose one thing to work on.",
+        "button": "Talk about where AI fits",
+        "projects": [
+          "invoz"
+        ]
+      },
+      {
+        "id": "data",
+        "label": "Scattered data",
+        "stuck": "The information AI needs is spread across tools and not clean.",
+        "action": "Trace one real request. Find the source you would trust if two records disagreed.",
+        "how": "Start with the question, not another database. Follow one answer back to its source, check who updates it, and decide what to do when a record is missing.",
+        "button": "Talk about your data",
+        "projects": [
+          "fitness"
+        ]
+      },
+      {
+        "id": "demo",
+        "label": "Stuck at the demo",
+        "stuck": "The pilot works. Getting it into the daily work does not.",
+        "action": "Give one person the pilot for a real task. Watch where they switch back to the old way.",
+        "how": "Sit beside the person doing the work. Put the result where they already use it, and let them finish by hand if it fails. Try again tomorrow.",
+        "button": "Talk about getting past the demo",
+        "projects": [
+          "job-tracker"
+        ]
+      },
+      {
+        "id": "trust",
+        "label": "Can't trust it",
+        "stuck": "No one can tell when the AI is wrong.",
+        "action": "Collect examples with known answers. Test the mistakes that would cost someone most.",
+        "how": "Ask the person who owns the decision to mark good and bad answers. Keep the tricky cases and rerun them before changing the system.",
+        "button": "Talk about checking AI's work",
+        "projects": [
+          "syncloom",
+          "pilaster"
+        ]
+      },
+      {
+        "id": "impact",
+        "label": "Can't show it helped",
+        "stuck": "It is in use, but nobody can say what it changed.",
+        "action": "Measure one result before launch. Compare the same kind of work after launch.",
+        "how": "Pick a result the team cares about, such as minutes spent correcting an order. Count corrections as well as time saved so faster mistakes do not look like progress.",
+        "button": "Talk about measuring results",
+        "projects": [
+          "elucy"
+        ]
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "invoz",
+      "slug": "invoz-ai",
+      "title": "Invoz",
+      "dates": "2025 - 2026",
+      "promise": "Helps people be understood at work: dictate into any app on the Mac, and see how to improve how you speak.",
+      "bullets": [
+        "Built Invoz, a Mac app that turns speech into text in any app and helps people improve how they speak at work.",
+        "Designed it to help people be understood, not to change their accent, with a Rust backend and a native Swift Mac app.",
+        "Developed feedback on the sounds that most hurt understanding, and designed a path of words to practice next.",
+        "Created a benchmark that counts the words Invoz gets wrong for speakers of different first languages."
+      ],
+      "link": "invoz.io",
+      "repo": null,
+      "image": "/images/board/invoz.webp",
+      "alt": "A woman speaks in a small team meeting while two colleagues listen; a faint ribbon of light carries her words across",
+      "caption": null,
+      "sections": [
+        {
+          "heading": "The problem",
+          "items": [
+            "Being understood at work when English is not your first language. Invoz does not try to change an accent. It points at the sounds that get in the way of being understood."
+          ],
+          "list": false
+        },
+        {
+          "heading": "How it works",
+          "items": [
+            "Hold the Fn key, speak, release. The text is pasted where the cursor is, in any app on the Mac.",
+            "A native Mac app records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.",
+            "Speaking feedback points at the sounds that most hurt understanding, with a designed path of words to practice next.",
+            "A benchmark counts the words Invoz gets wrong for speakers of different first languages."
+          ],
+          "list": true
+        },
+        {
+          "heading": "Stack",
+          "items": [
+            "Backend in Rust (Axum, Tokio), calling Groq speech-to-text",
+            "Mac app as a Swift package",
+            "Shared contract fixtures that both parts test against",
+            "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
+          ],
+          "list": true
+        },
+        {
+          "heading": "Where it stands",
+          "items": [
+            "Dictation into any app is built. The practice path is designed, not built. The benchmark has only run on synthetic clips, so there are no results to report yet. The repository is private."
+          ],
+          "list": false
+        }
+      ]
+    },
+    {
+      "id": "syncloom",
+      "slug": "syncloom",
+      "title": "Syncloom",
+      "dates": "2025 - 2026",
+      "promise": "One written idea becomes ready-to-review posts that you approve before anything is published.",
+      "bullets": [
+        "Built Syncloom in Rust with AI coding agents, turning one written idea into English or Spanish posts for review.",
+        "Enforced approval rules so nothing posts until the exact version is approved, and saved every edit for future tuning.",
+        "Scored posts with LLM judges and rubrics before my review in the first version, and paused it after three failed runs."
+      ],
+      "link": "github.com/camilojourney/syncloom",
+      "repo": "https://github.com/camilojourney/syncloom",
+      "image": "/images/board/syncloom.webp",
+      "alt": "A person at a desk in the evening pushes one of three floating draft cards forward so it glows",
+      "caption": null,
+      "sections": [
+        {
+          "heading": "The problem",
+          "items": [
+            "Turning one idea into posts for several platforms takes time, and letting an AI post in your name without review is a risk."
+          ],
+          "list": false
+        },
+        {
+          "heading": "How it works",
+          "items": [
+            "Write one idea. Syncloom drafts a post for each channel you pick, in English or Spanish.",
+            "Read, edit and preview every draft in a browser studio that runs on your own machine.",
+            "Approve the exact version. Nothing posts until that version is approved, and every edit is saved.",
+            "Publishing is its own explicit step after approval.",
+            "In the first version, LLM judges and rubrics scored posts before my review, and it paused after three failed runs."
+          ],
+          "list": true
+        },
+        {
+          "heading": "Stack",
+          "items": [
+            "Rust workspace with three parts that share one core: the rules, an Axum server with the browser studio, and a command line",
+            "Claude (Anthropic API) for drafting",
+            "LinkedIn sign-in, with the token kept in the Mac Keychain",
+            "Contract fixtures and written specs for every capability",
+            "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
+          ],
+          "list": true
+        },
+        {
+          "heading": "Where it stands",
+          "items": [
+            "Drafting, review and approval are built. The repository is public."
+          ],
+          "list": false
+        }
+      ]
+    },
+    {
+      "id": "pilaster",
+      "slug": "pilaster",
+      "title": "Pilaster",
+      "dates": "2025 - 2026",
+      "promise": "Remembers the exact recipe behind every AI image or video, so creators can reuse what worked.",
+      "bullets": [
+        "Built Pilaster, which saves the exact recipe behind each AI image or video so creators can reuse what worked.",
+        "Created an AI assistant that reads past results and recommends the setting changes to try next, with reasons."
+      ],
+      "link": "pilaster.ai",
+      "repo": null,
+      "image": "/images/board/pilaster.webp",
+      "alt": "A creator holds a printed portrait with a card of colour swatches clipped to it, in front of a screen of nine variations with one outlined",
+      "caption": null,
+      "sections": [
+        {
+          "heading": "The problem",
+          "items": [
+            "Creators of AI images and video lose track of what produced a good result, so good results are hard to repeat and failed experiments get repeated."
+          ],
+          "list": false
+        },
+        {
+          "heading": "How it works",
+          "items": [
+            "Saves the exact recipe behind each image or video, with its reference images and a snapshot of the workflow.",
+            "Attaches recipes to a character or style and keeps versions to compare.",
+            "An AI assistant reads past results and recommends the setting changes to try next, with reasons.",
+            "Warns before an experiment that already failed is run again."
+          ],
+          "list": true
+        },
+        {
+          "heading": "Stack",
+          "items": [
+            "Next.js and React in TypeScript",
+            "Supabase for data and sign-in",
+            "Replicate and Fal.ai to run image and video models",
+            "An MCP server so AI agents can use it",
+            "Playwright end-to-end tests",
+            "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
+          ],
+          "list": true
+        },
+        {
+          "heading": "Where it stands",
+          "items": [
+            "A first version that captures recipes is built. The repository is private."
+          ],
+          "list": false
+        }
+      ]
+    },
+    {
+      "id": "fitness",
+      "slug": "fitness-dashboard",
+      "title": "Personal Fitness Analytics System",
+      "dates": "2025",
+      "promise": "Shows whether to train hard or recover today, and answers anyone's questions from my real data.",
+      "bullets": [
+        "Built a live dashboard that combines WHOOP and Strava data to show whether to train hard or recover today.",
+        "Automated the daily pull of my WHOOP recovery, sleep and strain data and my Strava runs into one Postgres database.",
+        "Added a chat assistant that answers anyone from my real data, and built an AI grader that scores answers."
+      ],
+      "link": "camilomartinez.co/apps/fitness-dashboard",
+      "repo": null,
+      "image": "/images/board/fitness.webp",
+      "alt": "A clay-style gauge between a running shoe and a pillow, fed by a fitness band and a sports watch",
+      "caption": null,
+      "sections": [
+        {
+          "heading": "The problem",
+          "items": [
+            "My training data sat in two apps, WHOOP and Strava, and neither answered the daily question: train hard or recover?"
+          ],
+          "list": false
+        },
+        {
+          "heading": "How it works",
+          "items": [
+            "A scheduled job pulls my WHOOP recovery, sleep and strain data and my Strava runs every day into one Postgres database.",
+            "A live dashboard combines both to show whether to train hard or recover today.",
+            "A chat assistant answers anyone's questions from my real data.",
+            "An AI grader that scores answers is built."
+          ],
+          "list": true
+        },
+        {
+          "heading": "Stack",
+          "items": [
+            "Next.js in TypeScript, hosted on Vercel",
+            "Postgres",
+            "WHOOP and Strava APIs with OAuth sign-in",
+            "Daily scheduled runs with GitHub Actions",
+            "OpenAI SDK for the chat and the grader",
+            "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
+          ],
+          "list": true
+        },
+        {
+          "heading": "Where it stands",
+          "items": [
+            "The dashboard and chat are live. The grader is built and not yet connected to the live chat."
+          ],
+          "list": false
+        }
+      ]
+    },
+    {
+      "id": "job-tracker",
+      "slug": "job-tracker",
+      "title": "Job Tracker",
+      "dates": "2026",
+      "promise": "Helps a job seeker find the roles that fit, the people to reach and the events to attend, then apply and reach out by hand.",
+      "bullets": [
+        "Built a job-search assistant that pulls roles from company career systems through their APIs and ranks them by fit.",
+        "Classified each role with an LLM, and kept the ranking rule-based so the model could not override the evidence.",
+        "Showed the reason and official link behind every recommendation, and left each application and message in my hands."
+      ],
+      "link": null,
+      "repo": null,
+      "image": "/images/board/job-tracker.webp",
+      "alt": "Many grey clay-style cards pour into a funnel; three blue cards with link icons stand on a podium and a hand takes the one under the star",
+      "caption": null,
+      "sections": [
+        {
+          "heading": "The problem",
+          "items": [
+            "Job boards show thousands of roles and no reason why any of them fits. A job seeker needs the few that fit, the evidence, and the official link."
+          ],
+          "list": false
+        },
+        {
+          "heading": "How it works",
+          "items": [
+            "Pulls open roles from company career systems (Greenhouse, Lever, Ashby) through their APIs.",
+            "Classifies each role with an LLM.",
+            "Ranks roles with written rules, so the model cannot override the evidence.",
+            "Shows the reason and the official link behind every recommendation. Each application and message stays in the person's hands."
+          ],
+          "list": true
+        },
+        {
+          "heading": "Stack",
+          "items": [
+            "Python pipeline",
+            "SQLite",
+            "Node API and a React frontend",
+            "LLM classification, rule-based ranking",
+            "Written specs for every capability",
+            "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
+          ],
+          "list": true
+        },
+        {
+          "heading": "Where it stands",
+          "items": [
+            "I use it for my own search. The repository is private."
+          ],
+          "list": false
+        }
+      ]
+    },
+    {
+      "id": "elucy",
+      "slug": "elucy",
+      "title": "Elucy",
+      "dates": "2026",
+      "promise": "A private space to understand any topic, keep that understanding, and log decisions for later review.",
+      "bullets": [
+        "Built Elucy, a private learning app that teaches any topic a person chooses and saves their progress.",
+        "Implemented a Rust decision log that records each gut estimate, computed odds, final choice and review date.",
+        "Designing a layer that maps a person's projects to the knowledge they need and helps close their gaps."
+      ],
+      "link": "elucy.camilomartinez.co",
+      "repo": null,
+      "image": "/images/board/elucy.webp",
+      "alt": "A person in a private study at night looks up at a glowing map of connected points above an open notebook",
+      "caption": null,
+      "sections": [
+        {
+          "heading": "The problem",
+          "items": [
+            "Reading about a topic is not the same as understanding it, and decisions made on a gut feeling are rarely checked later."
+          ],
+          "list": false
+        },
+        {
+          "heading": "How it works",
+          "items": [
+            "Teaches any topic a person chooses, asks questions, and saves their progress.",
+            "Schedules what to review next with spaced repetition.",
+            "A decision log records each gut estimate, the computed odds, the final choice and a review date.",
+            "Runs on the person's own machine, through a coding agent, in a private workspace."
+          ],
+          "list": true
+        },
+        {
+          "heading": "Stack",
+          "items": [
+            "Rust",
+            "SQLite",
+            "FSRS for spaced repetition",
+            "Used through a coding agent, with one skill per task",
+            "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
+          ],
+          "list": true
+        },
+        {
+          "heading": "Where it stands",
+          "items": [
+            "Learning and the decision log are built. A layer that maps a person's projects to the knowledge they need is being designed. The repository is private."
+          ],
+          "list": false
+        }
+      ]
+    }
+  ],
+  "draft": [
+    "caption",
+    "stages.0.how",
+    "builtLabel",
+    "seeLabel",
+    "githubLabel"
+  ]
+}

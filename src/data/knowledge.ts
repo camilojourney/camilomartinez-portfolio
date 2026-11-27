@@ -148,96 +148,142 @@ He builds complete systems and labels prototypes honestly instead of presenting 
 
 ## Invoz
 2025 - 2026
+Helps people be understood at work: dictate into any app on the Mac, and see how to improve how you speak.
 Built Invoz, a Mac app that turns speech into text in any app and helps people improve how they speak at work.
 Designed it to help people be understood, not to change their accent, with a Rust backend and a native Swift Mac app.
 Developed feedback on the sounds that most hurt understanding, and designed a path of words to practice next.
 Created a benchmark that counts the words Invoz gets wrong for speakers of different first languages.
+The problem
+Being understood at work when English is not your first language. Invoz does not try to change an accent. It points at the sounds that get in the way of being understood.
+How it works
+Hold the Fn key, speak, release. The text is pasted where the cursor is, in any app on the Mac.
+A native Mac app records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.
+Speaking feedback points at the sounds that most hurt understanding, with a designed path of words to practice next.
+A benchmark counts the words Invoz gets wrong for speakers of different first languages.
+Stack
+Backend in Rust (Axum, Tokio), calling Groq speech-to-text
+Mac app as a Swift package
+Shared contract fixtures that both parts test against
+Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
+Where it stands
+Dictation into any app is built. The practice path is designed, not built. The benchmark has only run on synthetic clips, so there are no results to report yet. The repository is private.
 https://invoz.io
 
 ## Syncloom
 2025 - 2026
+One written idea becomes ready-to-review posts that you approve before anything is published.
 Built Syncloom in Rust with AI coding agents, turning one written idea into English or Spanish posts for review.
 Enforced approval rules so nothing posts until the exact version is approved, and saved every edit for future tuning.
 Scored posts with LLM judges and rubrics before my review in the first version, and paused it after three failed runs.
+The problem
+Turning one idea into posts for several platforms takes time, and letting an AI post in your name without review is a risk.
+How it works
+Write one idea. Syncloom drafts a post for each channel you pick, in English or Spanish.
+Read, edit and preview every draft in a browser studio that runs on your own machine.
+Approve the exact version. Nothing posts until that version is approved, and every edit is saved.
+Publishing is its own explicit step after approval.
+In the first version, LLM judges and rubrics scored posts before my review, and it paused after three failed runs.
+Stack
+Rust workspace with three parts that share one core: the rules, an Axum server with the browser studio, and a command line
+Claude (Anthropic API) for drafting
+LinkedIn sign-in, with the token kept in the Mac Keychain
+Contract fixtures and written specs for every capability
+Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
+Where it stands
+Drafting, review and approval are built. The repository is public.
+https://github.com/camilojourney/syncloom
 https://github.com/camilojourney/syncloom
 
 ## Pilaster
 2025 - 2026
+Remembers the exact recipe behind every AI image or video, so creators can reuse what worked.
 Built Pilaster, which saves the exact recipe behind each AI image or video so creators can reuse what worked.
 Created an AI assistant that reads past results and recommends the setting changes to try next, with reasons.
+The problem
+Creators of AI images and video lose track of what produced a good result, so good results are hard to repeat and failed experiments get repeated.
+How it works
+Saves the exact recipe behind each image or video, with its reference images and a snapshot of the workflow.
+Attaches recipes to a character or style and keeps versions to compare.
+An AI assistant reads past results and recommends the setting changes to try next, with reasons.
+Warns before an experiment that already failed is run again.
+Stack
+Next.js and React in TypeScript
+Supabase for data and sign-in
+Replicate and Fal.ai to run image and video models
+An MCP server so AI agents can use it
+Playwright end-to-end tests
+Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
+Where it stands
+A first version that captures recipes is built. The repository is private.
 https://pilaster.ai
 
 ## Personal Fitness Analytics System
 2025
+Shows whether to train hard or recover today, and answers anyone's questions from my real data.
 Built a live dashboard that combines WHOOP and Strava data to show whether to train hard or recover today.
 Automated the daily pull of my WHOOP recovery, sleep and strain data and my Strava runs into one Postgres database.
 Added a chat assistant that answers anyone from my real data, and built an AI grader that scores answers.
-/apps/fitness-dashboard
-https://github.com/camilojourney/camilomartinez-portfolio
+The problem
+My training data sat in two apps, WHOOP and Strava, and neither answered the daily question: train hard or recover?
+How it works
+A scheduled job pulls my WHOOP recovery, sleep and strain data and my Strava runs every day into one Postgres database.
+A live dashboard combines both to show whether to train hard or recover today.
+A chat assistant answers anyone's questions from my real data.
+An AI grader that scores answers is built.
+Stack
+Next.js in TypeScript, hosted on Vercel
+Postgres
+WHOOP and Strava APIs with OAuth sign-in
+Daily scheduled runs with GitHub Actions
+OpenAI SDK for the chat and the grader
+Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
+Where it stands
+The dashboard and chat are live. The grader is built and not yet connected to the live chat.
+https://camilomartinez.co/apps/fitness-dashboard
 
 ## Job Tracker
 2026
+Helps a job seeker find the roles that fit, the people to reach and the events to attend, then apply and reach out by hand.
 Built a job-search assistant that pulls roles from company career systems through their APIs and ranks them by fit.
 Classified each role with an LLM, and kept the ranking rule-based so the model could not override the evidence.
 Showed the reason and official link behind every recommendation, and left each application and message in my hands.
+The problem
+Job boards show thousands of roles and no reason why any of them fits. A job seeker needs the few that fit, the evidence, and the official link.
+How it works
+Pulls open roles from company career systems (Greenhouse, Lever, Ashby) through their APIs.
+Classifies each role with an LLM.
+Ranks roles with written rules, so the model cannot override the evidence.
+Shows the reason and the official link behind every recommendation. Each application and message stays in the person's hands.
+Stack
+Python pipeline
+SQLite
+Node API and a React frontend
+LLM classification, rule-based ranking
+Written specs for every capability
+Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
+Where it stands
+I use it for my own search. The repository is private.
 
 ## Elucy
 2026
+A private space to understand any topic, keep that understanding, and log decisions for later review.
 Built Elucy, a private learning app that teaches any topic a person chooses and saves their progress.
 Implemented a Rust decision log that records each gut estimate, computed odds, final choice and review date.
 Designing a layer that maps a person's projects to the knowledge they need and helps close their gaps.
+The problem
+Reading about a topic is not the same as understanding it, and decisions made on a gut feeling are rarely checked later.
+How it works
+Teaches any topic a person chooses, asks questions, and saves their progress.
+Schedules what to review next with spaced repetition.
+A decision log records each gut estimate, the computed odds, the final choice and a review date.
+Runs on the person's own machine, through a coding agent, in a private workspace.
+Stack
+Rust
+SQLite
+FSRS for spaced repetition
+Used through a coding agent, with one skill per task
+Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
+Where it stands
+Learning and the decision log are built. A layer that maps a person's projects to the knowledge they need is being designed. The repository is private.
 https://elucy.camilomartinez.co
-
-## AI Advisory Board
-Ask a business question and follow a discussion between the sales, customer success and research directors.
-Each director reviews the question from a different perspective before the board brings their recommendations together.
-https://ai-advisor-board.vercel.app
-https://github.com/Bench-amblee/ai-advisory-board
-
-## Genpeli
-Genpeli turns a longer video into shorter clips for a creator to review.
-The editing pipeline transcribes speech, cuts clips and adds word-level captions.
-https://editai.ai
-
-## How I Built This Chatbot
-A portfolio assistant answers questions about my work using project notes and a fitness snapshot when one is available.
-A separate evaluation endpoint scores an answer. It is not an automatic grade on every conversation.
-/about#chat-heading
-https://github.com/camilojourney/camilomartinez-portfolio
-
-## Focus Time
-A desktop timer asks what you are working on and checks in during a focus session.
-The session review collects check-ins and notes so you can look back at the session.
-/apps/focus-time
-https://github.com/camilojourney/Focusing-App
-
-## Astoria Conquest
-Explore which Astoria streets I have covered on runs.
-The street map combines a base street network with recorded coverage. Selecting a run highlights its route.
-/apps/astoria-conquest
-https://github.com/camilojourney/camilomartinez-portfolio
-
-## Accountability Partner
-A weekly habit dashboard for workout, meditation and sleep routines.
-The dashboard reads weekly summaries and shows an empty state when no records are available.
-/apps/accountability-partner
-https://github.com/camilojourney/camilomartinez-portfolio
-
-## NLP Data Science
-A research presentation on classifying pronunciation error severity in second-language speech.
-The deck describes the supervised learning task, data and evaluation.
-/nlp-presentation_final.html
-https://github.com/camilojourney/pronunciation-error-detection
-
-## HRV Research
-A research report asks what drives heart rate variability.
-Read the research question, data sources and analysis in the original report.
-/hrv-research.html
-https://github.com/camilojourney/camilomartinez-portfolio
-
-## Uber NYC · Spring 2025
-Compare daily New York trip counts with weather and stock prices in a Plotly Dash dashboard.
-The charts use the project’s daily trip, weather and stock datasets from spring 2025.
-https://uber.camilomartinez.co
-https://github.com/camilojourney/camilomartinez-portfolio
 `;

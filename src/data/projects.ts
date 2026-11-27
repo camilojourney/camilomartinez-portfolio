@@ -1,4 +1,4 @@
-import currentProjects from './current-projects.json';
+import board from './board.json';
 import otherPages from './other-project-pages.json';
 import supportingProjects from './supporting-projects.json';
 
@@ -32,20 +32,11 @@ function study(record: Study, tier: ProjectTier): ProjectMeta {
 }
 
 export const projects: ProjectMeta[] = [
-  ...currentProjects.map(record => study(record, 1)),
-  ...supportingProjects.map(record => study(record, ['ai-advisor-board', 'genpeli'].includes(record.slug) ? 2 : 3)),
-  {
-    slug: 'holusight',
-    title: 'Holusight',
-    description:
-      'Hybrid retrieval system combining BM25 lexical search, vector embeddings, and reciprocal rank fusion (RRF) reranking. Answer synthesis is grounded with source citations.',
-    tags: ['RAG', 'Search', 'AI Engineering'],
-    status: 'prototype',
-    tier: 2,
-    caseStudyHref: '/projects/holusight',
-    previewImage: '/images/previews_main/holusight.png',
-  },
+  ...board.projects.map(p => study({
+    slug: p.slug, title: p.title, dates: p.dates, tags: [], bullets: p.bullets,
+    caption: p.alt, previewImage: p.image, github: p.repo ?? undefined,
+  }, 1)),
 ];
 
-// Existing case-study URLs that are not cards in the work index.
-export const projectStories = [...projects, ...otherPages.map(record => study(record, 3))];
+// Preserve previously verified case-study links without adding them to the six-project shelf.
+export const projectStories = [...projects, ...supportingProjects.map(p => study(p, 3)), ...otherPages.map(p => study(p, 3))];

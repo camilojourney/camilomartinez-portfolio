@@ -12,84 +12,13 @@ Each scenario follows **Given-When-Then**:
 
 ---
 
-## 1. Featured Work (Tier 1)
+## 1. Board shelf and stage path (AC-001 through AC-010)
 
-### AC-001: Invoz entry renders
-**Priority:** P0
+Given the home page, selecting any of the five stuck points exposes that stage's advice, project(s) and contact action. Selecting the same point restores the idle hint. The signal holds still under reduced motion.
 
-Given /projects loads, the Invoz card has the Swift tag and links to https://invoz.io.
+Given the Projects page, the shelf shows exactly Invoz, Syncloom, Pilaster, Personal Fitness Analytics System, Job Tracker and Elucy in that order. Each opens its own story and displays the chosen artwork with the board's alt text. Syncloom has a public source mark; no other board entry does. Earlier verified case studies remain available by direct URL rather than as shelf entries.
 
-### AC-002: Syncloom entry renders
-**Priority:** P0
-
-Given /projects loads, Syncloom describes English or Spanish drafts for review and links to its public repository.
-
-### AC-003: Elucy entry renders
-**Priority:** P0
-
-Given /projects loads, Elucy describes the private learning app and links to the supplied Elucy hostname, not a monitoring deployment.
-
----
-
-## 2. More Projects (Tier 2)
-
-### AC-004: Pilaster entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "Pilaster" title is visible
-
-### AC-005: Genpeli entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "Genpeli" title is visible
-And "Video editing" tag is visible
-
-### AC-006: Job Tracker entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "Job Tracker" title is visible
-
-### AC-007: Holusight entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "Holusight" title is visible
-
-### AC-008: AI Advisory Board entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "AI Advisory Board" title is visible
-
----
-
-## 3. Deleted / Renamed Projects
-
-### AC-009: Social Media Pipeline is gone
-**Priority:** P0
-
-Given the user navigates to /projects
-When the page loads
-Then "Social Media Pipeline" text is NOT visible anywhere on the page
-
-### AC-010: Chatbot reframed as engineering story
-**Priority:** P0
-
-Given the user navigates to /projects
-When the page loads
-Then "How I Built This Chatbot" title is visible
-And "LLM evaluation" is a topic
-And "Self-Improving AI Chatbot" is NOT visible as a project title
-
----
+For each story, compare the rendered dates and Block 8 bullets, all four board sections, picture, alt and source policy against the designated read-only board. Check palette A at 1200px and 390px in light and dark. See [local visual comparisons](playbooks/project-visuals.md).
 
 ## 4. Case Study Pages
 
@@ -118,13 +47,10 @@ Given the user navigates to /projects/invoz-ai
 When the page loads
 Then "Invoz" title is visible
 
-### AC-015: Holusight case study loads
-**Priority:** P1
+### AC-015: unsupported projects are omitted
+**Priority:** P0
 
-Given the user navigates to /projects/holusight
-When the page loads
-Then "Holusight" title is visible
-And no link to holusight.com exists
+Given the two omitted coaching and retired hybrid-search URLs, both return 404 and neither is a shelf card.
 
 ### AC-016: Social Media Pipeline case study loads
 **Priority:** P0
@@ -141,9 +67,9 @@ Then "Social Media Pipeline" title is visible
 **Priority:** P0
 
 Given the user navigates to /projects
-When the user clicks "Case study" on the Syncloom entry
+When the user clicks "Open project" on the Syncloom entry
 Then the user is on /projects/syncloom
-When the user clicks "All projects"
+When the user clicks "← Selected projects"
 Then the user is on /projects
 
 ### AC-018: About page loads

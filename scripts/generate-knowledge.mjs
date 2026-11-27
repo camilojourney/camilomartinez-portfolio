@@ -9,9 +9,10 @@ const knowledgeFiles = [
   'fitness.md',
 ];
 
-const projectNotes = ['current-projects.json', 'supporting-projects.json']
-  .flatMap(file => JSON.parse(readFileSync(join('src/data', file), 'utf8')))
-  .map(p => [`## ${p.title}`, p.dates, ...p.bullets, p.appHref, p.github].filter(Boolean).join('\n'))
+const projectNotes = JSON.parse(readFileSync(join('src/data', 'board.json'), 'utf8')).projects
+  .map(p => [`## ${p.title}`, p.dates, p.promise, ...p.bullets,
+    ...p.sections.flatMap(section => [section.heading, ...section.items]),
+    p.link ? 'https://' + p.link : null, p.repo].filter(Boolean).join('\n'))
   .join('\n\n');
 
 const body = [...knowledgeFiles.map(file => readFileSync(join('src/data/knowledge', file), 'utf8').trim()), projectNotes]
