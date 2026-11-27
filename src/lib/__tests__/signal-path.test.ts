@@ -3,11 +3,15 @@ import {
   AMP_HOVER,
   AMP_PICKED,
   AMP_REST,
+  TOUCH_REACH_PX,
   buildRailPath,
   buildSignalPath,
   easeAmplitudes,
+  easeTouches,
   segmentAmplitudeTargets,
+  touchTargets,
   type PathPoint,
+  type Touch,
 } from '@/lib/signal-path'
 
 /** Reads back the "M x y L x y ..." strings the builders return. */
@@ -107,5 +111,113 @@ describe('buildSignalPath', () => {
 
   it('returns an empty path for fewer than two nodes', () => {
     expect(buildSignalPath([], [], 0)).toBe('')
+  })
+})
+
+/** How far each sampled point of one segment sits from the rail, signed, for a horizontal path. */
+function offsets(d: string, from: number, to: number): { x: number; off: number }[] {
+  return parse(d)
+    .filter((p) => p.x >= from && p.x <= to)
+    .map((p) => ({ x: p.x, off: p.y - 20 }))
+}
+const crossings = (samples: { off: number }[]) =>
+  samples.filter((s, i) => i > 0 && Math.sign(s.off) !== 0 && Math.sign(s.off) === -Math.sign(samples[i - 1]!.off)).length
+const peak = (samples: { off: number }[]) => Math.max(...samples.map((s) => Math.abs(s.off)))
+const NONE: Touch = { grip: 0, at: 0.5, lift: 0 }
+const touching = (segment: number, touch: Partial<Touch>): Touch[] =>
+  Array.from({ length: 5 }, (_, i) => (i === segment ? { ...NONE, grip: 1, ...touch } : NONE))
+const REST = Array(5).fill(AMP_REST)
+
+describe('where the mouse touches the wave', () => {
+  it('grips the segment it is over: fully on the line, less with distance, not at all past the reach', () => {
+    const on = touchTargets(HORIZONTAL, { x: 150, y: 20 })
+    expect(on[1]).toEqual({ grip: 1, at: 0.5, lift: 0 })
+    const half = touchTargets(HORIZONTAL, { x: 125, y: 20 + TOUCH_REACH_PX / 2 })[1]!
+    expect(half.grip).toBeCloseTo(0.5, 6)
+    expect(half.at).toBeCloseTo(0.25, 6)
+    expect(half.lift).toBeCloseTo(TOUCH_REACH_PX / 2, 6)
+    expect(touchTargets(HORIZONTAL, { x: 150, y: 20 + TOUCH_REACH_PX + 1 })[1]).toBeNull()
+  })
+
+  it('leaves every other segment alone, and all of them when there is no mouse', () => {
+    const targets = touchTargets(HORIZONTAL, { x: 150, y: 20 })
+    expect(targets.map((t) => t !== null)).toEqual([false, true, false, false, false])
+    expect(touchTargets(HORIZONTAL, null)).toEqual([null, null, null, null, null])
+  })
+
+  it('works on the vertical path too, with the lift measured across it', () => {
+    const touch = touchTargets(VERTICAL, { x: 22 - 44, y: 96 })[1]!
+    expect(touch.at).toBeCloseTo(0.5, 6)
+    expect(Math.abs(touch.lift)).toBeCloseTo(44, 6)
+  })
+
+  it('eases toward a touch, and lets go by fading in place', () => {
+    const start: Touch[] = [NONE]
+    const near = easeTouches(start, [{ grip: 1, at: 0.2, lift: 30 }], 0.5, false)
+    expect(near.touches[0]!.grip).toBeCloseTo(0.5, 6)
+    expect(near.settled).toBe(false)
+    const released = easeTouches([{ grip: 0.8, at: 0.2, lift: 30 }], [null], 0.5, false)
+    expect(released.touches[0]).toEqual({ grip: 0.4, at: 0.2, lift: 30 })
+    expect(easeTouches([{ grip: 0.001, at: 0.2, lift: 30 }], [null], 0.5, false).settled).toBe(true)
+  })
+
+  it('jumps straight to the touch when asked to snap', () => {
+    expect(easeTouches([NONE], [{ grip: 1, at: 0.2, lift: 30 }], 0.14, true).touches[0]).toEqual({ grip: 1, at: 0.2, lift: 30 })
+  })
+})
+
+describe('a wave touched by the mouse', () => {
+  it('is the same wave as before when nothing touches it', () => {
+    for (const phase of [0, 0.7, 3]) {
+      expect(buildSignalPath(HORIZONTAL, REST, phase, Array(5).fill(NONE))).toBe(buildSignalPath(HORIZONTAL, REST, phase))
+    }
+  })
+
+  it('still passes exactly through every node centre', () => {
+    const points = parse(buildSignalPath(HORIZONTAL, REST, 1.3, touching(1, { at: 0.3, lift: 25 })))
+    for (const node of HORIZONTAL) {
+      expect(points.find((p) => Math.abs(p.x - node.x) < 1e-6 && Math.abs(p.y - node.y) < 1e-6)).toBeDefined()
+    }
+  })
+
+  it('holds still under the mouse while the rest of the segment vibrates', () => {
+    // Nodes 96px apart are sampled every 3px, so a quarter and a half of a segment are sampled exactly.
+    const grid: PathPoint[] = [0, 96, 192, 288, 384, 480].map((x) => ({ x, y: 20 }))
+    for (const phase of [0.2, 1.1, 2.9]) {
+      for (const at of [0.25, 0.5]) {
+        const samples = offsets(buildSignalPath(grid, REST, phase, touching(1, { at })), 96, 192)
+        const under = samples.find((s) => Math.abs(s.x - (96 + at * 96)) < 1e-6)!
+        expect(Math.abs(under.off)).toBeLessThan(0.06)
+        expect(peak(samples)).toBeGreaterThan(2)
+      }
+    }
+  })
+
+  it('makes shorter waves the nearer the mouse is to a sphere', () => {
+    const middle = offsets(buildSignalPath(HORIZONTAL, REST, 0.3, touching(1, { at: 0.5 })), 100, 200)
+    const nearSphere = offsets(buildSignalPath(HORIZONTAL, REST, 0.3, touching(1, { at: 0.15 })), 100, 200)
+    expect(crossings(nearSphere)).toBeGreaterThan(crossings(middle) + 3)
+  })
+
+  it('vibrates harder the firmer the grip', () => {
+    const firm = offsets(buildSignalPath(HORIZONTAL, REST, 0.3, touching(1, { grip: 1 })), 100, 200)
+    const light = offsets(buildSignalPath(HORIZONTAL, REST, 0.3, touching(1, { grip: 0.2 })), 100, 200)
+    expect(peak(firm)).toBeGreaterThan(peak(light) + 3)
+  })
+
+  it('bends toward the mouse, whichever side it is on', () => {
+    const mean = (samples: { off: number }[]) => samples.reduce((sum, s) => sum + s.off, 0) / samples.length
+    const below = offsets(buildSignalPath(HORIZONTAL, REST, 0.3, touching(1, { lift: 25 })), 100, 200)
+    const above = offsets(buildSignalPath(HORIZONTAL, REST, 0.3, touching(1, { lift: -25 })), 100, 200)
+    expect(mean(below)).toBeGreaterThan(8)
+    expect(mean(above)).toBeLessThan(-8)
+  })
+
+  it('passes some of the motion to the segments beside it and none further away', () => {
+    const quiet = buildSignalPath(HORIZONTAL, REST, 0.9)
+    const touched = buildSignalPath(HORIZONTAL, REST, 0.9, touching(1, {}))
+    expect(peak(offsets(touched, 201, 299))).toBeGreaterThan(peak(offsets(quiet, 201, 299)) + 1)
+    expect(peak(offsets(touched, 1, 99))).toBeGreaterThan(peak(offsets(quiet, 1, 99)) + 1)
+    expect(offsets(touched, 301, 399)).toEqual(offsets(quiet, 301, 399))
   })
 })

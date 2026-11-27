@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   INITIAL_BLOCH_STATE,
   entangledTips,
@@ -15,8 +15,11 @@ import {
   buildRailPath,
   buildSignalPath,
   easeAmplitudes,
+  easeTouches,
   segmentAmplitudeTargets,
+  touchTargets,
   type PathPoint,
+  type Touch,
 } from '@/lib/signal-path'
 
 /** A pointer within this many node radii of a sphere's centre steers it. */
@@ -38,6 +41,15 @@ interface WaveState {
   radius: number
   points: PathPoint[]
   amps: number[]
+  /** Where the mouse is, in the path box's own coordinates, or null when there is none. */
+  pointer: PathPoint | null
+  /** How firmly the mouse holds each segment of the wave. */
+  touches: Touch[]
+  /**
+   * Whether the path runs across the page. Only then is there room above and below for the wave to
+   * answer the mouse; running down the page, the stage text sits right beside it.
+   */
+  across: boolean
   phase: number
   raf: number
   last: number
@@ -50,9 +62,10 @@ interface WaveState {
 /**
  * Draws the wave through the stage nodes and turns their entangled state vectors, and keeps both
  * running only while they can be seen. Every sphere shows one shared state turned by its own angle,
- * so a pointer steering one sphere moves them all.
+ * so a pointer steering one sphere moves them all. A mouse beside a stretch of the wave grips it
+ * like a finger on a string.
  * Under prefers-reduced-motion nothing moves on its own: the phase and the shared state hold still,
- * and amplitude and steering snap instead of easing.
+ * amplitude and steering snap instead of easing, and the wave ignores the mouse.
  */
 export function useSignalWave(picked: number) {
   const pathRef = useRef<HTMLDivElement | null>(null)
@@ -68,6 +81,9 @@ export function useSignalWave(picked: number) {
     radius: 0,
     points: [],
     amps: [],
+    pointer: null,
+    touches: [],
+    across: false,
     phase: 0,
     raf: 0,
     last: 0,
@@ -79,13 +95,37 @@ export function useSignalWave(picked: number) {
 
   const paint = useCallback(() => {
     const w = wave.current
-    sigRef.current?.setAttribute('d', buildSignalPath(w.points, w.amps, w.phase))
+    sigRef.current?.setAttribute('d', buildSignalPath(w.points, w.amps, w.phase, w.touches))
     entangledTips(w.shared, w.arrows.length).forEach((tip, i) => {
       w.arrows[i]?.vec?.setAttribute('d', `M0 0L${fmt(tip.x)} ${fmt(tip.y)}`)
       w.arrows[i]?.tip?.setAttribute('cx', fmt(tip.x))
       w.arrows[i]?.tip?.setAttribute('cy', fmt(tip.y))
     })
   }, [])
+
+  /** Moves everything on by `dt` seconds and draws it. Says whether another frame is needed. */
+  const advance = useCallback(
+    (dt: number) => {
+      const w = wave.current
+      // Frame-rate independent easing, calibrated to AMP_EASE_PER_FRAME at 60Hz.
+      const ease = 1 - Math.pow(1 - AMP_EASE_PER_FRAME, dt * 60)
+      const target = segmentAmplitudeTargets(w.amps.length, w.picked, w.hovered)
+      const { amps, settled } = easeAmplitudes(w.amps, target, ease, w.still)
+      w.amps = amps
+      // Reduced motion: the wave holds still, so the mouse does not get to shake it.
+      const finger = w.still || !w.across ? null : w.pointer
+      const touch = easeTouches(w.touches, touchTargets(w.points, finger), ease, w.still)
+      w.touches = touch.touches
+      if (!w.still) w.phase += dt * WAVE_SPEED_RAD_PER_SEC
+      const turn = turnGroup(w.shared, w.clock, w.steer, dt, ease, w.still)
+      w.shared = turn.shared
+      w.clock = turn.clock
+      paint()
+      const travelling = !w.still && w.onScreen && !document.hidden
+      return travelling || !settled || !turn.arrived || !touch.settled
+    },
+    [paint],
+  )
 
   const kick = useCallback(() => {
     const w = wave.current
@@ -94,35 +134,33 @@ export function useSignalWave(picked: number) {
       w.raf = 0
       const dt = Math.min(0.05, Math.max(0, (ts - w.last) / 1000))
       w.last = ts
-      // Frame-rate independent easing, calibrated to AMP_EASE_PER_FRAME at 60Hz.
-      const ease = 1 - Math.pow(1 - AMP_EASE_PER_FRAME, dt * 60)
-      const target = segmentAmplitudeTargets(w.amps.length, w.picked, w.hovered)
-      const { amps, settled } = easeAmplitudes(w.amps, target, ease, w.still)
-      w.amps = amps
-      if (!w.still) w.phase += dt * WAVE_SPEED_RAD_PER_SEC
-      const turn = turnGroup(w.shared, w.clock, w.steer, dt, ease, w.still)
-      w.shared = turn.shared
-      w.clock = turn.clock
-      paint()
-      const travelling = !w.still && w.onScreen && !document.hidden
-      if (travelling || !settled || !turn.arrived) w.raf = requestAnimationFrame(step)
+      if (advance(dt)) w.raf = requestAnimationFrame(step)
     }
     w.last = performance.now()
     w.raf = requestAnimationFrame(step)
-  }, [paint])
+  }, [advance])
+
+  /**
+   * A pick or a hover changed. With motion, the next frames ease into it. Under reduced motion the
+   * change snaps, so it is drawn now: the wave and the text beside it change in the same step.
+   */
+  const changed = useCallback(() => {
+    if (wave.current.still) advance(0)
+    kick()
+  }, [advance, kick])
 
   // The picked node comes from the shared filter, so the wave follows Clear filter too.
-  useEffect(() => {
+  useLayoutEffect(() => {
     wave.current.picked = picked
-    kick()
-  }, [picked, kick])
+    changed()
+  }, [picked, changed])
 
   const hover = useCallback(
     (index: number) => {
       wave.current.hovered = index
-      kick()
+      changed()
     },
-    [kick],
+    [changed],
   )
 
   useEffect(() => {
@@ -142,20 +180,26 @@ export function useSignalWave(picked: number) {
         vec: node?.querySelector<SVGPathElement>('[data-vec]') ?? null,
         tip: node?.querySelector<SVGCircleElement>('[data-tip]') ?? null,
       }))
+      const [first, second] = w.points
+      w.across = !!first && !!second && Math.abs(second.x - first.x) > Math.abs(second.y - first.y)
       railRef.current?.setAttribute('d', buildRailPath(w.points))
       if (w.amps.length !== w.points.length - 1) {
         w.amps = segmentAmplitudeTargets(w.points.length - 1, w.picked, w.hovered)
+        w.touches = w.amps.map(() => ({ grip: 0, at: 0.5, lift: 0 }))
       }
       paint()
     }
 
-    // A mouse near a sphere leans that sphere toward it; the others follow through the shared state.
+    // The mouse is followed across the whole page, because the wave answers it from well outside
+    // the path box. Near a sphere it leans that sphere, and the others follow through the shared
+    // state; beside a stretch of wave it grips that stretch.
     const onPointer = (event: PointerEvent) => {
       const box = pathRef.current
-      if (!box || event.pointerType !== 'mouse') return
+      if (!box || event.pointerType !== 'mouse' || !w.onScreen) return
       const base = box.getBoundingClientRect()
       const x = event.clientX - base.left
       const y = event.clientY - base.top
+      w.pointer = { x, y }
       const reach = w.radius * STEER_RANGE_RADII
       const near = w.points
         .map((p, i) => ({ i, dx: x - p.x, dy: y - p.y }))
@@ -165,12 +209,13 @@ export function useSignalWave(picked: number) {
       kick()
     }
     const onPointerGone = () => {
+      w.pointer = null
       w.steer = null
       kick()
     }
-    const pathBox = pathRef.current
-    pathBox?.addEventListener('pointermove', onPointer)
-    pathBox?.addEventListener('pointerleave', onPointerGone)
+    const page = document.documentElement
+    window.addEventListener('pointermove', onPointer)
+    page.addEventListener('pointerleave', onPointerGone)
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const onMotion = () => {
@@ -202,8 +247,8 @@ export function useSignalWave(picked: number) {
       w.raf = 0
       resize?.disconnect()
       intersect?.disconnect()
-      pathBox?.removeEventListener('pointermove', onPointer)
-      pathBox?.removeEventListener('pointerleave', onPointerGone)
+      window.removeEventListener('pointermove', onPointer)
+      page.removeEventListener('pointerleave', onPointerGone)
       motion.removeEventListener('change', onMotion)
       document.removeEventListener('visibilitychange', kick)
     }

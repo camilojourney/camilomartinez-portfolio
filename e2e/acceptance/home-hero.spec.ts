@@ -51,3 +51,81 @@ test('the opening line reads in one typeface, with no slanted phrases', async ({
   );
   await expect(lede.locator('em')).toHaveCount(0);
 });
+
+/**
+ * Height of the drawn wave. Untouched it is at most twice the picked amplitude (10.5px), since the
+ * first stuck point starts picked. A bend toward the mouse makes it much taller.
+ */
+const UNTOUCHED_AT_MOST = 22;
+const waveHeight = (page: import('@playwright/test').Page) =>
+  page
+    .getByRole('region', { name: 'Stage path' })
+    .locator('path.signal')
+    .evaluate((el) => (el as SVGPathElement).getBBox().height);
+
+/** A point on the wave halfway between the second and third spheres. */
+async function betweenSpheres(page: import('@playwright/test').Page) {
+  const nodes = page.locator('.b-node');
+  const a = (await nodes.nth(1).boundingBox())!;
+  const b = (await nodes.nth(2).boundingBox())!;
+  return { x: (a.x + a.width + b.x) / 2, y: a.y + a.height / 2 };
+}
+
+test('the wave bends toward the mouse and lets go when the mouse is out of reach', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(vectors(page)).toHaveCount(5);
+  const on = await betweenSpheres(page);
+  expect(await waveHeight(page)).toBeLessThan(UNTOUCHED_AT_MOST);
+  await page.mouse.move(on.x, on.y + 28);
+  await expect.poll(() => waveHeight(page)).toBeGreaterThan(40);
+  await page.mouse.move(on.x, on.y + 400);
+  await expect.poll(() => waveHeight(page)).toBeLessThan(UNTOUCHED_AT_MOST);
+});
+
+test('under reduced motion the wave does not bend to the mouse', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(vectors(page)).toHaveCount(5);
+  const on = await betweenSpheres(page);
+  await page.mouse.move(on.x, on.y + 28);
+  await page.waitForTimeout(300);
+  // Hovering a stuck point still swells its two segments; that is all that changes.
+  expect(await waveHeight(page)).toBeLessThan(UNTOUCHED_AT_MOST);
+});
+
+test('under reduced motion a pick redraws the wave at once, with the text, not a frame later', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(vectors(page)).toHaveCount(5);
+  const drawn = await page.evaluate(async () => {
+    const wave = document.querySelector('.board-home path.signal')!;
+    const before = wave.getAttribute('d');
+    document.querySelectorAll<HTMLButtonElement>('.board-path button')[3]!.click();
+    // React applies the pick in a microtask, before any frame is drawn.
+    await Promise.resolve();
+    const atOnce = wave.getAttribute('d');
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return { before, atOnce, later: wave.getAttribute('d') };
+  });
+  expect(drawn.atOnce).not.toBe(drawn.before);
+  expect(drawn.later).toBe(drawn.atOnce);
+});
+
+test('where the path runs down the page the wave keeps to its lane, clear of the text beside it', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(vectors(page)).toHaveCount(5);
+  const nodes = page.locator('.b-node');
+  const a = (await nodes.nth(1).boundingBox())!;
+  const b = (await nodes.nth(2).boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2 + 24, (a.y + a.height + b.y) / 2);
+  await page.waitForTimeout(600);
+  const wave = page.getByRole('region', { name: 'Stage path' }).locator('path.signal');
+  const width = await wave.evaluate((el) => (el as SVGPathElement).getBBox().width);
+  expect(width).toBeLessThan(UNTOUCHED_AT_MOST);
+});

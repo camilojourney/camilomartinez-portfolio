@@ -14,7 +14,7 @@ Each scenario follows **Given-When-Then**:
 
 ## 1. Board shelf and stage path (AC-001 through AC-010)
 
-Given the home page, selecting any of the five stuck points exposes that stage's advice, project(s) and contact action. Selecting the same point restores the idle hint. The five spheres each point a different way; when motion is allowed they turn on their own, and steering one with the mouse moves all five. The signal and the spheres hold still under reduced motion.
+Given the home page, selecting any of the five stuck points exposes that stage's advice, project(s) and contact action. Selecting the same point restores the idle hint. The five spheres each point a different way; when motion is allowed they turn on their own, and steering one with the mouse moves all five. A mouse beside a stretch of the wave makes it vibrate in place and bend toward the mouse, and it settles back when the mouse is out of reach. The signal and the spheres hold still under reduced motion, and the wave then ignores the mouse.
 
 Given the Projects page, the shelf shows exactly Invoz, Syncloom, Pilaster, Personal Fitness Analytics System, Job Tracker and Elucy in that order. Each opens its own story and displays the chosen artwork with the board's alt text. Syncloom has a public source mark; no other board entry does. Earlier verified case studies remain available by direct URL rather than as shelf entries.
 
