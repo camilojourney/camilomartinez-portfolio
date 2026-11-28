@@ -39,6 +39,10 @@ OS color preference; if browser storage is unavailable, it starts in light mode.
 The Work, About, Blog, and Contact links stay visible on mobile, on a separate
 header row rather than behind a hamburger menu.
 
+The name in the header always leads home. On every page except the home page an
+arrow sits in front of it to say so. Project pages keep one quiet link back to
+the projects, and no separate link to the home page.
+
 ## Entangled Stage Path
 
 The home page's stage path draws each of the five stuck points as a Bloch sphere,

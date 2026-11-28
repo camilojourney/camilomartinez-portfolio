@@ -17,7 +17,6 @@ export function Repo({ project, label = '' }: { project: BoardStudy; label?: str
 
 export function Shelf() {
   return <section className="board-view" aria-label="Project catalogue">
-    <nav><Link className="bp-link" href="/">{copy.backHome}</Link></nav>
     <p className="board-kicker">{copy.shelfKicker}</p><h1 className="display">{copy.shelfTitle}</h1><p className="lede">{copy.shelfLede}</p>
     <div className="board-shelf">{board.projects.map((p,i)=><article key={p.id}>
       <Picture project={p} priority={i===0}/><p className="board-kicker">{copy.stages.filter(s=>s.projects.includes(p.id)).map(s=>s.label).concat(p.dates).join(' · ')}</p>
@@ -29,7 +28,7 @@ export function Shelf() {
 export function Study({project:p}:{project:BoardStudy}) {
   const section=(s:BoardStudy['sections'][number])=><section className="bp-part" key={s.heading}><h2 className="board-kicker">{s.heading}</h2>{s.list?<ul>{s.items.map(x=><li key={x}>{x}</li>)}</ul>:<p>{s.items.join(' ')}</p>}</section>
   return <section className="board-view project-study" aria-label="Project story">
-    <nav><Link className="bp-link" href="/projects">{copy.backShelf}</Link><Link className="bp-link" href="/">{copy.backHome}</Link></nav>
+    <nav><Link className="link-quiet mobile-link-target inline-flex items-center text-sm" href="/projects">{copy.backShelf}</Link></nav>
     <p className="board-kicker" data-project-date>{p.dates}</p>
     <div className="bp-intro"><header><h1 className="display">{p.title}</h1><h2 className="title-lg">{p.promise}</h2><p className="lede">{p.bullets[0]}</p></header><figure><Picture project={p} priority/>{p.caption&&<figcaption className="caption">{p.caption}</figcaption>}</figure></div>
     <section className="bp-example"><h2 className="board-kicker">{copy.builtLabel}</h2><ol>{p.bullets.slice(1).map(x=><li key={x}>{x}</li>)}</ol></section>

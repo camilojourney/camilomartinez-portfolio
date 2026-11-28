@@ -72,6 +72,15 @@ Then the user is on /projects/syncloom
 When the user clicks "← Selected projects"
 Then the user is on /projects
 
+### AC-017A: The name in the header is the way home
+**Priority:** P0
+
+Given the user is on any page other than the home page
+Then an arrow sits in front of the name in the header, and clicking the name opens the home page
+And on the home page the name has no arrow
+And /projects and each project page open close under the header, with no "Back to the stage path" link
+And a project page's link back to the projects is small, muted and not underlined
+
 ### AC-018: About page loads
 **Priority:** P0
 

@@ -1,7 +1,7 @@
 .board-view, .board-home { container-type: inline-size; }
 .board-kicker { font: 400 .75rem/1.5 ui-monospace,monospace; letter-spacing:.04em; text-transform:uppercase; color:rgb(var(--muted)); }
-.board-view nav, .board-view footer { display:flex; gap:1.4rem; flex-wrap:wrap; border-bottom:1px solid rgb(var(--line)); padding-bottom:1rem; margin-bottom:2rem; }
-.board-view footer { margin:1.5rem 0 0; padding:1rem 0; border-block:1px solid rgb(var(--line)); }
+.board-view nav { display:flex; margin-bottom:1.25rem; }
+.board-view footer { display:flex; gap:1.4rem; flex-wrap:wrap; margin:1.5rem 0 0; padding:1rem 0; border-block:1px solid rgb(var(--line)); }
 .bp-link { display:inline-flex; align-items:center; min-height:44px; color:rgb(var(--accent)); text-decoration:underline; text-underline-offset:.2em; }
 .bp-actions { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-top:1rem; }
 .repo { gap:.4rem; color:rgb(var(--ink)); } .repo:hover { color:rgb(var(--accent)); }

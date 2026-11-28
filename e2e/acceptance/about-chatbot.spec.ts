@@ -105,7 +105,10 @@ test.describe('About page says what the profile says', () => {
 
   test('the site is titled Camilo Martinez', async ({ page }) => {
     await page.goto('/about');
-    await expect(page.getByRole('link', { name: 'Camilo Martinez, home' })).toHaveText('Camilo Martinez');
+    // Away from home the link also carries an arrow; the name itself is what is checked here.
+    const name = page.getByRole('link', { name: 'Camilo Martinez, home' });
+    await expect(name).toContainText('Camilo Martinez');
+    await expect(name).not.toContainText('Juan');
     await expect(page.getByRole('contentinfo')).not.toContainText('Juan Camilo');
   });
 });

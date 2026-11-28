@@ -1,0 +1,50 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const home = (page: Page) => page.getByRole('link', { name: 'Camilo Martinez, home' });
+/** How far below the site header the page's title starts. */
+const titleDrop = (page: Page) =>
+  page.evaluate(() => {
+    const header = document.querySelector('header')!.getBoundingClientRect();
+    return document.querySelector('#main-content h1')!.getBoundingClientRect().top - header.bottom;
+  });
+
+test('away from home the name in the header shows the way back, and at home it does not', async ({ page }) => {
+  for (const route of ['/projects', '/projects/syncloom', '/about', '/blog', '/contact']) {
+    await page.goto(route);
+    await expect(home(page), route).toContainText('←');
+  }
+  await home(page).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('region', { name: 'Stage path' })).toBeVisible();
+  await expect(home(page)).toHaveText('Camilo Martinez');
+});
+
+for (const [width, shelfAtMost, studyAtMost] of [
+  [1280, 100, 140],
+  [390, 80, 140],
+] as const) {
+  test(`the projects pages open close under the header, with no link back to the stage path, at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/projects');
+    await expect(page.getByRole('link', { name: /stage path/i })).toHaveCount(0);
+    expect(await titleDrop(page)).toBeLessThanOrEqual(shelfAtMost);
+
+    await page.goto('/projects/syncloom');
+    await expect(page.getByRole('link', { name: /stage path/i })).toHaveCount(0);
+    expect(await titleDrop(page)).toBeLessThanOrEqual(studyAtMost);
+  });
+}
+
+test('a project page keeps one quiet link back to the projects', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/projects/syncloom');
+  const back = page.getByRole('region', { name: 'Project story' }).getByRole('link', { name: '← Selected projects' });
+  await expect(back).toHaveAttribute('href', '/projects');
+  // Quiet: small, not underlined, and in the muted text colour, not the accent.
+  const look = await back.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim().split(/\s+/).join(', ');
+    return { size: style.fontSize, line: style.textDecorationLine, muted: style.color === `rgb(${muted})` };
+  });
+  expect(look).toEqual({ size: '14px', line: 'none', muted: true });
+});

@@ -53,10 +53,10 @@ export async function verifyBoardView(slug: string, theme: string, axi: (args: s
     const p=c.projects[k]; checkText(text(),[p.title,p.promise,p.years]);
     if(id){
       const fromCV=cv[slug as keyof typeof cv];expect(p.bullets).toEqual(fromCV.bullets);
-      checkText(text(),[c.backShelf,c.backHome,c.builtLabel,c.another,...p.bullets,...md.split('---')[2].split('\n').map(l=>l.replace(/^(## |- )/,'').trim()).filter(Boolean)]);
+      checkText(text(),[c.backShelf,c.builtLabel,c.another,...p.bullets,...md.split('---')[2].split('\n').map(l=>l.replace(/^(## |- )/,'').trim()).filter(Boolean)]);
       if(k==='job-tracker') expect(text()).not.toContain(p.link);
       else checkText(text(),[c.seeLabel,p.link]);
     }
   }
-  if(!id){checkText(text(),[c.shelfLede,c.shelfTitle,c.shelfKicker,c.openLabel,c.backHome,c.githubLabel]);expect(evaluate(`()=>[...document.querySelectorAll('.board-shelf h2')].map(n=>n.textContent)`)).toEqual(c.order.map(k=>c.projects[k].title));}
+  if(!id){checkText(text(),[c.shelfLede,c.shelfTitle,c.shelfKicker,c.openLabel,c.githubLabel]);expect(evaluate(`()=>[...document.querySelectorAll('.board-shelf h2')].map(n=>n.textContent)`)).toEqual(c.order.map(k=>c.projects[k].title));}
 }
