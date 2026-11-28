@@ -191,6 +191,7 @@ Pulls open roles from company career systems (Greenhouse, Lever, Ashby) through 
 Classifies each role with an LLM.
 Ranks roles with written rules, so the model cannot override the evidence.
 Shows the reason and the official link behind every recommendation. Each application and message stays in the person's hands.
+Finds the direct contact of a company's recruiter, or of other people worth reaching, through the Hunter API.
 Stack
 Python pipeline
 SQLite
@@ -209,9 +210,10 @@ The problem
 Reading about a topic is not the same as understanding it, and decisions made on a gut feeling are rarely checked later.
 How it works
 Teaches any topic a person chooses, asks questions, and saves their progress.
-Schedules what to review next with spaced repetition.
+Schedules what to review next with spaced repetition, inside the conversation.
 A decision log records each gut estimate, the computed odds, the final choice and a review date.
 Runs on the person's own machine, through a coding agent, in a private workspace.
+Connects to a person's projects and distills what they need to know, so they can see how each project ties to essential knowledge.
 Stack
 Rust
 SQLite
