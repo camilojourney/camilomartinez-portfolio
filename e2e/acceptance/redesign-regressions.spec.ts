@@ -168,3 +168,14 @@ test('Focus Time retains its benefit and preview content', async ({ page }) => {
   await page.getByRole('button', { name: 'Switch to Windows', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Download for Windows', exact: true })).toHaveAttribute('href', '/downloads/focus-time-windows.exe');
 });
+
+test('the chat launcher is as small as a touch target allows, with its hint pointing at its centre', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const launcher = page.getByRole('button', { name: 'Chat with AI assistant', exact: true });
+  const box = (await launcher.boundingBox())!;
+  expect(box.width).toBe(44);
+  expect(box.height).toBe(44);
+  const pointer = (await page.locator('[data-chat-widget] [role="button"] > span[aria-hidden]').boundingBox())!;
+  expect(Math.abs(pointer.x + pointer.width / 2 - (box.x + box.width / 2))).toBeLessThanOrEqual(1);
+});

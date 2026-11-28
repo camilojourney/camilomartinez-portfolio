@@ -392,9 +392,10 @@ export default function ChatWidget() {
             <X className="h-3.5 w-3.5" />
           </button>
           Ask how I test AI workflows.
+          {/* 7px half-width, 15px in: centred over the 44px launcher below. */}
           <span
             aria-hidden
-            className="absolute -bottom-[7px] right-[22px] h-0 w-0 border-l-[7px] border-r-[7px] border-t-[7px] border-l-transparent border-r-transparent border-t-ink"
+            className="absolute -bottom-[7px] right-[15px] h-0 w-0 border-l-[7px] border-r-[7px] border-t-[7px] border-l-transparent border-r-transparent border-t-ink"
           />
         </div>
       )}
@@ -408,14 +409,15 @@ export default function ChatWidget() {
           }
           setShowTeaser(false);
         }}
-        className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-line bg-surface p-0 text-ink shadow-lg transition-transform hover:scale-105"
+        // 44px is the smallest the site allows a control to be on a touch screen.
+        className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-line bg-surface p-0 text-ink shadow-lg transition-transform hover:scale-105"
         aria-label={open ? 'Close chat' : 'Chat with AI assistant'}
         aria-expanded={open}
       >
         {open ? (
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         ) : (
-          <Image src="/bot-avatar.png" alt="" width={56} height={56} className="h-full w-full rounded-full object-cover" />
+          <Image src="/bot-avatar.png" alt="" width={44} height={44} className="h-full w-full rounded-full object-cover" />
         )}
       </button>
     </div>
