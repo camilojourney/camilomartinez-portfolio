@@ -43,6 +43,21 @@ The name in the header always leads home. On every page except the home page an
 arrow sits in front of it to say so. Project pages keep one quiet link back to
 the projects, and no separate link to the home page.
 
+## Blog and Topics
+
+Posts are the `.mdx` files in `src/app/(main)/blog/posts`. A post names its
+topics on one line of its front matter:
+
+```
+topics: 'AI, Philosophy'
+```
+
+The blog offers one filter per topic, each with its own page at
+`/blog/topic/<topic>`, and a post with two topics shows under both. A new topic
+needs no setup: write it on a post and its filter appears. Two spellings that
+make the same link (`AI`, `ai`) are one topic. The blog's opening lines live in
+`src/components/features/blog/blog-index.tsx`.
+
 ## Entangled Stage Path
 
 The home page's stage path draws each of the five stuck points as a Bloch sphere,

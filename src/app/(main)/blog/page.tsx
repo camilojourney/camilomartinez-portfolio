@@ -1,22 +1,21 @@
 import { Metadata } from 'next'
-import { BlogPosts } from '@/components/features/blog/posts'
-import PageShell from '@/components/shared/page-shell'
-import { baseUrl } from '@/lib/site'
+import { BLOG_DESCRIPTION, BlogIndex } from '@/components/features/blog/blog-index'
+import { SITE_NAME, baseUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description: 'Writing on AI evaluation, implementation and engineering practice by Camilo Martinez.',
+  description: BLOG_DESCRIPTION,
   openGraph: {
-    title: 'Blog | Camilo Martinez',
-    description: 'Writing on AI evaluation, implementation and engineering practice.',
+    title: `Blog | ${SITE_NAME}`,
+    description: BLOG_DESCRIPTION,
     url: `${baseUrl}/blog`,
     type: 'website',
-    images: [{ url: `${baseUrl}/og?title=${encodeURIComponent('Technical Blog')}` }],
+    images: [{ url: `${baseUrl}/og?title=${encodeURIComponent('Blog')}` }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blog | Camilo Martinez',
-    description: 'Writing on AI evaluation, implementation and engineering practice.',
+    title: `Blog | ${SITE_NAME}`,
+    description: BLOG_DESCRIPTION,
   },
   alternates: {
     types: {
@@ -26,17 +25,5 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return (
-    <PageShell currentPage="blog" maxWidth="default">
-      <header className="rise-in border-b border-line pb-10 md:pb-14">
-        <h1 className="display">Blog</h1>
-        <p className="lede mt-6">
-          Thinking through <em>AI systems</em>, engineering practice, and the mental models behind them.
-        </p>
-      </header>
-      <section className="pt-4 md:pt-6" aria-label="All posts">
-        <BlogPosts />
-      </section>
-    </PageShell>
-  )
+  return <BlogIndex />
 }

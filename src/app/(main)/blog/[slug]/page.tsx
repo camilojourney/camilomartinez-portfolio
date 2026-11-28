@@ -1,20 +1,9 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { CustomMDX } from '@/components/features/blog/mdx'
-import { formatDate, getBlogPosts } from '../utils'
+import { formatDate, getBlogPosts, getPostsNewestFirst, type BlogPost } from '../utils'
 import { baseUrl } from '@/lib/site'
 import PageShell from '@/components/shared/page-shell'
-
-interface BlogPost {
-  slug: string;
-  metadata: {
-    title: string;
-    publishedAt: string;
-    summary?: string;
-    image?: string;
-  };
-  content: string;
-}
 
 interface PageProps {
   params: Promise<{
@@ -79,9 +68,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function Blog({ params }: PageProps) {
   const { slug } = await params
-  const allPosts = getBlogPosts().sort((a, b) =>
-    new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt) ? -1 : 1
-  )
+  const allPosts = getPostsNewestFirst()
   const postIndex = allPosts.findIndex((post: BlogPost) => post.slug === slug)
 
   if (postIndex === -1) {
@@ -129,6 +116,12 @@ export default async function Blog({ params }: PageProps) {
           <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
           <span aria-hidden>·</span>
           <span>{readingTime} min read</span>
+          {post.topics.length > 0 && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="text-xs uppercase tracking-wide">{post.topics.join(' · ')}</span>
+            </>
+          )}
         </div>
       </header>
       <article className="prose">

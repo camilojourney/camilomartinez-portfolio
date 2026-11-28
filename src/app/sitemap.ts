@@ -1,4 +1,5 @@
 import { getBlogPosts } from '@/app/(main)/blog/utils'
+import { blogTopics } from '@/components/features/blog/blog-index'
 import { projects } from '@/data/projects'
 import { baseUrl } from '@/lib/site'
 
@@ -33,5 +34,10 @@ export default async function sitemap() {
     lastModified: today,
   }))
 
-  return [...staticRoutes, ...projectRoutes, ...blogs]
+  const topicRoutes = blogTopics().map((topic) => ({
+    url: `${baseUrl}/blog/topic/${topic.slug}`,
+    lastModified: today,
+  }))
+
+  return [...staticRoutes, ...projectRoutes, ...blogs, ...topicRoutes]
 }

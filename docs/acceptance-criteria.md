@@ -81,6 +81,19 @@ And on the home page the name has no arrow
 And /projects and each project page open close under the header, with no "Back to the stage path" link
 And a project page's link back to the projects is small, muted and not underlined
 
+### AC-017B: Blog topics
+**Priority:** P1
+
+Given the user navigates to /blog
+Then the page opens with what the blog is for, in one typeface
+And a "Filter posts by topic" row offers All and every topic a post names, each with its number of posts
+When the user picks a topic
+Then the address is /blog/topic/<topic>, that topic is marked as chosen, and only its posts are listed
+When the user picks All
+Then every post is listed again
+And each post shows its topics in the list and on its own page
+And a topic no post names is not a page
+
 ### AC-018: About page loads
 **Priority:** P0
 

@@ -1,11 +1,14 @@
 import fs from 'fs'
 import path from 'path'
+import { parseTopics } from '@/lib/blog-topics'
 
 type Metadata = {
   title: string
   publishedAt: string
   summary: string
   image?: string
+  /** Comma-separated, as written: 'AI, Philosophy'. */
+  topics?: string
 }
 
 function parseFrontmatter(fileContent: string) {
@@ -52,12 +55,20 @@ function getMDXData(dir: string) {
       metadata,
       slug,
       content,
+      topics: parseTopics(metadata.topics),
     }
   })
 }
 
+export type BlogPost = ReturnType<typeof getMDXData>[number]
+
 export function getBlogPosts() {
   return getMDXData(path.join(process.cwd(), 'src', 'app', '(main)', 'blog', 'posts'))
+}
+
+/** Every post, the newest first. */
+export function getPostsNewestFirst(): BlogPost[] {
+  return getBlogPosts().sort((a, b) => (new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt) ? -1 : 1))
 }
 
 export function formatDate(date: string, includeRelative = false) {
