@@ -199,6 +199,8 @@ Node API and a React frontend
 LLM classification, rule-based ranking
 Written specs for every capability
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
+https://github.com/camilojourney/job-tracker
+https://github.com/camilojourney/job-tracker
 
 ## Elucy
 2026
@@ -220,5 +222,6 @@ SQLite
 FSRS for spaced repetition
 Used through a coding agent, with one skill per task
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
-https://elucy.camilomartinez.co
+https://github.com/camilojourney/elucy
+https://github.com/camilojourney/elucy
 `;

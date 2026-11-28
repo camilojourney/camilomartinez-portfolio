@@ -34,11 +34,12 @@ test.describe('External Links', () => {
     expect(response.status()).toBe(200);
   });
 
-  test('AC-025: Job Tracker routes to the public story, not a private source or stale demo', async ({ request }) => {
+  test('AC-025: Job Tracker links to its repository, not a stale demo', async ({ request }) => {
     const response = await request.get('/projects/job-tracker');
     expect(response.status()).toBe(200);
     const html = await response.text();
-    expect(html).not.toContain('github.com/camilojourney/job-tracker');
+    // The owner named the repository public on 2026-11-28.
+    expect(html).toContain('https://github.com/camilojourney/job-tracker');
     expect(html).not.toContain('job-tracker-swart-eta.vercel.app');
   });
 });

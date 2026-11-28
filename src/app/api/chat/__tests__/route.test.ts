@@ -125,9 +125,10 @@ describe('Chat API Route', () => {
   });
 
   it('grounds project links in public destinations and excludes private repositories', () => {
-    expect(KNOWLEDGE_BASE).toContain('https://github.com/camilojourney/syncloom');
+    // The owner named Syncloom, Job Tracker and Elucy as public repositories on 2026-11-28.
+    for (const name of ['syncloom', 'job-tracker', 'elucy']) expect(KNOWLEDGE_BASE).toContain('https://github.com/camilojourney/' + name);
     expect(KNOWLEDGE_BASE).toContain('https://invoz.io');
-    for (const name of ['job-tracker', 'pilaster', 'invoz', 'elucy', 'genpeli']) {
+    for (const name of ['pilaster', 'invoz', 'genpeli']) {
       expect(KNOWLEDGE_BASE).not.toContain(`github.com/camilojourney/${name}`);
     }
     expect(KNOWLEDGE_BASE).not.toContain('https://job-tracker-swart-eta.vercel.app');

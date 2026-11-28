@@ -148,10 +148,10 @@ And the portfolio does not link to that URL
 Given the user opens https://ai-advisor-board.vercel.app
 Then the page loads successfully (HTTP 200)
 
-### AC-025: Job Tracker links only to a public story
+### AC-025: Job Tracker links to its repository, never to the old demo
 **Priority:** P1
 
-Given /projects/job-tracker loads, the private source and stale deployment are not linked.
+Given /projects/job-tracker loads, it links to github.com/camilojourney/job-tracker and not to the stale deployment.
 
 ---
 
