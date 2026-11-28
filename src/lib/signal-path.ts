@@ -10,21 +10,21 @@ export interface PathPoint {
 }
 
 /** Wave amplitude on a segment: at rest, next to a hovered node, next to the picked node. */
-export const AMP_REST = 5.5
-export const AMP_HOVER = 8
-export const AMP_PICKED = 10.5
+export const AMP_REST = 5
+export const AMP_HOVER = AMP_REST + 2.5
+export const AMP_PICKED = AMP_REST + 5
 export const WAVE_SPEED_RAD_PER_SEC = 2.2
 
 /**
  * How the wave answers a mouse. Each segment is treated as a string lying in the page and the mouse
- * as a finger in the same plane. The owner tuned these values on a prototype (2026-11-27).
+ * as a finger in the same plane. The owner set these values on a tuning page (2026-11-27).
  */
 /** How far to either side of a segment the mouse still grips it. */
-export const TOUCH_REACH_PX = 220
+export const TOUCH_REACH_PX = 245
 /** Size of the vibration at full grip. */
 const TOUCH_STRENGTH_PX = 14
 /** Share of the mouse's distance the string bends toward it, and the most that distance counts for. */
-const TOUCH_BEND = 1.5
+const TOUCH_BEND = 1.35
 const TOUCH_MAX_LIFT_PX = 30
 /** Loops between the mouse and the nearer node, so waves shorten as the mouse nears a node. */
 const TOUCH_LOOPS = 2

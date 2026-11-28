@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import {
-  INITIAL_BLOCH_STATE,
+  GROUP_REST_STATE,
+  GROUP_VECTOR_LENGTH,
+  STEER_RANGE_RADII,
   entangledTips,
-  pointerState,
+  followState,
+  nearestSphere,
   sharedStateFor,
   turnGroup,
   type BlochAngles,
@@ -22,8 +25,6 @@ import {
   type Touch,
 } from '@/lib/signal-path'
 
-/** A pointer within this many node radii of a sphere's centre steers it. */
-const STEER_RANGE_RADII = 2.6
 const fmt = (n: number) => n.toFixed(1)
 
 interface Arrow {
@@ -39,6 +40,8 @@ interface WaveState {
   clock: number
   arrows: Arrow[]
   radius: number
+  /** Pixels per unit of a sphere's own drawing, so a vector's length is known on the page. */
+  unit: number
   points: PathPoint[]
   amps: number[]
   /** Where the mouse is, in the path box's own coordinates, or null when there is none. */
@@ -61,9 +64,9 @@ interface WaveState {
 
 /**
  * Draws the wave through the stage nodes and turns their entangled state vectors, and keeps both
- * running only while they can be seen. Every sphere shows one shared state turned by its own angle,
- * so a pointer steering one sphere moves them all. A mouse beside a stretch of the wave grips it
- * like a finger on a string.
+ * running only while they can be seen. Every sphere shows one shared state turned by its own angle.
+ * The sphere closest to the mouse follows it, and so the others move with it. A mouse beside a
+ * stretch of the wave grips it like a finger on a string.
  * Under prefers-reduced-motion nothing moves on its own: the phase and the shared state hold still,
  * amplitude and steering snap instead of easing, and the wave ignores the mouse.
  */
@@ -74,11 +77,12 @@ export function useSignalWave(picked: number) {
   const sigRef = useRef<SVGPathElement | null>(null)
   const nodeRefs = useRef<(HTMLSpanElement | null)[]>([])
   const wave = useRef<WaveState>({
-    shared: { ...INITIAL_BLOCH_STATE },
+    shared: { ...GROUP_REST_STATE },
     steer: null,
     clock: 0,
     arrows: [],
     radius: 0,
+    unit: 1,
     points: [],
     amps: [],
     pointer: null,
@@ -117,7 +121,7 @@ export function useSignalWave(picked: number) {
       const touch = easeTouches(w.touches, touchTargets(w.points, finger), ease, w.still)
       w.touches = touch.touches
       if (!w.still) w.phase += dt * WAVE_SPEED_RAD_PER_SEC
-      const turn = turnGroup(w.shared, w.clock, w.steer, dt, ease, w.still)
+      const turn = turnGroup(w.shared, w.clock, w.steer, dt, w.still)
       w.shared = turn.shared
       w.clock = turn.clock
       paint()
@@ -174,6 +178,7 @@ export function useSignalWave(picked: number) {
         if (!node) return []
         const r = node.getBoundingClientRect()
         w.radius = r.width / 2
+        w.unit = r.width / (node.querySelector('svg')?.viewBox.baseVal.width || r.width)
         return [{ x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top }]
       })
       w.arrows = nodeRefs.current.map((node) => ({
@@ -190,9 +195,9 @@ export function useSignalWave(picked: number) {
       paint()
     }
 
-    // The mouse is followed across the whole page, because the wave answers it from well outside
-    // the path box. Near a sphere it leans that sphere, and the others follow through the shared
-    // state; beside a stretch of wave it grips that stretch.
+    // The mouse is followed across the whole page, because the wave and the spheres answer it from
+    // well outside the path box. The closest sphere follows it, and the others move with that one
+    // through the shared state; beside a stretch of wave it grips that stretch.
     const onPointer = (event: PointerEvent) => {
       const box = pathRef.current
       if (!box || event.pointerType !== 'mouse' || !w.onScreen) return
@@ -200,12 +205,8 @@ export function useSignalWave(picked: number) {
       const x = event.clientX - base.left
       const y = event.clientY - base.top
       w.pointer = { x, y }
-      const reach = w.radius * STEER_RANGE_RADII
-      const near = w.points
-        .map((p, i) => ({ i, dx: x - p.x, dy: y - p.y }))
-        .filter((n) => Math.hypot(n.dx, n.dy) <= reach)
-        .sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0]
-      w.steer = near ? sharedStateFor(pointerState(near.dx, near.dy, w.radius), near.i, w.points.length) : null
+      const near = nearestSphere(w.points, w.pointer, w.radius * STEER_RANGE_RADII)
+      w.steer = near ? sharedStateFor(followState(near.dx, near.dy, GROUP_VECTOR_LENGTH * w.unit), near.index) : null
       kick()
     }
     const onPointerGone = () => {

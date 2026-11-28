@@ -43,25 +43,30 @@ header row rather than behind a hamburger menu.
 
 The home page's stage path draws each of the five stuck points as a Bloch sphere,
 joined by a travelling wave. The five spheres share one state: each shows it
-turned by its own fixed angle, so no two vectors point the same way and they all
-move together. This browser-only illustration has no live WHOOP feed.
+turned 73 degrees round from the sphere before it, and every second one upside
+down, so no two vectors point the same way and they all move together. This
+browser-only illustration has no live WHOOP feed.
 
-- Left alone, the shared state turns slowly, so every vector circles its sphere.
-- Move the mouse near a sphere to lean its vector toward the pointer; the other
-  four follow at once.
+- Left alone, the shared state turns slowly and nods widely, so every vector
+  circles its sphere.
+- The sphere closest to the mouse follows it: its vector points straight at the
+  mouse, and the tip sits under a mouse inside the sphere. The other four move
+  with it. Past six sphere radii from every sphere, they go back to turning on
+  their own.
 - Picking or hovering a stuck point swells the wave on both sides of it.
 - Each stretch of wave between two spheres answers the mouse like a string under
   a finger. The point under the mouse stays still, so the waves get short and
   quick near a sphere and long and slow in the middle. The closer the mouse, the
   harder it vibrates, and it bends toward the mouse. The stretches beside it pick
-  up a little of the motion. It reacts from up to 220px away. In a narrow
+  up a little of the motion. It reacts from up to 245px away. In a narrow
   window the path runs down the page with the text right beside it, so there the
   wave keeps to its lane and ignores the mouse.
 
 With `prefers-reduced-motion`, the wave and the vectors hold still, the wave
-ignores the mouse, and steering jumps directly to the new state. The owner tuned
-the wave's numbers on a prototype; they are named constants in
-`src/lib/signal-path.ts`. The geometry lives in `src/lib/quantum-bloch.ts`.
+ignores the mouse, and a sphere following the mouse jumps to it instead of
+easing. The owner set every number on a tuning page; they are named constants in
+`src/lib/signal-path.ts` (the wave) and `src/lib/quantum-bloch.ts` (the
+spheres), which also hold the geometry.
 
 ## Workflow: Explore → Plan → Execute → Review
 

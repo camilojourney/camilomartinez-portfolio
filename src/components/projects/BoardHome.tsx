@@ -4,7 +4,7 @@ import Link from 'next/link'
 import board from '@/data/board.json'
 import { Picture, Repo } from './BoardProject'
 import { useSignalWave } from './useSignalWave'
-import { INITIAL_BLOCH_STATE, entangledTips } from '@/lib/quantum-bloch'
+import { GROUP_REST_STATE, entangledTips } from '@/lib/quantum-bloch'
 import { MAILTO, GITHUB, LINKEDIN } from '@/lib/site'
 
 export default function BoardHome() {
@@ -12,7 +12,7 @@ export default function BoardHome() {
   const [index,pick]=useState(0)
   const stage=c.stages[index]
   // Where each sphere's vector points before the page starts turning them: all different, one shared state.
-  const tips=entangledTips(INITIAL_BLOCH_STATE,c.stages.length)
+  const tips=entangledTips(GROUP_REST_STATE,c.stages.length)
   const {pathRef,svgRef,railRef,sigRef,nodeRefs,hover}=useSignalWave(index)
   return <section className="board-home" aria-label="Stage path">
     <div className="bh-intro"><div><h1 className="display">{c.name}</h1><p className="lede">{c.lede}</p></div><div><h2 className="title-lg">{c.headline}</h2><p className="body-muted mt-3">{c.pitch}</p></div></div>

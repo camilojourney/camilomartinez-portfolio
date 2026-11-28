@@ -221,3 +221,23 @@ describe('a wave touched by the mouse', () => {
     expect(offsets(touched, 301, 399)).toEqual(offsets(quiet, 301, 399))
   })
 })
+
+describe("the owner's wave settings (sent from the tuning page on 2026-11-27)", () => {
+  it('rests at 5px, and adds 2.5px beside a hovered stuck point and 5px beside the picked one', () => {
+    expect(segmentAmplitudeTargets(5, 2, 3)).toEqual([5, 10, 10, 7.5, 5])
+  })
+
+  it('answers the mouse from up to 245px away', () => {
+    expect(touchTargets(HORIZONTAL, { x: 150, y: 20 + 244 })[1]).not.toBeNull()
+    expect(touchTargets(HORIZONTAL, { x: 150, y: 20 + 246 })[1]).toBeNull()
+  })
+
+  it('bends 1.35 times the mouse distance toward it', () => {
+    // Under the mouse the vibration stands still, so the offset there is the bend alone.
+    const grid: PathPoint[] = [0, 96, 192, 288, 384, 480].map((x) => ({ x, y: 20 }))
+    for (const phase of [0.2, 1.1]) {
+      const samples = offsets(buildSignalPath(grid, REST, phase, touching(1, { at: 0.5, lift: 20 })), 96, 192)
+      expect(samples.find((s) => Math.abs(s.x - 144) < 1e-6)!.off).toBeCloseTo(27, 1)
+    }
+  })
+})

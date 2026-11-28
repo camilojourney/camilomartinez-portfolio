@@ -34,6 +34,55 @@ test('the five spheres are entangled: each points its own way and steering one m
   expect(new Set(await directions(page)).size).toBe(5);
 });
 
+/** The centre of a sphere and where its arrow tip is drawn, both in page pixels. */
+async function arrow(page: import('@playwright/test').Page, index: number) {
+  const node = page.locator('.b-node').nth(index);
+  const box = (await node.boundingBox())!;
+  const tip = (await node.locator('[data-tip]').boundingBox())!;
+  return { cx: box.x + box.width / 2, cy: box.y + box.height / 2, tx: tip.x + tip.width / 2, ty: tip.y + tip.height / 2 };
+}
+
+/** How far, in radians, a sphere's arrow is from pointing at a mouse (dx, dy) pixels from its centre. */
+async function offTarget(page: import('@playwright/test').Page, index: number, dx: number, dy: number) {
+  const a = await arrow(page, index);
+  const off = Math.atan2(a.ty - a.cy, a.tx - a.cx) - Math.atan2(dy, dx);
+  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
+}
+
+test('the sphere closest to the mouse follows it, and a mouse far from all of them steers none', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  // Reduced motion: an arrow jumps to where it is going, so there is no easing to wait out.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(vectors(page)).toHaveCount(5);
+  const { cx, cy } = await arrow(page, 2);
+  // Outside the sphere, on every side: the whole arrow points straight at the mouse.
+  for (const [dx, dy] of [[90, -50], [-70, 60], [0, 120]] as const) {
+    await page.mouse.move(cx + dx, cy + dy);
+    await expect.poll(() => offTarget(page, 2, dx, dy)).toBeLessThan(0.03);
+  }
+  // An arrow lying flat ends on the sphere's outline, so its tip dot must be allowed past the drawing's edge.
+  expect(await page.locator('.b-node svg').nth(2).evaluate((el) => getComputedStyle(el).overflow)).toBe('visible');
+  // Inside the sphere: the tip sits under the mouse.
+  await page.mouse.move(cx + 12, cy - 9);
+  await expect
+    .poll(async () => {
+      const a = await arrow(page, 2);
+      return Math.hypot(a.tx - (cx + 12), a.ty - (cy - 9));
+    })
+    .toBeLessThan(1);
+  // Nearer the second sphere, that one follows instead.
+  const second = await arrow(page, 1);
+  await page.mouse.move(second.cx + 60, second.cy - 60);
+  await expect.poll(() => offTarget(page, 1, 60, -60)).toBeLessThan(0.03);
+  // Further than six sphere radii (216px) from every sphere, the mouse steers nothing.
+  await page.mouse.move(cx, cy + 230);
+  const left = await directions(page);
+  await page.mouse.move(cx - 300, cy + 260);
+  await page.waitForTimeout(200);
+  expect(await directions(page)).toEqual(left);
+});
+
 test('the spheres turn on their own when motion is allowed', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -53,7 +102,7 @@ test('the opening line reads in one typeface, with no slanted phrases', async ({
 });
 
 /**
- * Height of the drawn wave. Untouched it is at most twice the picked amplitude (10.5px), since the
+ * Height of the drawn wave. Untouched it is at most twice the picked amplitude (10px), since the
  * first stuck point starts picked. A bend toward the mouse makes it much taller.
  */
 const UNTOUCHED_AT_MOST = 22;
