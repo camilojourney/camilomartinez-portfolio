@@ -3,8 +3,8 @@
     "title": "Invoz",
     "dates": "2025 - 2026",
     "bullets": [
-      "Built Invoz, a Mac app that turns speech into text in any app and helps people improve how they speak at work.",
-      "Designed it to help people be understood, not to change their accent, with a Rust backend and a native Swift Mac app.",
+      "Built Invoz, an app that turns speech into text in any app and helps people improve how they speak at work.",
+      "Designed it to help people be understood, not to change their accent, with a Rust backend and native Swift apps for Mac and iPhone.",
       "Developed feedback on the sounds that most hurt understanding, and designed a path of words to practice next.",
       "Created a benchmark that counts the words Invoz gets wrong for speakers of different first languages."
     ]

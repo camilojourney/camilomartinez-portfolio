@@ -102,6 +102,7 @@ Hold any key, speak, release. The text is pasted where the cursor is, in any app
 A native app on the Mac or iPhone records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.
 Speaking feedback points at the sounds that most hurt understanding, with a designed path of words to practice next.
 A benchmark counts the words Invoz gets wrong for speakers of different first languages.
+Each score rests on two things: how easy the speech is to understand, and the words of the speaker's field.
 Stack
 Backend in Rust (Axum, Tokio), calling Groq speech-to-text
 Mac app and iPhone app as a Swift package

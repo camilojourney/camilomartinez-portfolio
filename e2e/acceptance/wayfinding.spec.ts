@@ -74,3 +74,11 @@ test('a project page keeps one quiet link back to the projects', async ({ page }
   });
   expect(look).toEqual({ size: '14px', line: 'none', muted: true });
 });
+
+test('a project lists what was built as bullet points', async ({ page }) => {
+  await page.goto('/projects/invoz-ai')
+  const items = page.locator('.bp-example li')
+  await expect(items.first()).toBeVisible()
+  expect(await items.count()).toBeGreaterThan(1)
+  for (const style of await items.evaluateAll((els) => els.map((el) => getComputedStyle(el).listStyleType))) expect(style).toBe('disc')
+})

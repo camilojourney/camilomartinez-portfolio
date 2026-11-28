@@ -31,7 +31,7 @@ export function Study({project:p}:{project:BoardStudy}) {
     <nav><Link className="link-quiet mobile-link-target inline-flex items-center text-sm" href="/projects">{copy.backShelf}</Link></nav>
     <p className="board-kicker" data-project-date>{p.dates}</p>
     <div className="bp-intro"><header><h1 className="display">{p.title}</h1><h2 className="title-lg">{p.promise}</h2><p className="lede">{p.bullets[0]}</p></header><figure><Picture project={p} priority/>{p.caption&&<figcaption className="caption">{p.caption}</figcaption>}</figure></div>
-    <section className="bp-example"><h2 className="board-kicker">{copy.builtLabel}</h2><ol>{p.bullets.slice(1).map(x=><li key={x}>{x}</li>)}</ol></section>
+    <section className="bp-example"><h2 className="board-kicker">{copy.builtLabel}</h2><ul>{p.bullets.slice(1).map(x=><li key={x}>{x}</li>)}</ul></section>
     <div className="bp-parts"><div>{p.sections.filter(s=>s.heading!=='How it works').map(section)}</div><div>{p.sections.filter(s=>s.heading==='How it works').map(section)}</div></div>
     {p.link&&<p className="bp-actions">{copy.seeLabel}: {p.repo ? <Repo project={p} label={p.link}/> : <a className="bp-link" href={p.link.startsWith('camilomartinez.co/')?'/'+p.link.split('/').slice(1).join('/'):'https://'+p.link}>{p.link}</a>}</p>}
     <footer><Link className="bp-link" href="/projects">{copy.another}</Link></footer>

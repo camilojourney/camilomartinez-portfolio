@@ -4,6 +4,7 @@ import { projectSources } from '../fixtures/project-sources';
 
 // Independent acceptance text: public bullets only, resume.md, Block 8, 2026-11-26.
 // Never read the private resume in a test or publish its internal notes.
+// Invoz's first two lines follow the owner's site wording of 2026-11-28 (an app for Mac and iPhone), not the CV.
 for (const [slug, entry] of Object.entries(block8)) {
   test(`${entry.title}: a CV reader finds the same work and dates`, async ({ page }) => {
     await page.goto(`/projects/${slug}`);
