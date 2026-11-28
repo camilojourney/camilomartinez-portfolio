@@ -90,16 +90,16 @@ His AI work is in self-directed projects since Sep 2023, built with AI coding ag
 
 ## Invoz
 2025 - 2026
-Helps people be understood at work: dictate into any app on the Mac, and see how to improve how you speak.
-Built Invoz, a Mac app that turns speech into text in any app and helps people improve how they speak at work.
-Designed it to help people be understood, not to change their accent, with a Rust backend and a native Swift Mac app.
+Helps people be understood at work: dictate into any app on the Mac or iPhone, and see how to improve how you speak.
+Built Invoz, an app that turns speech into text in any app and helps people improve how they speak at work.
+Designed it to help people be understood, not to change their accent, with a Rust backend and native Swift apps for Mac and iPhone.
 Developed feedback on the sounds that most hurt understanding, and designed a path of words to practice next.
 Created a benchmark that counts the words Invoz gets wrong for speakers of different first languages.
 The problem
 Being understood at work when English is not your first language. Invoz does not try to change an accent. It points at the sounds that get in the way of being understood.
 How it works
-Hold any key, speak, release. The text is pasted where the cursor is, in any app on the Mac.
-A native Mac app records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.
+Hold any key, speak, release. The text is pasted where the cursor is, in any app on the Mac or iPhone.
+A native app on the Mac or iPhone records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.
 Speaking feedback points at the sounds that most hurt understanding, with a designed path of words to practice next.
 A benchmark counts the words Invoz gets wrong for speakers of different first languages.
 Stack
@@ -118,7 +118,7 @@ Built Syncloom in Rust with AI coding agents, turning one written idea into Engl
 Enforced approval rules so nothing posts until the exact version is approved, and saved every edit for future tuning.
 Scored posts with LLM judges and rubrics before my review in the first version, and paused it after three failed runs.
 The problem
-Turning one idea into posts for several platforms takes time, and letting an AI post in your name without review is a risk.
+Turning one idea into posts for several platforms takes time, and letting an AI post in your name without review is a risk. The post keeps the original voice, and only changes so it fits each platform better.
 How it works
 Write one idea. Syncloom drafts a post for each channel you pick, in English or Spanish.
 Read, edit and preview every draft in a browser studio that runs on your own machine.
@@ -126,9 +126,10 @@ Approve the exact version. Nothing posts until that version is approved, and eve
 Publishing is its own explicit step after approval.
 In the first version, LLM judges and rubrics scored posts before my review, and it paused after three failed runs.
 Stack
-Rust workspace with three parts that share one core: the rules, an Axum server with the browser studio, and a command line
+Backend in Rust, a workspace with three parts that share one core: the rules, an Axum server with the browser studio, and a command line
 Claude (Anthropic API) for drafting
 LinkedIn sign-in, with the token kept in the Mac Keychain
+Connections to Meta, LinkedIn, YouTube and Bluesky
 Contract fixtures and written specs for every capability
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
 Where it stands
@@ -144,6 +145,7 @@ Created an AI assistant that reads past results and recommends the setting chang
 The problem
 Creators of AI images and video lose track of what produced a good result, so good results are hard to repeat and failed experiments get repeated.
 How it works
+Built so creators can make movies from saved scenarios and characters, and keep every video on brand.
 Saves the exact recipe behind each image or video, with its reference images and a snapshot of the workflow.
 Attaches recipes to a character or style and keeps versions to compare.
 An AI assistant reads past results and recommends the setting changes to try next, with reasons.

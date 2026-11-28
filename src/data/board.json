@@ -85,10 +85,10 @@
       "slug": "invoz-ai",
       "title": "Invoz",
       "dates": "2025 - 2026",
-      "promise": "Helps people be understood at work: dictate into any app on the Mac, and see how to improve how you speak.",
+      "promise": "Helps people be understood at work: dictate into any app on the Mac or iPhone, and see how to improve how you speak.",
       "bullets": [
-        "Built Invoz, a Mac app that turns speech into text in any app and helps people improve how they speak at work.",
-        "Designed it to help people be understood, not to change their accent, with a Rust backend and a native Swift Mac app.",
+        "Built Invoz, an app that turns speech into text in any app and helps people improve how they speak at work.",
+        "Designed it to help people be understood, not to change their accent, with a Rust backend and native Swift apps for Mac and iPhone.",
         "Developed feedback on the sounds that most hurt understanding, and designed a path of words to practice next.",
         "Created a benchmark that counts the words Invoz gets wrong for speakers of different first languages."
       ],
@@ -108,8 +108,8 @@
         {
           "heading": "How it works",
           "items": [
-            "Hold any key, speak, release. The text is pasted where the cursor is, in any app on the Mac.",
-            "A native Mac app records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.",
+            "Hold any key, speak, release. The text is pasted where the cursor is, in any app on the Mac or iPhone.",
+            "A native app on the Mac or iPhone records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.",
             "Speaking feedback points at the sounds that most hurt understanding, with a designed path of words to practice next.",
             "A benchmark counts the words Invoz gets wrong for speakers of different first languages."
           ],
@@ -154,7 +154,7 @@
         {
           "heading": "The problem",
           "items": [
-            "Turning one idea into posts for several platforms takes time, and letting an AI post in your name without review is a risk."
+            "Turning one idea into posts for several platforms takes time, and letting an AI post in your name without review is a risk. The post keeps the original voice, and only changes so it fits each platform better."
           ],
           "list": false
         },
@@ -172,9 +172,10 @@
         {
           "heading": "Stack",
           "items": [
-            "Rust workspace with three parts that share one core: the rules, an Axum server with the browser studio, and a command line",
+            "Backend in Rust, a workspace with three parts that share one core: the rules, an Axum server with the browser studio, and a command line",
             "Claude (Anthropic API) for drafting",
             "LinkedIn sign-in, with the token kept in the Mac Keychain",
+            "Connections to Meta, LinkedIn, YouTube and Bluesky",
             "Contract fixtures and written specs for every capability",
             "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
           ],
@@ -215,6 +216,7 @@
         {
           "heading": "How it works",
           "items": [
+            "Built so creators can make movies from saved scenarios and characters, and keep every video on brand.",
             "Saves the exact recipe behind each image or video, with its reference images and a snapshot of the workflow.",
             "Attaches recipes to a character or style and keeps versions to compare.",
             "An AI assistant reads past results and recommends the setting changes to try next, with reasons.",

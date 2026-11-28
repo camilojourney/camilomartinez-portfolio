@@ -32,7 +32,7 @@ const timeline = [
     {
         year: '2025 - 2026',
         title: 'Invoz',
-        description: 'A Mac dictation app and speaking coach for people who want to be understood at work.',
+        description: 'A dictation app and speaking coach for people who want to be understood at work.',
     },
     {
         year: '2025 - 2026',
