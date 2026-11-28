@@ -98,13 +98,13 @@ Created a benchmark that counts the words Invoz gets wrong for speakers of diffe
 The problem
 Being understood at work when English is not your first language. Invoz does not try to change an accent. It points at the sounds that get in the way of being understood.
 How it works
-Hold the Fn key, speak, release. The text is pasted where the cursor is, in any app on the Mac.
+Hold any key, speak, release. The text is pasted where the cursor is, in any app on the Mac.
 A native Mac app records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.
 Speaking feedback points at the sounds that most hurt understanding, with a designed path of words to practice next.
 A benchmark counts the words Invoz gets wrong for speakers of different first languages.
 Stack
 Backend in Rust (Axum, Tokio), calling Groq speech-to-text
-Mac app as a Swift package
+Mac app and iPhone app as a Swift package
 Shared contract fixtures that both parts test against
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
 Where it stands

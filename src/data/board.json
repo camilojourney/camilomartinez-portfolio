@@ -108,7 +108,7 @@
         {
           "heading": "How it works",
           "items": [
-            "Hold the Fn key, speak, release. The text is pasted where the cursor is, in any app on the Mac.",
+            "Hold any key, speak, release. The text is pasted where the cursor is, in any app on the Mac.",
             "A native Mac app records the audio and sends it to a small backend, which calls a speech-to-text model and returns the text.",
             "Speaking feedback points at the sounds that most hurt understanding, with a designed path of words to practice next.",
             "A benchmark counts the words Invoz gets wrong for speakers of different first languages."
@@ -119,7 +119,7 @@
           "heading": "Stack",
           "items": [
             "Backend in Rust (Axum, Tokio), calling Groq speech-to-text",
-            "Mac app as a Swift package",
+            "Mac app and iPhone app as a Swift package",
             "Shared contract fixtures that both parts test against",
             "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
           ],
