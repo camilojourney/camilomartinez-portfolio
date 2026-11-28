@@ -108,8 +108,6 @@ Backend in Rust (Axum, Tokio), calling Groq speech-to-text
 Mac app and iPhone app as a Swift package
 Shared contract fixtures that both parts test against
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
-Where it stands
-Dictation into any app is built. The practice path is designed, not built. The benchmark has only run on synthetic clips, so there are no results to report yet.
 https://invoz.io
 
 ## Syncloom
@@ -133,8 +131,6 @@ LinkedIn sign-in, with the token kept in the Mac Keychain
 Connections to Meta, LinkedIn, YouTube and Bluesky
 Contract fixtures and written specs for every capability
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
-Where it stands
-Drafting, review and approval are built.
 https://github.com/camilojourney/syncloom
 https://github.com/camilojourney/syncloom
 
@@ -158,8 +154,6 @@ Replicate and Fal.ai to run image and video models
 An MCP server so AI agents can use it
 Playwright end-to-end tests
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
-Where it stands
-A first version that captures recipes is built.
 https://pilaster.ai
 
 ## Personal Fitness Analytics System
@@ -182,8 +176,6 @@ WHOOP and Strava APIs with OAuth sign-in
 Daily scheduled runs with GitHub Actions
 OpenAI SDK for the chat and the grader
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
-Where it stands
-The dashboard and chat are live. The grader is built and not yet connected to the live chat.
 https://camilomartinez.co/apps/fitness-dashboard
 
 ## Job Tracker
@@ -206,8 +198,6 @@ Node API and a React frontend
 LLM classification, rule-based ranking
 Written specs for every capability
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
-Where it stands
-I use it for my own search.
 
 ## Elucy
 2026
@@ -228,7 +218,5 @@ SQLite
 FSRS for spaced repetition
 Used through a coding agent, with one skill per task
 Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs
-Where it stands
-Learning and the decision log are built. A layer that maps a person's projects to the knowledge they need is being designed.
 https://elucy.camilomartinez.co
 `;

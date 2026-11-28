@@ -125,13 +125,6 @@
             "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
           ],
           "list": true
-        },
-        {
-          "heading": "Where it stands",
-          "items": [
-            "Dictation into any app is built. The practice path is designed, not built. The benchmark has only run on synthetic clips, so there are no results to report yet."
-          ],
-          "list": false
         }
       ]
     },
@@ -181,13 +174,6 @@
             "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
           ],
           "list": true
-        },
-        {
-          "heading": "Where it stands",
-          "items": [
-            "Drafting, review and approval are built."
-          ],
-          "list": false
         }
       ]
     },
@@ -236,13 +222,6 @@
             "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
           ],
           "list": true
-        },
-        {
-          "heading": "Where it stands",
-          "items": [
-            "A first version that captures recipes is built."
-          ],
-          "list": false
         }
       ]
     },
@@ -291,13 +270,6 @@
             "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
           ],
           "list": true
-        },
-        {
-          "heading": "Where it stands",
-          "items": [
-            "The dashboard and chat are live. The grader is built and not yet connected to the live chat."
-          ],
-          "list": false
         }
       ]
     },
@@ -346,13 +318,6 @@
             "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
           ],
           "list": true
-        },
-        {
-          "heading": "Where it stands",
-          "items": [
-            "I use it for my own search."
-          ],
-          "list": false
         }
       ]
     },
@@ -400,13 +365,6 @@
             "Built with AI coding agents (Claude Code, Codex, Cursor) from my vision and specs"
           ],
           "list": true
-        },
-        {
-          "heading": "Where it stands",
-          "items": [
-            "Learning and the decision log are built. A layer that maps a person's projects to the knowledge they need is being designed."
-          ],
-          "list": false
         }
       ]
     }
