@@ -55,8 +55,8 @@ topics: 'AI, Philosophy'
 The blog offers one filter per topic, each with its own page at
 `/blog/topic/<topic>`, and a post with two topics shows under both. A new topic
 needs no setup: write it on a post and its filter appears. Two spellings that
-make the same link (`AI`, `ai`) are one topic. The blog's opening lines live in
-`src/components/features/blog/blog-index.tsx`.
+make the same link (`AI`, `ai`) are one topic. The note that says what the
+blog is for lives in `src/components/features/blog/blog-index.tsx`.
 
 ## Entangled Stage Path
 

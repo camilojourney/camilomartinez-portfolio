@@ -51,7 +51,7 @@ test.describe('Accessibility: skip link, focus rings, reduced motion', () => {
         await page.addInitScript((theme) => localStorage.setItem('theme', theme), theme);
         await page.goto('/about');
 
-        for (const name of ['The real version', 'Timeline', 'What I build with', 'How I work', 'Ask me anything']) {
+        for (const name of ['How did I get here?', 'Timeline', 'What I build with', 'How I work', 'Ask me anything']) {
           const heading = page.getByRole('heading', { name, exact: true });
           await heading.scrollIntoViewIfNeeded();
           await expect(heading).toBeVisible();

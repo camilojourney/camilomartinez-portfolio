@@ -57,16 +57,23 @@ export default function AboutPage() {
     return (
         <PageShell currentPage="about" maxWidth="wide">
             {/* Hero */}
-            {/* Same columns and gap as the story and timeline below, so the facts sit above the timeline. */}
+            {/* The title needs five of the twelve columns. The facts take the other seven, so they sit
+                beside it and each degree fits on one line. */}
             <header className="rise-in grid gap-8 border-b border-line pb-12 md:grid-cols-12 md:gap-16 md:pb-16">
-                <div className="md:col-span-7">
+                <div className="md:col-span-5">
                     <h1 className="display">About Camilo</h1>
                 </div>
-                <dl className="facts self-end md:col-span-5">
+                <dl className="facts self-end md:col-span-7">
                     <dt>Based in</dt>
                     <dd>New York, NY</dd>
                     <dt>Education</dt>
-                    <dd>MS Business Analytics, Baruch College; BS Petroleum Engineering, Universidad Industrial de Santander</dd>
+                    <dd>
+                        {/* Indented 14px, so the degrees start under the first letter of the Status line below. */}
+                        <ul className="list-disc space-y-1 pl-3.5 marker:text-muted">
+                            <li>MS Business Analytics, Baruch College</li>
+                            <li>BS Petroleum Engineering, Universidad Industrial de Santander</li>
+                        </ul>
+                    </dd>
                     <dt>Status</dt>
                     <dd>
                         {/* The line wraps here, so the dot sits on its first line instead of the middle of the block. */}
@@ -79,7 +86,7 @@ export default function AboutPage() {
                 {/* Story */}
                 <ScrollReveal className="md:col-span-7">
                     <section aria-labelledby="story-heading">
-                        <h2 id="story-heading" className="title-lg">The real version</h2>
+                        <h2 id="story-heading" className="title-lg">How did I get here?</h2>
                         <div className="prose mt-6">
                             <p>
                                 I studied petroleum engineering in Colombia. My first data job was at Torre.ai, a recruiting marketplace, where I cleaned and validated professional-profile data and analyzed how users behaved on it.

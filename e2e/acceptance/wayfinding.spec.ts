@@ -35,6 +35,32 @@ for (const [width, shelfAtMost, studyAtMost] of [
   });
 }
 
+for (const [width, space] of [
+  [1280, 32],
+  [390, 24],
+] as const) {
+  test(`every page starts ${space}px under the header at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ['/', '/projects', '/projects/syncloom', '/about', '/blog', '/blog/vim', '/contact']) {
+      await page.goto(route);
+      // Polled, because the first block of some pages slides into place as it appears.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const header = document.querySelector('header')!;
+              const shell = [...document.querySelectorAll('#main-content .shell')].find((el) => !header.contains(el))!;
+              // The first thing drawn on the page; a post starts with data for search engines, which draws nothing.
+              const first = [...shell.firstElementChild!.children].find((el) => el.getBoundingClientRect().height > 0)!;
+              return Math.round(first.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
+            }),
+          { message: route },
+        )
+        .toBe(space);
+    }
+  });
+}
+
 test('a project page keeps one quiet link back to the projects', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/projects/syncloom');

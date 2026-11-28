@@ -79,13 +79,15 @@ Given the user is on any page other than the home page
 Then an arrow sits in front of the name in the header, and clicking the name opens the home page
 And on the home page the name has no arrow
 And /projects and each project page open close under the header, with no "Back to the stage path" link
+And every page's content starts 32px under the header, or 24px on a phone
 And a project page's link back to the projects is small, muted and not underlined
 
 ### AC-017B: Blog topics
 **Priority:** P1
 
 Given the user navigates to /blog
-Then the page opens with what the blog is for, in one typeface
+Then what the blog is for is a small note in one typeface: beside the posts on a wide screen, above them on a narrow one
+And on a wide screen the topic row starts level with the page title, so the posts are what the page shows first
 And a "Filter posts by topic" row offers All and every topic a post names, each with its number of posts
 When the user picks a topic
 Then the address is /blog/topic/<topic>, that topic is marked as chosen, and only its posts are listed
@@ -102,7 +104,9 @@ When the page loads
 Then the page title is "About | Camilo Martinez" and the header reads "Camilo Martinez"
 And the page stays at the top instead of scrolling down to its chat
 And it does not repeat the home page's opening line, and carries no retired claim (Applied AI Engineer, 46 papers, Astoria)
-And the facts block starts on the same left edge as the Timeline column below it
+And the facts sit beside the title, two columns left of the Timeline column below
+And Education lists the two degrees as two bullet points
+And the story is headed "How did I get here?"
 
 ---
 

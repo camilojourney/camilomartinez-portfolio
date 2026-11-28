@@ -76,13 +76,43 @@ test.describe('About page says what the profile says', () => {
     }
   });
 
-  test('the facts block starts on the same edge as the Timeline column below it', async ({ page }) => {
+  test('the facts sit beside the title, two columns left of the Timeline below', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/about');
-    const left = (locator: import('@playwright/test').Locator) => locator.evaluate((el) => el.getBoundingClientRect().left);
-    const facts = await left(page.locator('main header dl'));
-    const timeline = await left(page.getByRole('heading', { name: 'Timeline', exact: true }));
-    expect(Math.abs(facts - timeline)).toBeLessThan(1);
+    const box = (locator: import('@playwright/test').Locator) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
+    const facts = await box(page.locator('main header dl'));
+    const title = await box(page.getByRole('heading', { name: 'About Camilo' }));
+    const timeline = await box(page.getByRole('heading', { name: 'Timeline', exact: true }));
+    // The page is 1152px wide here, in twelve columns 64px apart: (1152 - 11 * 64) / 12 + 64 = 101.33px a step.
+    expect(timeline.left - facts.left).toBeCloseTo(2 * 101.33, 0);
+    expect(facts.left).toBeGreaterThan(title.right);
+    expect(facts.right).toBeCloseTo(timeline.left + 5 * 101.33 - 64, 0);
+  });
+
+  test('Education lists the two degrees as two bullet points, one line each', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/about');
+    const degrees = page.locator('main header dl').getByRole('listitem');
+    await expect(degrees).toHaveText([
+      'MS Business Analytics, Baruch College',
+      'BS Petroleum Engineering, Universidad Industrial de Santander',
+    ]);
+    const drawn = await degrees.evaluateAll((items) =>
+      items.map((item) => {
+        const style = getComputedStyle(item);
+        return { bullet: style.listStyleType, lines: Math.round(item.getBoundingClientRect().height / parseFloat(style.lineHeight)) };
+      }),
+    );
+    expect(drawn).toEqual([
+      { bullet: 'disc', lines: 1 },
+      { bullet: 'disc', lines: 1 },
+    ]);
+  });
+
+  test('the story is headed with the owner\'s question', async ({ page }) => {
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { name: 'How did I get here?', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'The real version' })).toHaveCount(0);
   });
 
   test('the story and the working rules read as the owner corrected them', async ({ page }) => {

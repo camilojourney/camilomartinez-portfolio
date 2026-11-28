@@ -13,16 +13,49 @@ const choices = (page: Page) =>
       }),
     );
 
-test('the blog opens with what it is for, in one typeface', async ({ page }) => {
+const note = (page: Page) => page.getByRole('complementary', { name: 'About this blog' });
+const box = (locator: ReturnType<Page['locator']>) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
+
+test('what the blog is for is a small note, in one typeface', async ({ page }) => {
   await page.goto('/blog');
-  const lede = page.locator('main .lede');
-  await expect(lede).toHaveText(
+  await expect(note(page).locator('p')).toHaveText([
     'AI helps us understand more broadly and explore ideas. A philosophy of how to use it is a fundamental skill.',
-  );
-  await expect(lede.locator('em')).toHaveCount(0);
-  await expect(
-    page.getByText('I write here about what I find important: AI, my personal philosophy, or both, and how to think about them.'),
-  ).toBeVisible();
+    'I write here about what I find important: AI, my personal philosophy, or both, and how to think about them.',
+  ]);
+  await expect(note(page).locator('em')).toHaveCount(0);
+  // A note, not an opening line: no larger than the summaries of the posts beside it.
+  const size = (locator: ReturnType<Page['locator']>) => locator.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const summary = await size(posts(page).first().locator('p').last());
+  for (const line of await note(page).locator('p').all()) expect(await size(line)).toBeLessThanOrEqual(summary);
+});
+
+test('on a wide screen the note sits on the left and the posts start level with the title', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const route of ['/blog', '/blog/topic/programming']) {
+    await page.goto(route);
+    // The title slides up into place as the page appears; wait until it has settled.
+    await expect
+      .poll(async () => Math.abs((await box(filter(page))).top - (await box(page.getByRole('heading', { level: 1 }))).top), { message: route })
+      .toBeLessThanOrEqual(1);
+    const [aside, topics, title, first] = await Promise.all([
+      box(note(page)),
+      box(filter(page)),
+      box(page.getByRole('heading', { level: 1 })),
+      box(posts(page).first()),
+    ]);
+    expect(aside.right, route).toBeLessThan(topics.left);
+    expect(aside.right, route).toBeLessThan(first.left);
+    expect(title.left, route).toBe(aside.left);
+  }
+});
+
+test('on a phone the note comes before the posts, at the full width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/blog');
+  const [aside, topics, first] = await Promise.all([box(note(page)), box(filter(page)), box(posts(page).first())]);
+  expect(aside.bottom).toBeLessThanOrEqual(topics.top);
+  expect(aside.left).toBe(first.left);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('a reader can filter the posts by topic and come back to all of them', async ({ page }) => {
