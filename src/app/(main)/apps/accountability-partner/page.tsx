@@ -171,8 +171,8 @@ export default async function AccountabilityPartnerPage() {
                     </p>
                 </div>
                 <dl className="facts self-end md:col-span-4">
-                    <dt>Goal</dt>
-                    <dd>Be more consistent: wake up and go to sleep at the same time, and work out at the same time.</dd>
+                    <dt>Rule</dt>
+                    <dd>Consistency. The closer to zero, the better.</dd>
                     <dt>Source</dt>
                     <dd>WHOOP API, refreshed every 6 hours</dd>
                     <dt>Counts</dt>
