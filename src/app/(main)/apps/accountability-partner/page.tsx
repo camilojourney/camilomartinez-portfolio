@@ -176,6 +176,8 @@ export default async function AccountabilityPartnerPage() {
                     <dd>Work out before 8:30 AM, every day</dd>
                     <dt>Source</dt>
                     <dd>WHOOP API, refreshed every 6 hours</dd>
+                    <dt>Counts</dt>
+                    <dd>Only the workouts and meditation I log in WHOOP, Strava or on my Apple Watch. A day I forget to log shows as a day without one.</dd>
                     <dt>Case study</dt>
                     <dd>
                         <Link href="/projects/accountability-partner" className="link mobile-link-target">
