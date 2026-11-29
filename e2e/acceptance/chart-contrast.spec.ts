@@ -226,6 +226,28 @@ test.describe('Rendered chart palette', () => {
     });
   }
 
+  test('weekly comparison plots same-week means and distinguishes missing HRV from zero', async ({ page }) => {
+    await page.goto('http://127.0.0.1:3017');
+    const charts = page.getByRole('region', { name: 'Weekly comparison fixture' });
+    for (const [title, outcome] of [['Recovery', '60.0%'], ['Heart rate variability', '72.5 ms']] as const) {
+      const chart = charts.getByRole('figure', { name: title, exact: true });
+      await expect(chart.getByRole('img')).toBeVisible();
+      await expect(chart.locator('circle')).toHaveCount(1);
+      await chart.getByText('View weekly values').click();
+      const row = chart.getByRole('row').filter({ hasText: '2025-01-06' });
+      await expect(row.getByRole('cell', { name: '8.0', exact: true })).toBeVisible();
+      await expect(row.getByRole('cell', { name: outcome, exact: true })).toBeVisible();
+    }
+    await charts.getByLabel('Weekly strain measure').selectOption('sum');
+    for (const chart of await charts.getByRole('figure').all()) {
+      await expect(chart.getByRole('cell', { name: '40.0', exact: true })).toBeVisible();
+      await expect(chart.getByRole('img', { name: /total strain/i })).toBeVisible();
+    }
+    const empty = page.getByRole('region', { name: 'Weekly comparison without HRV' });
+    await expect(empty.getByText('Weekly HRV data is not connected yet.')).toBeVisible();
+    await expect(empty.locator('circle')).toHaveCount(0);
+  });
+
   // The owner's note of 2026-11-29: a training day counts only when it is logged in the WHOOP app.
   test('the monthly training days chart says only days logged in the WHOOP app count', async ({ page }) => {
     await page.goto('http://127.0.0.1:3017');

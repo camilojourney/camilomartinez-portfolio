@@ -15,7 +15,7 @@
 
 ### 2. Dashboards & Visualizations
 **Pages** (`src/app/`):
-- `/whoop-dashboard`: Recovery/strain charts (Recharts).
+- `/whoop-dashboard` redirects to `/apps/fitness-dashboard`. The weekly scatter compares average or summed daily strain with average recovery for each Monday-start week in the available WHOOP records. Only dates with both measures count, excluding days with zero strain or recovery of exactly 0 or 5. Partial weeks report their observed day count. The second panel accepts weekly HRV in milliseconds and shows no values until connected. The weekly strain target is a personal goal, not a recovery optimum.
 - `/ai-trainer`: AI recommendations.
 - `/(main)`: Landing/portfolio views.
 - Maps: Leaflet + Turf for Astoria conquest (walkability).

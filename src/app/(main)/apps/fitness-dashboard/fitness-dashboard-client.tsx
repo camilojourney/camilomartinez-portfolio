@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link';
+import { WeeklyComparison } from '@/components/features/whoop/WeeklyComparison';
+import { weeklyRecovery, type WeeklyPoint } from '@/components/features/whoop/weekly-recovery';
 import { ActivityHeatmap } from '@/components/features/whoop/ActivityHeatmap';
 import { StrainVsRecoveryChart } from '@/components/features/whoop/StrainVsRecoveryChart';
 import { TrainingAnalytics } from '@/components/features/whoop/TrainingAnalytics';
@@ -20,6 +22,7 @@ interface FitnessDashboardClientProps {
     strainRecoveryData: DashboardStrainRecoveryData[];
     workoutData: DashboardWorkoutData[];
     monthlyTrainingDays: MonthlyTrainingDaysData[];
+    weeklyHrv?: WeeklyPoint[];
     isLoading?: boolean;
     errorMessage?: string;
 }
@@ -64,27 +67,17 @@ export default function FitnessDashboardClient({
     strainRecoveryData,
     workoutData,
     monthlyTrainingDays,
+    weeklyHrv,
     isLoading = false,
     errorMessage,
 }: FitnessDashboardClientProps) {
-    const hasAnyDashboardData = (
-        strainData.length > 0 ||
-        monthlyStrainData.length > 0 ||
-        strainRecoveryData.length > 0 ||
-        workoutData.length > 0 ||
-        monthlyTrainingDays.length > 0
-    );
-
-    const missingSections: string[] = [];
-    if (hasAnyDashboardData && strainRecoveryData.length === 0) {
-        missingSections.push('recovery correlation');
-    }
-    if (hasAnyDashboardData && workoutData.length === 0) {
-        missingSections.push('training distribution');
-    }
-    if (hasAnyDashboardData && monthlyTrainingDays.length === 0) {
-        missingSections.push('monthly consistency');
-    }
+    const hasAnyDashboardData = [strainData, monthlyStrainData, strainRecoveryData, workoutData, monthlyTrainingDays]
+        .some(series => series.length > 0);
+    const missingSections = Object.entries({
+        'recovery correlation': strainRecoveryData,
+        'training distribution': workoutData,
+        'monthly consistency': monthlyTrainingDays,
+    }).filter(([, series]) => series.length === 0).map(([label]) => label);
 
     return (
         <PageShell currentPage="apps" maxWidth="full">
@@ -149,8 +142,7 @@ export default function FitnessDashboardClient({
                                         score combines <strong>heart rate and activity</strong> to show how hard you actually push.
                                     </p>
                                     <p>
-                                        Each month, I aim for an <strong>average strain of 10</strong>, the sweet spot between progress and
-                                        burnout. The dotted line marks my target for daily movement.
+                                        The dotted line marks my personal <strong>weekly average strain target</strong>.
                                     </p>
                                     <p className="caption">
                                         Below: each square is one day. Higher strain increases the contrast of each green cell (max 21).
@@ -164,6 +156,8 @@ export default function FitnessDashboardClient({
                                 </div>
                             </section>
                         </ScrollReveal>
+
+                        <WeeklyComparison recovery={weeklyRecovery(strainData, strainRecoveryData)} hrv={weeklyHrv} />
 
                         {/* Component 2: Strain vs. Recovery */}
                         <ScrollReveal>

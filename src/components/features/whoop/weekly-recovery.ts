@@ -1,0 +1,48 @@
+import type { DashboardStrainData, DashboardStrainRecoveryData } from '@/types/whoop';
+
+export interface WeeklyPoint {
+    week: string;
+    days: number;
+    strainSum: number;
+    value: number;
+}
+
+function mondayFor(date: string) {
+    const monday = new Date(date + 'T00:00:00Z');
+    if (!Number.isFinite(monday.getTime()) || monday.toISOString().slice(0, 10) !== date) return null;
+    monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+    return monday.toISOString().slice(0, 10);
+}
+
+function dailyMeans(rows: ReadonlyArray<readonly [string, number]>, accept: (v: number) => boolean) {
+    const days = new Map<string, number[]>();
+    for (const [date, value] of rows) {
+        const values = days.get(date) ?? [];
+        values.push(value);
+        days.set(date, values);
+    }
+    const result = new Map<string, number>();
+    for (const [date, values] of days) {
+        if (values.every(accept)) result.set(date, values.reduce((a, b) => a + b, 0) / values.length);
+    }
+    return result;
+}
+
+export function weeklyRecovery(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]): WeeklyPoint[] {
+    // strain_date labels recovery; the strain in that pair belongs to the previous available cycle.
+    const xs = dailyMeans(strain.map(row => [row.formatted_date, row.strain]), v => v > 0 && v <= 21);
+    const ys = dailyMeans(recovery.map(row => [row.strain_date, row.recovery_score]), v => v > 0 && v <= 100 && v !== 5);
+    const weeks = new Map<string, WeeklyPoint>();
+    for (const [date, x] of xs) {
+        const y = ys.get(date);
+        const week = mondayFor(date);
+        if (y === undefined || !week) continue;
+        const row = weeks.get(week) ?? { week, days: 0, strainSum: 0, value: 0 };
+        row.days++;
+        row.strainSum += x;
+        row.value += y;
+        weeks.set(week, row);
+    }
+    return [...weeks.values()].sort((a,b) => a.week.localeCompare(b.week))
+        .map(row => ({ ...row, value: row.value / row.days }));
+}

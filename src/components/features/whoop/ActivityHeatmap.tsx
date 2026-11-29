@@ -344,7 +344,7 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                 <div className="text-center">
                     <div className="text-3xl font-light text-live">{weeklySuccessRate.toFixed(0)}%</div>
                     <div className="text-muted text-sm">Weeks at Goal</div>
-                    <div className="text-muted text-xs mt-1">{weeksAtGoal}/{totalWeeks} weeks ≥10</div>
+                    <div className="text-muted text-xs mt-1">{weeksAtGoal}/{totalWeeks} weeks ≥{TARGET_STRAIN}</div>
                 </div>
             </div>
             
@@ -429,9 +429,9 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                 {weeklyStrainData && weeklyStrainData.length > 0 && (
                     <div className="mt-8">
                         <div className="text-center mb-4">
-                            <h3 className="text-lg text-ink">Weekly Average Strain: Chasing the 10 Goal ⚡</h3>
+                            <h3 className="text-lg text-ink">Weekly average strain</h3>
                             <p className="text-sm text-muted">
-                                Each dot represents my weekly average strain. Consistency above 10 means optimal fitness growth.
+                                Weekly recovery data shows no clear strain sweet spot. The line at {TARGET_STRAIN} is a personal target, not a measured optimum.
                             </p>
                         </div>
                         
@@ -440,7 +440,7 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                             <div className="inline-block min-w-full">
                                 <div className="h-32 relative min-w-max">
                                     {/* Goal Line */}
-                                    <div className="absolute w-full border-t border-dashed border-warn" style={{ top: `${100 - (10 / 22) * 100}%`, left: '3.25rem', right: 0 }} />
+                                    <div className="absolute w-full border-t border-dashed border-warn" style={{ top: `${100 - (TARGET_STRAIN / 22) * 100}%`, left: '3.25rem', right: 0 }} />
                                     
                                     {/* Chart Data Points */}
                                     <div className="absolute inset-0 flex gap-1 ml-[3.25rem] min-w-max">
@@ -456,7 +456,7 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                                                                 top: `calc(${100 - (weekData.averageStrain / 22) * 100}%)`,
                                                                 left: '2px', // Centered in the 3px week column
                                                                 transform: 'translateY(-50%)',
-                                                                backgroundColor: weekData.averageStrain >= 9.9 ? 'rgb(var(--live))' : 'rgb(var(--danger))'
+                                                                backgroundColor: weekData.averageStrain >= TARGET_STRAIN ? 'rgb(var(--live))' : 'rgb(var(--danger))'
                                                             }}
                                                             onMouseEnter={e => {
                                                                 if (mainContainerRef.current) {
@@ -507,7 +507,7 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                             <div className="flex justify-center items-center gap-6 p-4 bg-surface-2 rounded-xl">
                                 <div className="flex items-center gap-2">
                                     <div className="w-3 h-3 rounded-full bg-live"></div>
-                                    <span className="text-muted text-sm">Above Goal (10+)</span>
+                                    <span className="text-muted text-sm">At or above goal ({TARGET_STRAIN}+)</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <div className="w-3 h-3 rounded-full bg-danger"></div>
@@ -515,7 +515,7 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <div className="w-4 h-0.5 bg-warn border-dashed"></div>
-                                    <span className="text-muted text-sm">Target (10)</span>
+                                    <span className="text-muted text-sm">Target ({TARGET_STRAIN})</span>
                                 </div>
                             </div>
 
@@ -524,7 +524,6 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                                 // Get last 12 weeks of data (approximately 3 months)
                                 const last12Weeks = weeklyStrainData.slice(-12);
                                 const totalWeeks = last12Weeks.length;
-                                const TARGET_STRAIN = 9.9;
                                 const successfulWeeks = last12Weeks.filter(week => week.averageStrain >= TARGET_STRAIN).length;
                                 const successRate = (successfulWeeks / totalWeeks) * 100;
                                 const averageStrain = last12Weeks.reduce((sum, week) => sum + week.averageStrain, 0) / totalWeeks;
@@ -622,12 +621,12 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                             </span>
                         </div>
                         <div className="text-xs text-muted border-t border-line pt-2">
-                            Goal: 10.0+ strain per week
+                            Weekly average strain goal: {TARGET_STRAIN}
                         </div>
                         <div className="text-xs mt-1">
-                            {hoveredMonth.average_strain >= 9.9 ? 
+                            {hoveredMonth.average_strain >= TARGET_STRAIN ?
                                 <span className="text-live">🎯 Goal Achieved!</span> :
-                                <span className="text-danger">📈 Below Goal ({(9.9 - hoveredMonth.average_strain).toFixed(1)} short)</span>
+                                <span className="text-danger">📈 Below Goal ({(TARGET_STRAIN - hoveredMonth.average_strain).toFixed(1)} short)</span>
                             }
                         </div>
                     </div>
