@@ -167,13 +167,12 @@ export default async function AccountabilityPartnerPage() {
                     <span className="status status-live">Public commitment tracker</span>
                     <h1 className="display mt-3">Accountability Partner</h1>
                     <p className="lede mt-6">
-                        My public accountability board for the morning workout challenge. <em>Every workout, every morning</em>,
-                        for everyone to see.
+                        My public accountability board. It shows how consistent I am, for everyone to see.
                     </p>
                 </div>
                 <dl className="facts self-end md:col-span-4">
-                    <dt>Rule</dt>
-                    <dd>Work out before 8:30 AM, every day</dd>
+                    <dt>Goal</dt>
+                    <dd>Be more consistent: wake up and go to sleep at the same time, and work out at the same time.</dd>
                     <dt>Source</dt>
                     <dd>WHOOP API, refreshed every 6 hours</dd>
                     <dt>Counts</dt>

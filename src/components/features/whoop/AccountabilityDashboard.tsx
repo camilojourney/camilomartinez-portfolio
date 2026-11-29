@@ -85,7 +85,7 @@ export function AccountabilityDashboard({
             {/* Call to Action - Read how I built this */}
             <section className="border-t border-line pt-12" aria-labelledby="accountability-cta">
                 <h2 id="accountability-cta" className="title-lg">Want to see how this was built?</h2>
-                <p className="body-muted mt-3 max-w-xl">Learn about the motivation, technical challenges, and how I track my morning workout commitment.</p>
+                <p className="body-muted mt-3 max-w-xl">Learn about the motivation, technical challenges, and how I track how consistent I am.</p>
                 <Link href="/projects/accountability-partner" className="btn-primary mt-6">
                     Read the case study
                 </Link>
