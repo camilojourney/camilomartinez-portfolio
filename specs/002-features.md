@@ -15,7 +15,7 @@
 
 ### 2. Dashboards & Visualizations
 **Pages** (`src/app/`):
-- `/whoop-dashboard` redirects to `/apps/fitness-dashboard`. The weekly scatter compares average or summed daily strain with average recovery for each Monday-start week in the available WHOOP records. Only dates with both measures count, excluding days with zero strain or recovery of exactly 0 or 5. Partial weeks report their observed day count. With explicit dashboard data sharing enabled, the second panel compares weekly HRV (RMSSD, milliseconds) from linked non-nap sleeps with same-cycle strain, by local wake date. Missing or disabled history shows no values. Daily HRV and pulse remain server-side. The weekly strain target is a personal goal, not a recovery optimum.
+- `/whoop-dashboard` redirects to `/apps/fitness-dashboard`. The scatter defaults to Monday-start weeks and can switch to daily points. Each view uses only matched days, excluding zero strain and recovery of exactly 0 or 5. Recovery is paired on the strain date. With explicit dashboard data sharing enabled, the other panels pair strain with HRV and WHOOP sleep performance from the linked non-nap sleep ending the next local morning. Missing readings never create dots and gaps never count as next-day matches. The plots describe associations, not effects; weekly strain totals reflect observed coverage.
 - `/ai-trainer`: AI recommendations.
 - `/(main)`: Landing/portfolio views.
 - Maps: Leaflet + Turf for Astoria conquest (walkability).

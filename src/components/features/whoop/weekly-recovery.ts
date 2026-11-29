@@ -39,8 +39,7 @@ export function dailyReadings(strain: DashboardStrainData[], recovery: Dashboard
 }
 
 export function weeklyRecovery(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]): WeeklyPoint[] {
-    const { strain: xs, recovery: ys } = dailyReadings(strain, recovery);
-    return weeklyPoints(xs, ys);
+    return matchedRecovery(strain, recovery).week;
 }
 
 export function weeklyPoints(xs: ReadonlyMap<string, number>, ys: ReadonlyMap<string, number>): WeeklyPoint[] {
@@ -58,3 +57,19 @@ export function weeklyPoints(xs: ReadonlyMap<string, number>, ys: ReadonlyMap<st
     return [...weeks.values()].sort((a,b) => a.week.localeCompare(b.week))
         .map(row => ({ ...row, value: row.value / row.days }));
 }
+
+
+export function comparisonSeries(strain: ReadonlyMap<string, number>, outcome: ReadonlyMap<string, number>) {
+    const day = [...strain].sort(([a], [b]) => a.localeCompare(b)).flatMap(([date, value]) => {
+        const reading = outcome.get(date);
+        return reading === undefined || !mondayFor(date) ? [] : [{ week: date, days: 1, strainSum: value, value: reading }];
+    });
+    return { day, week: weeklyPoints(strain, outcome) };
+}
+
+export const matchedRecovery = (strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]) => {
+    const rows = dailyReadings(strain, recovery);
+    return comparisonSeries(rows.strain, rows.recovery);
+};
+
+export type ComparisonSeries = ReturnType<typeof comparisonSeries>;

@@ -1,5 +1,5 @@
 import { sql } from '@/lib/db/db';
-import { dailyMeans, validRecovery, validStrain, weeklyPoints } from '@/components/features/whoop/weekly-recovery';
+import { comparisonSeries, dailyMeans, mondayFor, validRecovery, validStrain } from '@/components/features/whoop/weekly-recovery';
 import type { MorningReading } from '@/components/features/whoop/weekly-signals';
 
 interface CycleMorning {
@@ -8,6 +8,7 @@ interface CycleMorning {
     recovery: number | null;
     hrv: number | null;
     pulse: number | null;
+    sleepScore?: number | null;
 }
 
 export async function loadCycleMornings(): Promise<{ rows: CycleMorning[] }> {
@@ -17,7 +18,8 @@ export async function loadCycleMornings(): Promise<{ rows: CycleMorning[] }> {
     return sql<CycleMorning>`
         SELECT to_char((s.end_time AT TIME ZONE 'UTC') + s.timezone_offset::interval, 'YYYY-MM-DD') AS date,
                c.strain::float8 AS strain, r.recovery_percentage::float8 AS recovery,
-               r.hrv_rmssd_ms::float8 AS hrv, r.resting_heart_rate_bpm::float8 AS pulse
+               r.hrv_rmssd_ms::float8 AS hrv, r.resting_heart_rate_bpm::float8 AS pulse,
+               CASE WHEN s.score_state = 'SCORED' THEN s.sleep_performance_percentage::float8 END AS "sleepScore"
         FROM whoop_recovery r
         JOIN whoop_cycles c ON c.id = r.cycle_id AND c.user_id = r.user_id
         JOIN whoop_sleep s ON s.id = r.sleep_id AND s.user_id = r.user_id
@@ -39,5 +41,18 @@ export function cleanMorningHistory(rows: CycleMorning[]) {
     const readings: MorningReading[] = [...eligible.keys()].map(date => ({
         date, hrvMs: hrv.get(date), restingBpm: pulse.get(date),
     }));
-    return { weeklyHrv: weeklyPoints(eligible, hrv), readings };
+    const sleepScore = byDay('sleepScore', v => Number.isFinite(v) && v >= 0 && v <= 100);
+    const matchNextMorning = (outcome: ReadonlyMap<string, number>) => {
+        const matched = new Map<string, number>();
+        for (const date of eligible.keys()) {
+            if (!mondayFor(date)) continue;
+            const wake = new Date(date + 'T00:00:00Z');
+            wake.setUTCDate(wake.getUTCDate() + 1);
+            const wakeDate = wake.toISOString().slice(0, 10);
+            const value = outcome.get(wakeDate);
+            if (value !== undefined && recoveries.has(wakeDate)) matched.set(date, value);
+        }
+        return comparisonSeries(eligible, matched);
+    };
+    return { overnightHrv: matchNextMorning(hrv), nextMorningSleep: matchNextMorning(sleepScore), readings };
 }

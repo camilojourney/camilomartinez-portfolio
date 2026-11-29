@@ -45,9 +45,11 @@ const training = workouts.slice(0,2).map(w => ({...w,start_time: '2025-03-02T16:
 createRoot(document.getElementById('charts')!).render(
   <div className="mx-auto max-w-6xl space-y-16 p-6">
     <section aria-label="Weekly comparison fixture">
-      <WeeklyComparison recovery={weeks} hrv={[{ week: '2025-01-06', days: 5, strainSum: 40, value: 72.5 }]} />
+      <WeeklyComparison recovery={{ week: weeks, day: [{ week: '2025-01-06', days: 1, strainSum: 8, value: 60 }] }}
+        hrv={{ day: [], week: [{ week: '2025-01-06', days: 5, strainSum: 40, value: 72.5 }] }}
+        sleep={{ day: [], week: [{ week: '2025-01-06', days: 5, strainSum: 40, value: 80 }] }} />
     </section>
-    <section aria-label="Weekly comparison without HRV"><WeeklyComparison recovery={[]} /></section>
+    <section aria-label="Weekly comparison without HRV"><WeeklyComparison recovery={{ day: [], week: [] }} /></section>
     <section aria-label="Measured weekly signals"><WeeklySignals data={weeklySignals(observed, training, mornings)} /></section>
     <section aria-label="Signals without morning history"><WeeklySignals data={weeklySignals(observed, training)} /></section>
     <section aria-label="Heatmap">

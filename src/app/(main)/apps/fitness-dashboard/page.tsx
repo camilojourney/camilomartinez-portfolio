@@ -40,7 +40,8 @@ interface FitnessDashboardData {
     strainRecoveryData: DashboardStrainRecoveryData[];
     workoutData: DashboardWorkoutData[];
     monthlyTrainingDays: DashboardMonthlyTrainingDays[];
-    weeklyHrv: ReturnType<typeof cleanMorningHistory>['weeklyHrv'];
+    overnightHrv?: ReturnType<typeof cleanMorningHistory>['overnightHrv'];
+    nextMorningSleep?: ReturnType<typeof cleanMorningHistory>['nextMorningSleep'];
     errorMessage?: string;
 }
 
@@ -92,7 +93,6 @@ function emptyDashboardData(errorMessage?: string): FitnessDashboardData {
         strainRecoveryData: [],
         workoutData: [],
         monthlyTrainingDays: [],
-        weeklyHrv: [],
         errorMessage,
     };
 }
@@ -225,10 +225,10 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
             })
             .sort((a, b) => a.month.localeCompare(b.month));
 
-        // Only weekly HRV points cross the server/client boundary.
-        const { weeklyHrv } = cleanMorningHistory(settledRows(morningResult));
+        const { overnightHrv, nextMorningSleep } = cleanMorningHistory(settledRows(morningResult));
         return {
-            weeklyHrv,
+            overnightHrv,
+            nextMorningSleep,
             strainData,
             strainRecoveryData,
             workoutData,

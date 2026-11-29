@@ -3,9 +3,8 @@
 import { useId, type ReactNode } from 'react';
 import Link from 'next/link';
 import { WeeklyComparison } from '@/components/features/whoop/WeeklyComparison';
-import { weeklyRecovery, type WeeklyPoint } from '@/components/features/whoop/weekly-recovery';
+import { matchedRecovery, type ComparisonSeries } from '@/components/features/whoop/weekly-recovery';
 import { ActivityHeatmap } from '@/components/features/whoop/ActivityHeatmap';
-import { StrainVsRecoveryChart } from '@/components/features/whoop/StrainVsRecoveryChart';
 import { ActivityDistributionChart } from '@/components/features/whoop/ActivityDistributionChart';
 import PageShell from '@/components/shared/page-shell';
 import type { DashboardStrainData, DashboardMonthlyTrainingDays, DashboardStrainRecoveryData, DashboardWorkoutData } from '@/types/whoop';
@@ -15,7 +14,8 @@ interface FitnessDashboardClientProps {
     strainRecoveryData: DashboardStrainRecoveryData[];
     workoutData: DashboardWorkoutData[];
     monthlyTrainingDays: DashboardMonthlyTrainingDays[];
-    weeklyHrv?: WeeklyPoint[];
+    overnightHrv?: ComparisonSeries;
+    nextMorningSleep?: ComparisonSeries;
     isLoading?: boolean;
     errorMessage?: string;
 }
@@ -68,7 +68,8 @@ export default function FitnessDashboardClient({
     strainRecoveryData,
     workoutData,
     monthlyTrainingDays,
-    weeklyHrv,
+    overnightHrv,
+    nextMorningSleep,
     isLoading = false,
     errorMessage,
 }: FitnessDashboardClientProps) {
@@ -151,15 +152,7 @@ export default function FitnessDashboardClient({
                             </p>
                         </ChartSection>
 
-                        <WeeklyComparison recovery={weeklyRecovery(strainData, strainRecoveryData)} hrv={weeklyHrv} />
-
-                        <ChartSection question="What follows a recorded strain day?" title="Strain vs. recovery"
-                            chart={<StrainVsRecoveryChart data={strainRecoveryData} />}>
-                            <p>
-                                Each dot pairs <strong>morning recovery</strong> with strain accumulated in the previous
-                                recorded cycle. Missing days can separate the two. The trend shows association, not cause.
-                            </p>
-                        </ChartSection>
+                        <WeeklyComparison recovery={matchedRecovery(strainData, strainRecoveryData)} hrv={overnightHrv} sleep={nextMorningSleep} />
 
                         <ChartSection question="How do I distribute my training time?" title="Training analytics"
                             chart={<ActivityDistributionChart data={workoutData} monthlyTrainingDays={monthlyTrainingDays} />}>

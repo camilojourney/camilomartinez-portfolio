@@ -218,10 +218,10 @@ test.describe('Rendered chart palette', () => {
     });
   }
 
-  test('weekly comparison plots same-week means and distinguishes missing HRV from zero', async ({ page }) => {
+  test('comparison defaults to weekly means, switches to days, and distinguishes missing data from zero', async ({ page }) => {
     await page.goto(fixtureUrl);
     const charts = page.getByRole('region', { name: 'Weekly comparison fixture' });
-    for (const [title, outcome] of [['Recovery', '60.0%'], ['Heart rate variability', '72.5 ms']] as const) {
+    for (const [title, outcome] of [['Recovery', '60.0%'], ['Overnight HRV', '72.5 ms'], ['Next-morning sleep score', '80.0%']] as const) {
       const chart = charts.getByRole('figure', { name: title, exact: true });
       await expect(chart.getByRole('img')).toBeVisible();
       await expect(chart.locator('circle')).toHaveCount(1);
@@ -235,8 +235,13 @@ test.describe('Rendered chart palette', () => {
       await expect(chart.getByRole('cell', { name: '40.0', exact: true })).toBeVisible();
       await expect(chart.getByRole('img', { name: /total strain/i })).toBeVisible();
     }
+    await charts.getByLabel('Group points by').selectOption('day');
+    await expect(charts.getByLabel('Weekly strain measure')).toHaveCount(0);
+    const daily = charts.getByRole('figure', { name: 'Recovery', exact: true });
+    await expect(daily.getByRole('img', { name: /daily strain/i })).toBeVisible();
+    await expect(daily.getByRole('cell', { name: '8.0', exact: true })).toBeVisible();
     const empty = page.getByRole('region', { name: 'Weekly comparison without HRV' });
-    await expect(empty.getByText('Weekly HRV data is not connected yet.')).toBeVisible();
+    await expect(empty.getByRole('figure', { name: 'Overnight HRV' }).getByText('Not enough data.')).toBeVisible();
     await expect(empty.locator('circle')).toHaveCount(0);
   });
 
