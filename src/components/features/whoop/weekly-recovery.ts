@@ -28,15 +28,22 @@ export function dailyMeans(rows: ReadonlyArray<readonly [string, number]>, accep
     return result;
 }
 
+export const validStrain = (value: number) => value > 0 && value <= 21;
+export const validRecovery = (value: number) => value > 0 && value <= 100 && value !== 5;
+
 export function dailyReadings(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]) {
     // strain_date labels recovery; the strain in that pair belongs to the previous available cycle.
-    const xs = dailyMeans(strain.map(row => [row.formatted_date, row.strain]), v => v > 0 && v <= 21);
-    const ys = dailyMeans(recovery.map(row => [row.strain_date, row.recovery_score]), v => v > 0 && v <= 100 && v !== 5);
+    const xs = dailyMeans(strain.map(row => [row.formatted_date, row.strain]), validStrain);
+    const ys = dailyMeans(recovery.map(row => [row.strain_date, row.recovery_score]), validRecovery);
     return { strain: xs, recovery: ys };
 }
 
 export function weeklyRecovery(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]): WeeklyPoint[] {
     const { strain: xs, recovery: ys } = dailyReadings(strain, recovery);
+    return weeklyPoints(xs, ys);
+}
+
+export function weeklyPoints(xs: ReadonlyMap<string, number>, ys: ReadonlyMap<string, number>): WeeklyPoint[] {
     const weeks = new Map<string, WeeklyPoint>();
     for (const [date, x] of xs) {
         const y = ys.get(date);
