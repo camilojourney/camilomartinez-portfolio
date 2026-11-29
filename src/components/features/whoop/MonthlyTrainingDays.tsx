@@ -1,13 +1,9 @@
 'use client';
 
-import React from 'react';
+import type { DashboardMonthlyTrainingDays } from '@/types/whoop';
 
 interface MonthlyTrainingDaysProps {
-    data: Array<{
-        month: string; // "YYYY-MM" format
-        trainingDays: number;
-        daysInMonth: number;
-    }>;
+    data: DashboardMonthlyTrainingDays[];
     selectedYear: number;
 }
 
@@ -58,7 +54,7 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
     };
 
     return (
-        <div className="w-full bg-surface-2 rounded-2xl p-6 mt-6">
+        <div className="w-full border-t border-line pt-6 mt-6">
             <h3 className="text-lg font-light text-ink mb-2 text-center">Monthly Training Days</h3>
             <p className="text-muted text-sm mb-1 text-center">
                 How many days per month did I train?
@@ -182,7 +178,7 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
             </div>
 
             {/* Legend */}
-            <div className="flex justify-center items-center gap-6 mt-4 p-4 bg-surface-2 rounded-xl">
+            <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 mt-4 py-4 bg-surface-2 rounded-xl">
                 <div className="flex items-center gap-2">
                     <div className="w-3 h-3 rounded-sm bg-accent"></div>
                     <span className="text-muted text-sm">Training Days per Month</span>
