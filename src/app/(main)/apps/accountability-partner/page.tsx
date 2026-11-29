@@ -167,16 +167,16 @@ export default async function AccountabilityPartnerPage() {
                     <span className="status status-live">Public commitment tracker</span>
                     <h1 className="display mt-3">Accountability Partner</h1>
                     <p className="lede mt-6">
-                        My public accountability board. It shows how consistent I am, for everyone to see.
+                        My public accountability board. It shows how consistent I am for everyone to see. I'm not looking for perfection; my goal is data that reflects reality.
                     </p>
                 </div>
                 <dl className="facts self-end md:col-span-4">
                     <dt>Rule</dt>
-                    <dd>Consistency. The closer to zero, the better.</dd>
+                    <dd>Consistency. The ideal would be close to zero.</dd>
                     <dt>Source</dt>
                     <dd>WHOOP API, refreshed every 6 hours</dd>
                     <dt>Counts</dt>
-                    <dd>Only the workouts and meditation I log in WHOOP, Strava or on my Apple Watch. A day I forget to log shows as a day without one.</dd>
+                    <dd>I only log the workouts and meditation in WHOOP, Strava, or on my Apple Watch. A day I forget to log shows as a day without one.</dd>
                     <dt>Case study</dt>
                     <dd>
                         <Link href="/projects/accountability-partner" className="link mobile-link-target">
