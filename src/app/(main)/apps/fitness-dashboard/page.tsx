@@ -1,4 +1,6 @@
 import { sql } from '@/lib/db/db';
+import { dailyReadings } from '@/components/features/whoop/weekly-recovery';
+import { weeklySignals } from '@/components/features/whoop/weekly-signals';
 import FitnessDashboardClient from './fitness-dashboard-client';
 import {
     DashboardMonthlyStrainData,
@@ -258,5 +260,7 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
 
 export default async function MyDataPage() {
     const data = await getFitnessDashboardData();
-    return <FitnessDashboardClient {...data} />;
+    // Only derived comparisons belong in the public props, not a future daily morning-history feed.
+    const weekInContext = weeklySignals(dailyReadings(data.strainData, data.strainRecoveryData), data.workoutData);
+    return <FitnessDashboardClient {...data} weekInContext={weekInContext} />;
 }

@@ -58,7 +58,7 @@ export function WeeklyComparison({ recovery, hrv = [] }: { recovery: WeeklyPoint
     return <section aria-label="Weekly strain comparison" className="grid min-w-0 items-start gap-6 md:grid-cols-12 md:gap-12">
         <div className="md:col-span-4">
             <h2 className="title-lg">Strain across weeks</h2>
-            <p className="body-muted mt-3 max-w-2xl">Source: WHOOP daily strain and recovery records, from the first available date. Each dot is one Monday-start week. Only dates with both measures count; days with zero strain or recovery scores of 0 or 5 are left out. Partial weeks use recorded days only.</p>
+            <p className="body-muted mt-3 max-w-2xl">Source: WHOOP daily strain and recovery records, from the first available date. Each dot is one Monday-start week. Only dates with both measures count; days with zero strain or recovery scores of 0 or 5 are left out. Partial weeks use recorded days only. Recovery and HRV reflect the night before; strain accumulates later in the day. A same-week comparison cannot establish cause.</p>
             <label className="mt-5 inline-flex flex-wrap items-center gap-3 text-sm font-medium">Weekly strain measure
                 <select className="min-h-11 rounded-md border border-line-strong bg-surface px-3 text-ink" value={measure}
                     onChange={event => setMeasure(event.target.value === 'sum' ? 'sum' : 'mean')}>

@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { WeeklyComparison } from '@/components/features/whoop/WeeklyComparison';
+import { WeeklySignals } from '@/components/features/whoop/WeeklySignals';
+import type { weeklySignals } from '@/components/features/whoop/weekly-signals';
 import { weeklyRecovery, type WeeklyPoint } from '@/components/features/whoop/weekly-recovery';
 import { ActivityHeatmap } from '@/components/features/whoop/ActivityHeatmap';
 import { StrainVsRecoveryChart } from '@/components/features/whoop/StrainVsRecoveryChart';
@@ -23,6 +25,7 @@ interface FitnessDashboardClientProps {
     workoutData: DashboardWorkoutData[];
     monthlyTrainingDays: MonthlyTrainingDaysData[];
     weeklyHrv?: WeeklyPoint[];
+    weekInContext: ReturnType<typeof weeklySignals>;
     isLoading?: boolean;
     errorMessage?: string;
 }
@@ -68,6 +71,7 @@ export default function FitnessDashboardClient({
     workoutData,
     monthlyTrainingDays,
     weeklyHrv,
+    weekInContext,
     isLoading = false,
     errorMessage,
 }: FitnessDashboardClientProps) {
@@ -133,6 +137,8 @@ export default function FitnessDashboardClient({
                             </p>
                         )}
 
+                        <WeeklySignals data={weekInContext} />
+
                         {/* Component 1: WHOOP Activity Heatmap */}
                         <ScrollReveal>
                             <section aria-labelledby="strain-heading">
@@ -145,7 +151,7 @@ export default function FitnessDashboardClient({
                                         The dotted line marks my personal <strong>weekly average strain target</strong>.
                                     </p>
                                     <p className="caption">
-                                        Below: each square is one day. Higher strain increases the contrast of each green cell (max 21).
+                                        Each square shows strain accumulated over one recorded day, on a scale up to 21.
                                     </p>
                                     <p className="font-semibold text-accent">
                                         Skills: React Visualization · Real-time Data Processing · SQL Aggregation · Goal Tracking
@@ -162,11 +168,10 @@ export default function FitnessDashboardClient({
                         {/* Component 2: Strain vs. Recovery */}
                         <ScrollReveal>
                             <section className="border-t border-line pt-16 md:pt-24" aria-labelledby="recovery-heading">
-                                <SectionHeader question="How does training impact recovery?" title="Strain vs. recovery">
+                                <SectionHeader question="What follows a recorded strain day?" title="Strain vs. recovery">
                                     <p>
-                                        Each dot represents <strong>one day</strong>, showing how training intensity impacts recovery
-                                        capacity. The trend line reveals the fundamental relationship between{' '}
-                                        <strong>effort and restoration</strong>.
+                                        Each dot pairs <strong>morning recovery</strong> with strain accumulated in the previous
+                                        recorded cycle. Missing days can separate the two. The trend shows association, not cause.
                                     </p>
                                 </SectionHeader>
                                 <div className="mt-8">
@@ -181,7 +186,7 @@ export default function FitnessDashboardClient({
                                 <SectionHeader question="How do I distribute my training time?" title="Training analytics">
                                     <p>
                                         Time-series analysis showing training distribution across different sports and workout types.
-                                        Each bar reveals <strong>session counts</strong> and <strong>total hours</strong> of activity.
+                                        Each bar shows <strong>logged sessions</strong> and <strong>hours of activity</strong> by workout start date, not a recovery forecast.
                                     </p>
                                 </SectionHeader>
                                 <div className="panel panel-pad mt-8">
