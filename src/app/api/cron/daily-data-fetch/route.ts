@@ -4,6 +4,7 @@ import { WhoopV2Client } from '@/lib/whoop';
 import { WhoopDatabaseService } from '@/lib/db/whoop-database';
 import { TokenRefreshService } from '@/lib/services/token-refresh-service';
 import { endOfYesterday, finishedRecords, parseSince, syncWindowStart } from '@/lib/services/whoop-daily-sync';
+import { weekStartOn, weeklyHabits } from '@/lib/services/weekly-habits';
 
 // The run that follows an outage reads every missed day, which takes longer than a daily run.
 export const maxDuration = 300;
@@ -55,14 +56,17 @@ async function handleDailyFetch(request: Request) {
 
     try {
         const results = await fetchAllUsers(now, since);
+        const { habits, habitsError } = await rewriteHabits(results.userResults.map((user) => user.from));
         const refreshWarning = await refreshViews();
 
-        // A user whose data was not stored fails the request, so the scheduled job
-        // that called it fails too and the failure is seen.
-        const success = results.failedUsers === 0;
+        // A user whose data was not stored, or habits that were not rewritten, fail the
+        // request, so the scheduled job that called it fails too and the failure is seen.
+        const success = results.failedUsers === 0 && habitsError === null;
         return NextResponse.json({
             success,
             data: results,
+            habits,
+            habitsError,
             refreshWarning,
             timestamp: new Date().toISOString()
         }, { status: success ? 200 : 500 });
@@ -168,6 +172,29 @@ async function fetchUser(userId: number, accessToken: string, dbService: WhoopDa
     };
     console.log(`[DAILY-FETCH] User ${userId} stored:`, stored);
     return stored;
+}
+
+/**
+ * Rewrite the weekly habits the Accountability Partner page reads, from the newest week
+ * already written, or from an earlier week this run read into. The newest week is always
+ * rewritten, so the current week stays current, and a gap since the last write is filled.
+ */
+async function rewriteHabits(readFrom: string[]) {
+    try {
+        const dbService = new WhoopDatabaseService();
+        const candidates = readFrom.map((from) => weekStartOn(new Date(Date.parse(from) - 24 * 60 * 60 * 1000)));
+        const newest = await dbService.getLatestHabitsWeek();
+        if (newest) candidates.push(newest);
+        // With no week written and nothing read, everything stored is summed.
+        const from = candidates.sort()[0] ?? '1970-01-04';
+        const { workouts, sleeps } = await dbService.getHabitRecords(from);
+        const weeks = weeklyHabits(workouts, sleeps, from);
+        await dbService.upsertWeeklyHabits(weeks);
+        return { habits: { from, weeks: weeks.length }, habitsError: null };
+    } catch (error) {
+        console.error('[DAILY-FETCH] Failed to rewrite the weekly habits:', error);
+        return { habits: null, habitsError: error instanceof Error ? error.message : String(error) };
+    }
 }
 
 // The dashboards read the tables directly; the views feed other analytics, so a

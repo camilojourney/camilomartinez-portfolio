@@ -1,6 +1,7 @@
 // Stand-ins for the two things the daily fetch talks to: WHOOP's API and the
 // database. Both keep state, so a test reads back what a run actually stored.
 
+import type { HabitSleep, HabitWorkout, WeeklyHabits } from '@/lib/services/weekly-habits';
 import type { WhoopCycle, WhoopProfile, WhoopRecovery, WhoopSleep, WhoopWorkout } from '@/types/whoop';
 
 export const USER_ID = 7;
@@ -187,9 +188,17 @@ export class FakeStore {
     readonly sleeps = new Map<string, { sleep: WhoopSleep; cycleId: number | null }>();
     readonly workouts = new Map<string, WhoopWorkout>();
     readonly recoveries = new Map<number, WhoopRecovery>();
+    /** The weekly habits rows, by the Sunday that starts each week. */
+    readonly habits = new Map<string, WeeklyHabits>();
     /** Every row written by a run, as "kind day", in order. */
     readonly writes: string[] = [];
     private readonly refused = new Set<number>();
+    private habitsRefused = false;
+
+    /** Make the database refuse every weekly habits row. */
+    refuseHabits(): void {
+        this.habitsRefused = true;
+    }
 
     /** Put whole days in place, as earlier runs would have left them. */
     hold(held: Night[]): void {
@@ -262,6 +271,29 @@ export class FakeStore {
             this.workouts.set(workout.id, workout);
             this.writes.push(`workout ${workout.start.slice(0, 10)}`);
         }
+    }
+
+    async getLatestHabitsWeek(): Promise<string | null> {
+        return [...this.habits.keys()].sort().at(-1) ?? null;
+    }
+
+    /** Like the real query: workouts and nights' sleeps from the day before `fromDay` on. */
+    async getHabitRecords(fromDay: string): Promise<{ workouts: HabitWorkout[]; sleeps: HabitSleep[] }> {
+        const from = Date.parse(fromDay) - DAY;
+        return {
+            workouts: [...this.workouts.values()]
+                .filter((w) => Date.parse(w.start) >= from)
+                .map((w) => ({ start: w.start, timezoneOffset: w.timezone_offset, sport: w.sport_name ?? '' })),
+            sleeps: [...this.sleeps.values()]
+                .map((row) => row.sleep)
+                .filter((s) => !s.nap && Date.parse(s.end) >= from)
+                .map((s) => ({ start: s.start, end: s.end, timezoneOffset: s.timezone_offset })),
+        };
+    }
+
+    async upsertWeeklyHabits(weeks: WeeklyHabits[]): Promise<void> {
+        if (this.habitsRefused) throw new Error('the database refused the weekly habits');
+        for (const week of weeks) this.habits.set(week.weekStart, week);
     }
 
     async upsertRecovery(recovery: WhoopRecovery): Promise<void> {

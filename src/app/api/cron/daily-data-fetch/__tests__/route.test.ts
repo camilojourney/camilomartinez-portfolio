@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { WeeklyHabits } from '@/lib/services/weekly-habits';
+
 import { cycleId, FakeStore, FakeWhoop, nights, sleepId } from './whoop-fakes';
 
 const held = vi.hoisted(() => ({ store: undefined as unknown, viewRefreshes: 0 }));
@@ -42,6 +44,25 @@ interface Answer {
             errors: string[];
             userResults: Array<{ from: string; newCycles: number; newRecovery: number; waiting: number }>;
         };
+        habits?: { from: string; weeks: number } | null;
+        habitsError?: string | null;
+    };
+}
+
+/** A week with nothing in it, as a stored row would read. */
+function emptyWeek(weekStart: string): WeeklyHabits {
+    const weekEnd = new Date(Date.parse(weekStart) + 6 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    return {
+        weekStart,
+        weekEnd,
+        meditationCount: 0,
+        trainingDays: 0,
+        avgWakeHour: null,
+        stdWakeHour: null,
+        avgWorkoutHour: null,
+        stdWorkoutHour: null,
+        avgSleepStartHour: null,
+        stdSleepStartHour: null,
     };
 }
 
@@ -243,6 +264,64 @@ describe('the daily WHOOP fetch', () => {
         expect(status).toBe(200);
         expect(body.data?.userResults[0]?.from).toBe('2026-11-23T12:00:00.000Z');
         expect(store.completeDays()).toEqual(daysBetween('2026-11-20', '2026-11-28'));
+    });
+
+    it('rewrites the weekly habits from the newest stored week through the days it just stored', async () => {
+        whoopAt('2026-11-28T19:17:00.000Z', '2026-11-01', 28);
+        store.hold(nights('2026-11-01', 6, new Date('2026-11-07T19:00:00.000Z')));
+        const stale = { ...emptyWeek('2026-10-25'), trainingDays: 3 };
+        store.habits.set('2026-10-25', stale);
+        store.habits.set('2026-11-08', emptyWeek('2026-11-08'));
+
+        const { status, body } = await run();
+
+        expect(status).toBe(200);
+        expect(body.success).toBe(true);
+        // The run read from 5 November, in the week of Sunday 1 November.
+        expect(body.habits).toEqual({ from: '2026-11-01', weeks: 4 });
+        expect([...store.habits.keys()].sort()).toEqual(['2026-10-25', '2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22']);
+        expect(store.habits.get('2026-10-25')).toBe(stale);
+        // A run every day at 17:00 New York time, and a wake-up at 06:50.
+        expect(store.habits.get('2026-11-08')).toMatchObject({ weekEnd: '2026-11-14', trainingDays: 7, avgWorkoutHour: 17, avgWakeHour: 6.83 });
+        expect(store.habits.get('2026-11-22')?.trainingDays).toBe(6);
+    });
+
+    it('fills every week since the newest one written, even when the WHOOP data was stored long ago', async () => {
+        // The habits stopped at the week of 8 November while the WHOOP data kept coming.
+        whoopAt('2026-11-28T19:17:00.000Z', '2026-11-01', 28);
+        store.hold(nights('2026-11-01', 27, new Date('2026-11-28T19:00:00.000Z')));
+        store.habits.set('2026-11-08', emptyWeek('2026-11-08'));
+
+        const { status, body } = await run();
+
+        expect(status).toBe(200);
+        expect(body.habits).toEqual({ from: '2026-11-08', weeks: 3 });
+        expect(store.habits.get('2026-11-08')?.trainingDays).toBe(7);
+        expect(store.habits.get('2026-11-15')?.trainingDays).toBe(7);
+    });
+
+    it('rewrites the whole local week a refill starts in, when it starts on a Sunday in UTC', async () => {
+        // Sunday 22 November 00:00 UTC is Saturday evening in New York, in the week of the 15th.
+        whoopAt('2026-11-28T19:17:00.000Z', '2026-11-10', 18);
+
+        const { body } = await run('?since=2026-11-22');
+
+        expect(body.data?.userResults[0]?.from).toBe('2026-11-22T00:00:00.000Z');
+        expect(body.habits?.from).toBe('2026-11-15');
+    });
+
+    it('answers 500 when the weekly habits cannot be written, with the WHOOP data still stored', async () => {
+        whoopAt('2026-11-28T19:17:00.000Z', '2026-11-20', 9);
+        store.hold(nights('2026-11-20', 3, new Date('2026-11-23T19:00:00.000Z')));
+        store.refuseHabits();
+
+        const { status, body } = await run();
+
+        expect(status).toBe(500);
+        expect(body.success).toBe(false);
+        expect(body.data?.failedUsers).toBe(0);
+        expect(body.habitsError).toContain('the database refused the weekly habits');
+        expect(store.completeDays()).toEqual(daysBetween('2026-11-20', '2026-11-27'));
     });
 
     it('refuses a call without the cron secret and reads and stores nothing', async () => {

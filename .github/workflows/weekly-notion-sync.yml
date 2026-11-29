@@ -57,15 +57,8 @@ jobs:
         run: |
           uv sync
 
-      # Step 5: Update Whoop weekly habits table
-      # This calculates LAST week's data (the week that just ended) and stores in database
-      - name: 🏃 Update Whoop weekly habits
-        env:
-          # Only needs database connection
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          echo "📊 Calculating LAST week's habits data (week that just ended)..."
-          uv run python scripts/populate_weekly_habits.py --show --limit 3
+      # Step 5: The weekly habits table is rewritten by the daily WHOOP fetch
+      # (src/lib/services/weekly-habits.ts), so last week is already there.
 
       # Step 6: Update EXISTING Notion pages for last week with Whoop data
       # These pages should already exist (created the previous Sunday)
