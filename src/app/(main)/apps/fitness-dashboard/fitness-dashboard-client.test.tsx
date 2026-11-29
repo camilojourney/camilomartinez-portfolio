@@ -11,7 +11,6 @@ const sample = {
         start_time: `${year}-04-11T10:00:00Z`, end_time: `${year}-04-11T11:00:00Z`,
     })),
     monthlyTrainingDays: [],
-    weekInContext: null,
 };
 
 it('names the daily chart regions with their visible headings', () => {

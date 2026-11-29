@@ -23,14 +23,13 @@ function source() {
     });
 }
 
-it('delivers only weekly HRV and morning comparisons from an explicitly enabled source', async () => {
+it('delivers only weekly HRV from an explicitly enabled source', async () => {
     vi.stubEnv('ALLOW_PUBLIC_DASHBOARD_DATA','true');
     source();
     const {props} = await Page();
     expect(props.weeklyHrv).toHaveLength(5);
     expect(props.weeklyHrv[0]).toEqual({week:'2025-01-06',days:7,strainSum:70,value:48});
-    expect(props.weekInContext.morning[0].recent).toBe(48);
-    expect(props.weekInContext.morning[1].baseline).toBe(56);
+    expect(props).not.toHaveProperty('weekInContext');
     expect(JSON.stringify(props)).not.toMatch(/"(hrvMs|restingBpm|hrv_rmssd_ms|pulse|morningHistory)":/);
 });
 
@@ -51,5 +50,6 @@ it('never reads the sensitive series when the dashboard data switch is off', asy
     source();
     const {props} = await Page();
     expect(query.mock.calls.some(([template]) => template.join(' ').includes('hrv_rmssd_ms'))).toBe(false);
-    expect(props.weekInContext?.hasVitals ?? false).toBe(false);
+    expect(props).not.toHaveProperty('weekInContext');
+    expect(props.weeklyHrv).toEqual([]);
 });

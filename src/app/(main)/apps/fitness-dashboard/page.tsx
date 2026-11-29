@@ -1,6 +1,4 @@
 import { sql } from '@/lib/db/db';
-import { dailyReadings } from '@/components/features/whoop/weekly-recovery';
-import { weeklySignals } from '@/components/features/whoop/weekly-signals';
 import { loadCycleMornings, cleanMorningHistory } from './morning-history';
 import FitnessDashboardClient from './fitness-dashboard-client';
 import type {
@@ -43,7 +41,6 @@ interface FitnessDashboardData {
     workoutData: DashboardWorkoutData[];
     monthlyTrainingDays: DashboardMonthlyTrainingDays[];
     weeklyHrv: ReturnType<typeof cleanMorningHistory>['weeklyHrv'];
-    weekInContext: ReturnType<typeof weeklySignals>;
     errorMessage?: string;
 }
 
@@ -96,7 +93,6 @@ function emptyDashboardData(errorMessage?: string): FitnessDashboardData {
         workoutData: [],
         monthlyTrainingDays: [],
         weeklyHrv: [],
-        weekInContext: null,
         errorMessage,
     };
 }
@@ -229,11 +225,10 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
             })
             .sort((a, b) => a.month.localeCompare(b.month));
 
-        // Only weekly points and summaries cross the server/client boundary.
-        const { weeklyHrv, readings } = cleanMorningHistory(settledRows(morningResult));
+        // Only weekly HRV points cross the server/client boundary.
+        const { weeklyHrv } = cleanMorningHistory(settledRows(morningResult));
         return {
             weeklyHrv,
-            weekInContext: weeklySignals(dailyReadings(strainData, strainRecoveryData), workoutData, readings),
             strainData,
             strainRecoveryData,
             workoutData,

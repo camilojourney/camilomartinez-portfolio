@@ -3,8 +3,6 @@
 import { useId, type ReactNode } from 'react';
 import Link from 'next/link';
 import { WeeklyComparison } from '@/components/features/whoop/WeeklyComparison';
-import { WeeklySignals } from '@/components/features/whoop/WeeklySignals';
-import type { weeklySignals } from '@/components/features/whoop/weekly-signals';
 import { weeklyRecovery, type WeeklyPoint } from '@/components/features/whoop/weekly-recovery';
 import { ActivityHeatmap } from '@/components/features/whoop/ActivityHeatmap';
 import { StrainVsRecoveryChart } from '@/components/features/whoop/StrainVsRecoveryChart';
@@ -18,7 +16,6 @@ interface FitnessDashboardClientProps {
     workoutData: DashboardWorkoutData[];
     monthlyTrainingDays: DashboardMonthlyTrainingDays[];
     weeklyHrv?: WeeklyPoint[];
-    weekInContext: ReturnType<typeof weeklySignals>;
     isLoading?: boolean;
     errorMessage?: string;
 }
@@ -72,7 +69,6 @@ export default function FitnessDashboardClient({
     workoutData,
     monthlyTrainingDays,
     weeklyHrv,
-    weekInContext,
     isLoading = false,
     errorMessage,
 }: FitnessDashboardClientProps) {
@@ -92,7 +88,7 @@ export default function FitnessDashboardClient({
                     <h1 className="display mt-3">My data dashboard</h1>
                     <p className="lede mt-6">
                         Real-time insights into my health and performance. This dashboard showcases{' '}
-                        <em>data engineering</em>, API integration, and interactive visualization.
+                        data engineering, API integration, and interactive visualization.
                     </p>
                 </div>
                 <dl className="facts self-end md:col-span-4">
@@ -137,8 +133,6 @@ export default function FitnessDashboardClient({
                                 Partial dataset. Some sections are waiting on more synced records: {missingSections.join(', ')}.
                             </p>
                         )}
-
-                        <WeeklySignals data={weekInContext} />
 
                         <ChartSection question="Am I consistent with my workouts?" title="My strain journey"
                             chart={<ActivityHeatmap data={strainData} />}>
