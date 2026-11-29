@@ -89,9 +89,6 @@ async function getWeeklyAccountabilityMetrics(): Promise<WeeklyAccountabilityDat
         // Reverse to get chronological order (oldest first)
         weeklyData.reverse();
 
-        console.log('Weekly accountability metrics from DB:', weeklyData.length, 'weeks');
-        console.log('Sample data:', weeklyData.slice(-3));
-
         return weeklyData;
     } catch (error) {
         if (!isMissingDatabaseConfig(error)) {
@@ -143,9 +140,6 @@ async function getWeeklyHabitsData() {
             avgSleepStartHour: row.avg_sleep_start_hour ? parseFloat(row.avg_sleep_start_hour) : null,
             stdSleepStartHour: row.std_sleep_start_hour ? parseFloat(row.std_sleep_start_hour) : null,
         }));
-
-        console.log('Weekly habits data from DB:', weeklyData.length, 'weeks');
-        console.log('Sample weekStart format:', weeklyData[0]?.weekStart, typeof weeklyData[0]?.weekStart);
 
         return weeklyData;
     } catch (error) {
