@@ -89,7 +89,11 @@ export function weeklySignals(
         highLoad: strain.usual === null ? null : strain.current! > strain.usual * 1.1,
         lowRecovery: recovery.usual === null || previous.usual === null ? null
             : recovery.current! < recovery.usual && previous.current! < previous.usual,
-        morning: [hrv, pulse].map(s => ({ recent: fullMean(s,end,7), baseline: fullMean(s,end,30) })),
+        morning: [hrv, pulse].map(s => ({
+            recent: fullMean(s, end, 7), baseline: fullMean(s, end, 30),
+            recentDays: datesEnding(end, 7).filter(d => s.has(d)).length,
+            baselineDays: datesEnding(end, 30).filter(d => s.has(d)).length,
+        })),
         hasVitals: hrv.size > 0 || pulse.size > 0,
         hasHrv: hrv.size > 0,
         stress: stressWindow(end, hrv, daily.recovery),

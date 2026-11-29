@@ -1,6 +1,7 @@
 import { sql } from '@/lib/db/db';
 import { dailyReadings } from '@/components/features/whoop/weekly-recovery';
 import { weeklySignals } from '@/components/features/whoop/weekly-signals';
+import { loadCycleMornings, cleanMorningHistory } from './morning-history';
 import FitnessDashboardClient from './fitness-dashboard-client';
 import type {
     DashboardMonthlyTrainingDays,
@@ -41,12 +42,15 @@ interface FitnessDashboardData {
     strainRecoveryData: DashboardStrainRecoveryData[];
     workoutData: DashboardWorkoutData[];
     monthlyTrainingDays: DashboardMonthlyTrainingDays[];
+    weeklyHrv: ReturnType<typeof cleanMorningHistory>['weeklyHrv'];
+    weekInContext: ReturnType<typeof weeklySignals>;
     errorMessage?: string;
 }
 
 // This page reads private health data — force dynamic rendering so it is never
 // statically cached and served to unauthenticated visitors.
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 function toNumber(value: number | string | null | undefined): number {
     if (typeof value === 'number') {
@@ -91,6 +95,8 @@ function emptyDashboardData(errorMessage?: string): FitnessDashboardData {
         strainRecoveryData: [],
         workoutData: [],
         monthlyTrainingDays: [],
+        weeklyHrv: [],
+        weekInContext: null,
         errorMessage,
     };
 }
@@ -113,7 +119,7 @@ function settledRows<T>(result: PromiseSettledResult<{ rows: T[] }>): T[] {
 async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
     try {
         // Use allSettled so a single query failure does not blank the entire dashboard
-        const [recentCyclesResult, recentRecoveryResult, recentWorkoutsResult, strainDataResult] = await Promise.allSettled([
+        const [recentCyclesResult, recentRecoveryResult, recentWorkoutsResult, strainDataResult, morningResult] = await Promise.allSettled([
             sql<RecentCycleRow>`
                 SELECT id, start_time, end_time, strain,
                        TO_CHAR(start_time, 'YYYY-MM-DD') AS formatted_date
@@ -143,6 +149,7 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
                   AND start_time >= NOW() - INTERVAL '2 years'
                 ORDER BY start_time ASC
             `,
+            loadCycleMornings(),
         ]);
 
         const recentCycles = settledRows(recentCyclesResult);
@@ -222,7 +229,11 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
             })
             .sort((a, b) => a.month.localeCompare(b.month));
 
+        // Only weekly points and summaries cross the server/client boundary.
+        const { weeklyHrv, readings } = cleanMorningHistory(settledRows(morningResult));
         return {
+            weeklyHrv,
+            weekInContext: weeklySignals(dailyReadings(strainData, strainRecoveryData), workoutData, readings),
             strainData,
             strainRecoveryData,
             workoutData,
@@ -238,7 +249,5 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
 
 export default async function FitnessDashboardPage() {
     const data = await getFitnessDashboardData();
-    // Only derived comparisons belong in the public props, not a future daily morning-history feed.
-    const weekInContext = weeklySignals(dailyReadings(data.strainData, data.strainRecoveryData), data.workoutData);
-    return <FitnessDashboardClient {...data} weekInContext={weekInContext} />;
+    return <FitnessDashboardClient {...data} />;
 }

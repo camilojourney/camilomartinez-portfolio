@@ -64,12 +64,17 @@ function WeekNotes({ data }: { data: Signals }) {
     </>;
 }
 
+function morningWindow(value: number | null, days: number, window: number, unit: string) {
+    return value === null ? `${days}/${window} mornings` : display(value, unit);
+}
+
 function MorningNotes({ data }: { data: Signals }) {
     const { windows, flag } = data.stress;
     return <>
-        <Readout title="HRV and resting heart rate" note="WHOOP measures these during sleep and reports them with morning recovery, before that day’s strain. The last seven mornings are compared with the 30 mornings ending on the same date.">
+        <Readout title="HRV and resting heart rate" note="WHOOP measures these during sleep and reports them with morning recovery, before that day’s strain. The last seven mornings are compared with the 30 mornings ending on the same date. A missing morning leaves that window unavailable.">
             {data.hasVitals ? <Measures headers={['Measure','7 days','30 days']} rows={data.morning.map((v,i) =>
-                [i ? 'Resting heart rate' : 'HRV', display(v.recent,i ? ' bpm' : ' ms'), display(v.baseline,i ? ' bpm' : ' ms')])} />
+                [i ? 'Resting heart rate' : 'HRV', morningWindow(v.recent, v.recentDays, 7, i ? ' bpm' : ' ms'),
+                    morningWindow(v.baseline, v.baselineDays, 30, i ? ' bpm' : ' ms')])} />
                 : <p className="text-muted">HRV and resting heart rate history is not connected.</p>}
         </Readout>
         <Readout title="Long-stress check" note="Through each Sunday morning, compare the week’s average recovery with the trailing 30-day HRV average. Three consecutive weekly declines alongside green weekly recovery (67% or higher) flag a pattern, not a diagnosis or its cause.">
