@@ -4,12 +4,18 @@
   "description": "AI evaluation and implementation analyst who designs tests for AI workflows, measures their quality, and puts human review in the loop.",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#050810",
+  "theme_color": "#f8f7f3",
+  "background_color": "#f8f7f3",
   "icons": [
     {
-      "src": "/bot-avatar.png",
-      "sizes": "192x192",
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
       "type": "image/png"
     }
   ]
