@@ -1,7 +1,6 @@
 // The weekly habits the Accountability Partner page shows, worked out from the stored
-// workouts and sleeps. The daily fetch rewrites them, so the page stays current; before,
-// only backend/scripts/populate_weekly_habits.py wrote them, by hand, and the page stopped
-// in July 2026. The rules are that script's:
+// workouts and sleeps. The daily fetch rewrites them, so the page stays current. The rules
+// are those of the removed backend/scripts/populate_weekly_habits.py:
 // - a week runs Sunday to Saturday in local time (each record's own offset);
 // - training days count the days with a weightlifting, running or boxing workout;
 // - meditation counts sessions;

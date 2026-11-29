@@ -80,7 +80,7 @@ Next.js App Router. All public pages live under `src/app/(main)/`.
 | `health/` | Health check endpoint |
 
 **Cron jobs** (`daily-data-fetch` is called by `.github/workflows/cron-daily-data-fetch.yml` and `strava-monday-sync` by `.github/workflows/cron-strava-monday-sync.yml`; the other cron routes have no scheduled caller in this repository):
-- `daily-data-fetch` — WHOOP data pull. Resumes from the newest stored recovery, so a missed run is refilled by the next one. Recovery: [docs/playbooks/whoop-sync.md](docs/playbooks/whoop-sync.md)
+- `daily-data-fetch` — WHOOP data pull. Resumes from the newest stored recovery, so a missed run is refilled by the next one, then rewrites the weekly habits (`weekly_habits_summary`). Recovery: [docs/playbooks/whoop-sync.md](docs/playbooks/whoop-sync.md)
 - `strava-monday-sync` — Weekly Strava activity sync
 - `strava-weekly-sync` — Full weekly sync
 - `astoria-update` — Recompute Astoria street coverage

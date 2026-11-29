@@ -389,8 +389,6 @@ export class WhoopDatabaseService {
         }
     }
 
-    // When WHOOP created the newest recovery stored for this user. The daily fetch
-    // stores recoveries last, so it resumes from this point after a missed run.
     /** The Sunday that starts the newest weekly habits row, as YYYY-MM-DD. */
     async getLatestHabitsWeek(db = sql): Promise<string | null> {
         const result = await db`SELECT TO_CHAR(MAX(week_start_date), 'YYYY-MM-DD') AS week FROM weekly_habits_summary;`;
@@ -444,6 +442,8 @@ export class WhoopDatabaseService {
         }
     }
 
+    // When WHOOP created the newest recovery stored for this user. The daily fetch
+    // stores recoveries last, so it resumes from this point after a missed run.
     async getLatestRecoveryDate(userId: number, db = sql): Promise<Date | null> {
         const result = await db`
             SELECT MAX(created_at) as latest_date
