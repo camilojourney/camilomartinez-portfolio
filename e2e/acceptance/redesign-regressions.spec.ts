@@ -18,6 +18,29 @@ async function expectContrast(text: Locator, background: Locator) {
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 }
 
+for (const width of [390, 1200]) {
+  test(`the fitness dashboard keeps its 44px chat launcher without an overlapping hint at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/apps/fitness-dashboard');
+    const launcher = page.getByRole('button', { name: 'Chat with AI assistant', exact: true });
+    await expect(launcher).toBeVisible();
+    await expect(page.getByText('Ask how I test AI workflows.', { exact: true })).toHaveCount(0);
+    const box = await launcher.boundingBox();
+    expect(box).toMatchObject({ width: 44, height: 44 });
+    await launcher.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+}
+
+test('the homepage teaser yields to reading on scroll', async ({ page }) => {
+  await page.goto('/');
+  const teaser = page.getByRole('button', { name: /Ask how I test AI workflows/ });
+  await expect(teaser).toBeVisible();
+  await page.mouse.wheel(0, 400);
+  await expect(teaser).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Chat with AI assistant', exact: true })).toBeVisible();
+});
+
 for (const key of ['Enter', 'Space']) {
   test(`keyboard ${key} dismisses the teaser without opening chat`, async ({ page }) => {
     await page.goto('/');

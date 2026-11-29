@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send, Loader2, X } from 'lucide-react';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/recruiter';
 import { parseSseChunk, renderChatContent, type ParsedSseEvent } from '@/lib/chat/format';
 import { ROLE } from '@/lib/site';
@@ -75,6 +76,7 @@ async function rateLimitMessage(response: Response): Promise<string> {
 }
 
 export default function ChatWidget() {
+  const atHome = usePathname() === '/';
   const [open, setOpen] = useState(false);
   const [showTeaser, setShowTeaser] = useState(true);
   const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
@@ -217,16 +219,18 @@ export default function ChatWidget() {
   }
 
   const fresh = messages.length === 1;
-  const [hint, setHint] = useState(true);
+  const teaserVisible = atHome && showTeaser && !open;
 
   useEffect(() => {
-    const t = setTimeout(() => setHint(false), 6000);
-    return () => clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    if (open) setHint(false);
-  }, [open]);
+    if (!teaserVisible) return;
+    const dismiss = () => setShowTeaser(false);
+    const timer = window.setTimeout(dismiss, 6000);
+    window.addEventListener('scroll', dismiss, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', dismiss);
+    };
+  }, [teaserVisible]);
 
   const closeChat = useCallback(() => {
     if (abortRef.current) {
@@ -366,7 +370,7 @@ export default function ChatWidget() {
         </div>
       )}
 
-      {!open && showTeaser && (
+      {teaserVisible && (
         <div
           role="button"
           tabIndex={0}
@@ -377,9 +381,7 @@ export default function ChatWidget() {
               openFromTeaser();
             }
           }}
-          className={`animate-fade-in relative max-w-[240px] cursor-pointer select-none rounded-xl bg-ink py-3 pl-3.5 pr-14 text-[13px] leading-snug text-page shadow-lg ${
-            hint ? '' : 'hidden md:block'
-          }`}
+          className="animate-fade-in relative max-w-[240px] cursor-pointer select-none rounded-xl bg-ink py-3 pl-3.5 pr-14 text-[13px] leading-snug text-page shadow-lg"
         >
           <button
             onClick={(e) => {
