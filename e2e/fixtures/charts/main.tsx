@@ -7,6 +7,8 @@ import { StrainVsRecoveryChart } from '../../../src/components/features/whoop/St
 import { WeeklyHabitsChart } from '../../../src/components/features/whoop/WeeklyHabitsChart';
 import { RecoveryChart } from '../../../src/components/features/whoop/RecoveryChart';
 import WorkoutTimeChart from '../../../src/components/features/whoop/WorkoutTimeChart';
+import { WeeklySignals } from '../../../src/components/features/whoop/WeeklySignals';
+import { weeklySignals } from '../../../src/components/features/whoop/weekly-signals';
 import { WeeklyComparison } from '../../../src/components/features/whoop/WeeklyComparison';
 import { weeklyRecovery } from '../../../src/components/features/whoop/weekly-recovery';
 import '../../../src/styles/globals.css';
@@ -31,12 +33,24 @@ const weeks = weeklyRecovery(
   dates.map((date, i) => ({ strain_date: date, strain: 15, recovery_score: [39, 41, 50, 60, 70, 80, 99, 0, 5][i]! })),
 );
 
+const mornings = Array.from({ length: 56 }, (_, i) => ({
+  date: new Date(Date.UTC(2025, 0, 6 + i)).toISOString().slice(0, 10),
+  hrvMs: 100 - i, restingBpm: 55, hoursAsleep: 7,
+}));
+const observed = {
+  strain: new Map(mornings.map((m,i) => [m.date,i >= 49 ? 12 : 10])),
+  recovery: new Map(mornings.map((m,i) => [m.date,i >= 42 ? 70 : 75])),
+};
+const training = workouts.slice(0,2).map(w => ({...w,start_time: '2025-03-02T16:00:00Z'}));
+
 createRoot(document.getElementById('charts')!).render(
   <div className="mx-auto max-w-6xl space-y-16 p-6">
     <section aria-label="Weekly comparison fixture">
       <WeeklyComparison recovery={weeks} hrv={[{ week: '2025-01-06', days: 5, strainSum: 40, value: 72.5 }]} />
     </section>
     <section aria-label="Weekly comparison without HRV"><WeeklyComparison recovery={[]} /></section>
+    <section aria-label="Measured weekly signals"><WeeklySignals data={weeklySignals(observed, training, mornings)} /></section>
+    <section aria-label="Signals without morning history"><WeeklySignals data={weeklySignals(observed, training)} /></section>
     <section aria-label="Heatmap">
       <ActivityHeatmap data={Array.from({ length: 22 }, (_, strain) => ({
         formatted_date: `2026-01-${String(strain + 1).padStart(2, '0')}`, strain,

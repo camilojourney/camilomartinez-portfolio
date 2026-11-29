@@ -1,6 +1,5 @@
-import { spawn, type ChildProcess } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { resolve } from 'node:path';
+import type { createViteServer } from 'vitest/node';
 import { test, expect, type Locator } from '@playwright/test';
 import polyline from '@mapbox/polyline';
 
@@ -45,35 +44,28 @@ async function expectGraphicalContrast(elements: Locator, property: Parameters<t
   return paintedContrast(elements, property);
 }
 
-// Vite comes with Vitest and is not a dependency of its own, so a strict package manager gives it
-// no entry in node_modules/.bin. Find it the way Vitest does.
-function viteBin(): string {
-  const fromVitest = createRequire(require.resolve('vitest/package.json'));
-  return join(dirname(fromVitest.resolve('vite/package.json')), 'bin', 'vite.js');
-}
-
 test.describe('Rendered chart palette', () => {
   test.describe.configure({ mode: 'serial' });
   test.use({ reducedMotion: 'reduce' });
-  let fixtureServer: ChildProcess;
+  let fixtureServer: Awaited<ReturnType<typeof createViteServer>>;
+  let fixtureUrl: string;
 
   test.beforeAll(async ({ request }) => {
-    fixtureServer = spawn(process.execPath, [viteBin(), resolve('e2e/fixtures/charts'), '--host', '127.0.0.1', '--port', '3017', '--strictPort'], { stdio: 'inherit' });
-    await expect.poll(async () => {
-      try {
-        return (await request.get('http://127.0.0.1:3017')).status();
-      } catch {
-        return 0;
-      }
-      // The first start prepares its dependencies and can take longer than the default five seconds.
-    }, { timeout: 30_000 }).toBe(200);
+    // Follow the actual bound port: another worktree may be exercising a different fixture.
+    const { createViteServer } = await import('vitest/node');
+    fixtureServer = await createViteServer({ root: resolve('e2e/fixtures/charts'), server: { host: '127.0.0.1', port: 0, hmr: false } });
+    await fixtureServer.listen();
+    const address = fixtureServer.httpServer?.address();
+    if (!address || typeof address === 'string') throw new Error('Chart fixture did not bind a TCP port');
+    fixtureUrl = `http://127.0.0.1:${address.port}`;
+    await expect.poll(async () => (await request.get(fixtureUrl)).status(), { timeout: 30_000 }).toBe(200);
   });
 
-  test.afterAll(() => { fixtureServer?.kill('SIGTERM'); });
+  test.afterAll(async () => { await fixtureServer?.close(); });
 
   for (const theme of ['light', 'dark']) {
     test(`${theme} chart marks contrast with their actual rendered surfaces`, async ({ page }) => {
-      await page.goto('http://127.0.0.1:3017');
+      await page.goto(fixtureUrl);
       await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
       const heatmap = page.getByRole('region', { name: 'Heatmap', exact: true });
       await expect(heatmap.getByTitle('2026-01-22: strain 21', { exact: true })).toBeVisible();
@@ -227,7 +219,7 @@ test.describe('Rendered chart palette', () => {
   }
 
   test('weekly comparison plots same-week means and distinguishes missing HRV from zero', async ({ page }) => {
-    await page.goto('http://127.0.0.1:3017');
+    await page.goto(fixtureUrl);
     const charts = page.getByRole('region', { name: 'Weekly comparison fixture' });
     for (const [title, outcome] of [['Recovery', '60.0%'], ['Heart rate variability', '72.5 ms']] as const) {
       const chart = charts.getByRole('figure', { name: title, exact: true });
@@ -248,9 +240,27 @@ test.describe('Rendered chart palette', () => {
     await expect(empty.locator('circle')).toHaveCount(0);
   });
 
+  test('weekly signals compare like weekdays and flag only measured patterns', async ({ page }) => {
+    await page.goto(fixtureUrl);
+    const signals = page.getByRole('region', { name: 'Measured weekly signals' });
+    const row = (name: string) => signals.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+    await expect(row('Total strain').getByRole('cell')).toHaveText(['84.0', '70.0']);
+    await expect(row('Training days').getByRole('cell')).toHaveText(['1', '0.0']);
+    await expect(row('Hours slept').getByRole('cell')).toHaveText(['49.0 h', '49.0 h']);
+    await expect(signals.getByText('Load above usual')).toBeVisible();
+    await expect(signals.getByText('Two weeks below usual recovery')).toBeVisible();
+    await expect(row('HRV').getByRole('cell')).toHaveText(['48.0 ms', '59.5 ms']);
+    await expect(row('Resting heart rate').getByRole('cell')).toHaveText(['55.0 bpm', '55.0 bpm']);
+    await expect(signals.getByText('Falling HRV alongside green recovery')).toBeVisible();
+    const missing = page.getByRole('region', { name: 'Signals without morning history' });
+    await expect(missing.getByText('HRV and resting heart rate history is not connected.')).toBeVisible();
+    await expect(missing.getByText('Cannot check this pattern without daily HRV history.')).toBeVisible();
+    await expect(missing.getByText('Falling HRV alongside green recovery')).toHaveCount(0);
+  });
+
   // The owner's note of 2026-11-29: a training day counts only when it is logged in the WHOOP app.
   test('the monthly training days chart says only days logged in the WHOOP app count', async ({ page }) => {
-    await page.goto('http://127.0.0.1:3017');
+    await page.goto(fixtureUrl);
     const chart = page.getByRole('region', { name: 'Training', exact: true });
     await expect(chart.getByText('Monthly Training Days', { exact: true })).toBeVisible();
     await expect(chart.getByText('Only the days I log a workout in the WHOOP app count.', { exact: true })).toBeVisible();

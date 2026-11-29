@@ -7,14 +7,14 @@ export interface WeeklyPoint {
     value: number;
 }
 
-function mondayFor(date: string) {
+export function mondayFor(date: string) {
     const monday = new Date(date + 'T00:00:00Z');
     if (!Number.isFinite(monday.getTime()) || monday.toISOString().slice(0, 10) !== date) return null;
     monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
     return monday.toISOString().slice(0, 10);
 }
 
-function dailyMeans(rows: ReadonlyArray<readonly [string, number]>, accept: (v: number) => boolean) {
+export function dailyMeans(rows: ReadonlyArray<readonly [string, number]>, accept: (v: number) => boolean) {
     const days = new Map<string, number[]>();
     for (const [date, value] of rows) {
         const values = days.get(date) ?? [];
@@ -28,10 +28,15 @@ function dailyMeans(rows: ReadonlyArray<readonly [string, number]>, accept: (v: 
     return result;
 }
 
-export function weeklyRecovery(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]): WeeklyPoint[] {
+export function dailyReadings(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]) {
     // strain_date labels recovery; the strain in that pair belongs to the previous available cycle.
     const xs = dailyMeans(strain.map(row => [row.formatted_date, row.strain]), v => v > 0 && v <= 21);
     const ys = dailyMeans(recovery.map(row => [row.strain_date, row.recovery_score]), v => v > 0 && v <= 100 && v !== 5);
+    return { strain: xs, recovery: ys };
+}
+
+export function weeklyRecovery(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]): WeeklyPoint[] {
+    const { strain: xs, recovery: ys } = dailyReadings(strain, recovery);
     const weeks = new Map<string, WeeklyPoint>();
     for (const [date, x] of xs) {
         const y = ys.get(date);
