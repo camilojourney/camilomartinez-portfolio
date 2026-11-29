@@ -60,9 +60,10 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
     return (
         <div className="w-full bg-surface-2 rounded-2xl p-6 mt-6">
             <h3 className="text-lg font-light text-ink mb-2 text-center">Monthly Training Days</h3>
-            <p className="text-muted text-sm mb-4 text-center">
+            <p className="text-muted text-sm mb-1 text-center">
                 How many days per month did I train?
             </p>
+            <p className="text-muted text-xs mb-4 text-center">Only the days I log a workout in the WHOOP app count.</p>
 
             {/* Scrollable chart container */}
             <div className="overflow-x-auto pb-4">

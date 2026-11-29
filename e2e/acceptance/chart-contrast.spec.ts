@@ -225,4 +225,12 @@ test.describe('Rendered chart palette', () => {
       await card.screenshot({ path: `test-results/zone-palette-${theme}-mobile.png`, animations: 'disabled' });
     });
   }
+
+  // The owner's note of 2026-11-29: a training day counts only when it is logged in the WHOOP app.
+  test('the monthly training days chart says only days logged in the WHOOP app count', async ({ page }) => {
+    await page.goto('http://127.0.0.1:3017');
+    const chart = page.getByRole('region', { name: 'Training', exact: true });
+    await expect(chart.getByText('Monthly Training Days', { exact: true })).toBeVisible();
+    await expect(chart.getByText('Only the days I log a workout in the WHOOP app count.', { exact: true })).toBeVisible();
+  });
 });
