@@ -2,18 +2,12 @@ import { sql } from '@/lib/db/db';
 import { dailyReadings } from '@/components/features/whoop/weekly-recovery';
 import { weeklySignals } from '@/components/features/whoop/weekly-signals';
 import FitnessDashboardClient from './fitness-dashboard-client';
-import {
-    DashboardMonthlyStrainData,
+import type {
+    DashboardMonthlyTrainingDays,
     DashboardStrainData,
     DashboardStrainRecoveryData,
     DashboardWorkoutData,
 } from '@/types/whoop';
-
-interface MonthlyTrainingDaysData {
-    month: string;
-    trainingDays: number;
-    daysInMonth: number;
-}
 
 interface RecentCycleRow {
     id: number;
@@ -44,10 +38,9 @@ interface StrainRow {
 
 interface FitnessDashboardData {
     strainData: DashboardStrainData[];
-    monthlyStrainData: DashboardMonthlyStrainData[];
     strainRecoveryData: DashboardStrainRecoveryData[];
     workoutData: DashboardWorkoutData[];
-    monthlyTrainingDays: MonthlyTrainingDaysData[];
+    monthlyTrainingDays: DashboardMonthlyTrainingDays[];
     errorMessage?: string;
 }
 
@@ -95,7 +88,6 @@ function getLocalDateKey(startTime: string, timezoneOffset: string | null): stri
 function emptyDashboardData(errorMessage?: string): FitnessDashboardData {
     return {
         strainData: [],
-        monthlyStrainData: [],
         strainRecoveryData: [],
         workoutData: [],
         monthlyTrainingDays: [],
@@ -111,6 +103,11 @@ function isMissingDatabaseConfig(error: unknown): boolean {
     const record = error as { code?: unknown; message?: unknown };
     return record.code === 'missing_connection_string' ||
         (typeof record.message === 'string' && record.message.includes('missing_connection_string'));
+}
+
+// A missing series must not hide the other independently loaded charts.
+function settledRows<T>(result: PromiseSettledResult<{ rows: T[] }>): T[] {
+    return result.status === 'fulfilled' ? result.value.rows : [];
 }
 
 async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
@@ -148,33 +145,15 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
             `,
         ]);
 
-        const recentCycles = recentCyclesResult.status === 'fulfilled' ? recentCyclesResult.value.rows : [];
-        const recentRecovery = recentRecoveryResult.status === 'fulfilled' ? recentRecoveryResult.value.rows : [];
-        const recentWorkouts = recentWorkoutsResult.status === 'fulfilled' ? recentWorkoutsResult.value.rows : [];
-        const strainRows = strainDataResult.status === 'fulfilled' ? strainDataResult.value.rows : [];
+        const recentCycles = settledRows(recentCyclesResult);
+        const recentRecovery = settledRows(recentRecoveryResult);
+        const recentWorkouts = settledRows(recentWorkoutsResult);
+        const strainRows = settledRows(strainDataResult);
 
         const strainData: DashboardStrainData[] = strainRows.map((row) => ({
             formatted_date: row.formatted_date,
             strain: toNumber(row.strain),
         }));
-
-        const monthlyStrainMap = new Map<string, { total: number; count: number }>();
-        strainData.forEach((row) => {
-            const monthKey = row.formatted_date.slice(0, 7);
-            const existing = monthlyStrainMap.get(monthKey) ?? { total: 0, count: 0 };
-
-            existing.total += row.strain;
-            existing.count += 1;
-            monthlyStrainMap.set(monthKey, existing);
-        });
-
-        const monthlyStrainData: DashboardMonthlyStrainData[] = Array.from(monthlyStrainMap.entries())
-            .map(([month, values]) => ({
-                month,
-                average_strain: Math.round((values.total / values.count) * 100) / 100,
-                days_count: values.count,
-            }))
-            .sort((a, b) => a.month.localeCompare(b.month));
 
         const recoveryByCycleId = new Map<number, number>();
         recentRecovery.forEach((row) => {
@@ -226,7 +205,7 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
             monthlyTrainingMap.set(monthKey, trainingDays);
         });
 
-        const monthlyTrainingDays: MonthlyTrainingDaysData[] = Array.from(monthlyTrainingMap.entries())
+        const monthlyTrainingDays: DashboardMonthlyTrainingDays[] = Array.from(monthlyTrainingMap.entries())
             .map(([month, days]) => {
                 const [yearPart, monthPart] = month.split('-');
                 const year = Number.parseInt(yearPart ?? '', 10);
@@ -245,20 +224,19 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
 
         return {
             strainData,
-            monthlyStrainData,
             strainRecoveryData,
             workoutData,
             monthlyTrainingDays,
         };
     } catch (error) {
         if (!isMissingDatabaseConfig(error)) {
-            console.error('Error loading fitness dashboard data:', error);
+            console.error('Error loading fitness dashboard data.');
         }
         return emptyDashboardData('Unable to load dashboard data right now. Please try again later.');
     }
 }
 
-export default async function MyDataPage() {
+export default async function FitnessDashboardPage() {
     const data = await getFitnessDashboardData();
     // Only derived comparisons belong in the public props, not a future daily morning-history feed.
     const weekInContext = weeklySignals(dailyReadings(data.strainData, data.strainRecoveryData), data.workoutData);

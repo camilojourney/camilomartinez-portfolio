@@ -2,15 +2,12 @@
 
 import React, { useState } from 'react';
 
+import { ChartYearPicker } from './ChartYearPicker';
+
 interface ActivityHeatmapProps {
     data: Array<{
         formatted_date: string;
         strain: number | string;
-    }>;
-    monthlyData?: Array<{
-        month: string; // Expects "YYYY-MM" format
-        average_strain: number;
-        days_count: number;
     }>;
 }
 
@@ -48,7 +45,7 @@ function getInitialStrainYear(data: ActivityHeatmapProps['data']): number {
     return years.length > 0 ? Math.max(...years) : 2026;
 }
 
-export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
+export function ActivityHeatmap({ data }: ActivityHeatmapProps) {
     const [hoveredDay, setHoveredDay] = useState<DayData | null>(null);
     const [selectedDay, setSelectedDay] = useState<DayData | null>(null);
     const [selectedYear, setSelectedYear] = useState(() => getInitialStrainYear(data));
@@ -326,19 +323,9 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
     }, [weeks.length, weeklyStrainData.length, selectedYear]);
 
     return (
-        <div ref={mainContainerRef} className="panel relative bg-surface-2 border border-line rounded-xl p-8">
-            {/* Header, Year Selector, Stats Summary (Unchanged) */}
-
-            <div className="mt-1 mb-3 flex items-center justify-center">
-                <div className="flex items-center gap-1 bg-surface-2 p-2 rounded-2xl">
-                    {availableYears.map(year => (
-                        <button key={year} onClick={() => setSelectedYear(year)} className={`px-4 py-2 rounded-xl text-sm ${selectedYear === year ? 'bg-ink text-page' : 'text-muted hover:bg-surface-2'}`}>
-                            {year}
-                        </button>
-                    ))}
-                </div>
-            </div>
-            <div className="grid grid-cols-3 gap-6 mb-8">
+        <div ref={mainContainerRef} className="panel relative bg-surface-2 border border-line rounded-xl p-4 sm:p-8">
+            <ChartYearPicker years={availableYears} selectedYear={selectedYear} onSelect={setSelectedYear} />
+            <div className="grid grid-cols-3 gap-3 sm:gap-6 mb-8">
                 <div className="text-center"><div className="text-3xl font-light text-live">{totalActiveDays}</div><div className="text-muted text-sm">Active Days</div></div>
                 <div className="text-center"><div className="text-3xl font-light text-live">{(averageStrain || 0).toFixed(1)}</div><div className="text-muted text-sm">Avg Strain</div></div>
                 <div className="text-center">
@@ -504,7 +491,7 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                         {/* Weekly Strain Legend and Stats */}
                         <div className="mt-6 flex flex-col gap-4">
                             {/* Legend */}
-                            <div className="flex justify-center items-center gap-6 p-4 bg-surface-2 rounded-xl">
+                            <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 py-4 bg-surface-2 rounded-xl">
                                 <div className="flex items-center gap-2">
                                     <div className="w-3 h-3 rounded-full bg-live"></div>
                                     <span className="text-muted text-sm">At or above goal ({TARGET_STRAIN}+)</span>
@@ -529,7 +516,7 @@ export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
                                 const averageStrain = last12Weeks.reduce((sum, week) => sum + week.averageStrain, 0) / totalWeeks;
 
                                 return (
-                                    <div className="flex justify-center items-center gap-8 p-4 bg-surface-2 rounded-xl">
+                                    <div className="grid grid-cols-3 items-start gap-2 border-t border-line pt-4 bg-surface-2 rounded-xl">
                                         <div className="text-center">
                                             <div className="text-muted text-sm mb-1">Last 3 Months</div>
                                             <div className="text-xl font-semibold text-ink">{successRate.toFixed(1)}%</div>

@@ -1,7 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { ActivityHeatmap } from '../../../src/components/features/whoop/ActivityHeatmap';
-import { TrainingAnalytics } from '../../../src/components/features/whoop/TrainingAnalytics';
 import { ActivityDistributionChart } from '../../../src/components/features/whoop/ActivityDistributionChart';
 import { StrainVsRecoveryChart } from '../../../src/components/features/whoop/StrainVsRecoveryChart';
 import { WeeklyHabitsChart } from '../../../src/components/features/whoop/WeeklyHabitsChart';
@@ -57,7 +56,7 @@ createRoot(document.getElementById('charts')!).render(
       }))} />
     </section>
     <section aria-label="Training">
-      <TrainingAnalytics workoutData={workouts} monthlyTrainingDays={monthlyTrainingDays} />
+      <ActivityDistributionChart data={workouts} monthlyTrainingDays={monthlyTrainingDays} />
     </section>
     <section aria-label="Distribution"><ActivityDistributionChart data={workouts} /></section>
     <section aria-label="Correlation">
