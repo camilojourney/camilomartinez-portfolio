@@ -7,6 +7,7 @@ import type {
     WhoopWorkout
 } from '@/types/whoop';
 import type { WhoopTokens } from '@/lib/services/token-refresh-service';
+import type { HabitSleep, HabitWorkout, WeeklyHabits } from '@/lib/services/weekly-habits';
 
 export class WhoopDatabaseService {
     // User operations
@@ -385,6 +386,59 @@ export class WhoopDatabaseService {
         // Process each workout individually to avoid transaction complexity
         for (const workout of workouts) {
             await this.upsertWorkout(workout);
+        }
+    }
+
+    /** The Sunday that starts the newest weekly habits row, as YYYY-MM-DD. */
+    async getLatestHabitsWeek(db = sql): Promise<string | null> {
+        const result = await db`SELECT TO_CHAR(MAX(week_start_date), 'YYYY-MM-DD') AS week FROM weekly_habits_summary;`;
+        return result.rows[0]?.week ?? null;
+    }
+
+    /** Workouts and nights' sleeps from the day before `fromDay` (YYYY-MM-DD) on, which covers any time zone. */
+    async getHabitRecords(fromDay: string, db = sql): Promise<{ workouts: HabitWorkout[]; sleeps: HabitSleep[] }> {
+        const workouts = await db`
+            SELECT start_time, timezone_offset, sport_name
+            FROM whoop_workouts
+            WHERE start_time >= ${fromDay}::date - INTERVAL '1 day' AND timezone_offset IS NOT NULL;
+        `;
+        const sleeps = await db`
+            SELECT start_time, end_time, timezone_offset
+            FROM whoop_sleep
+            WHERE is_nap = false AND end_time >= ${fromDay}::date - INTERVAL '1 day'
+              AND start_time IS NOT NULL AND timezone_offset IS NOT NULL;
+        `;
+        return {
+            workouts: workouts.rows.map((row) => ({ start: row.start_time, timezoneOffset: row.timezone_offset, sport: row.sport_name ?? '' })),
+            sleeps: sleeps.rows.map((row) => ({ start: row.start_time, end: row.end_time, timezoneOffset: row.timezone_offset })),
+        };
+    }
+
+    async upsertWeeklyHabits(weeks: WeeklyHabits[], db = sql): Promise<void> {
+        for (const week of weeks) {
+            await db`
+                INSERT INTO weekly_habits_summary (
+                    week_start_date, week_end_date, meditation_count, workout_count,
+                    avg_wake_hour, std_wake_hour, avg_workout_hour, std_workout_hour,
+                    avg_sleep_start_hour, std_sleep_start_hour, updated_at
+                )
+                VALUES (
+                    ${week.weekStart}, ${week.weekEnd}, ${week.meditationCount}, ${week.trainingDays},
+                    ${week.avgWakeHour}, ${week.stdWakeHour}, ${week.avgWorkoutHour}, ${week.stdWorkoutHour},
+                    ${week.avgSleepStartHour}, ${week.stdSleepStartHour}, NOW()
+                )
+                ON CONFLICT (week_start_date)
+                DO UPDATE SET
+                    meditation_count = EXCLUDED.meditation_count,
+                    workout_count = EXCLUDED.workout_count,
+                    avg_wake_hour = EXCLUDED.avg_wake_hour,
+                    std_wake_hour = EXCLUDED.std_wake_hour,
+                    avg_workout_hour = EXCLUDED.avg_workout_hour,
+                    std_workout_hour = EXCLUDED.std_workout_hour,
+                    avg_sleep_start_hour = EXCLUDED.avg_sleep_start_hour,
+                    std_sleep_start_hour = EXCLUDED.std_sleep_start_hour,
+                    updated_at = NOW();
+            `;
         }
     }
 

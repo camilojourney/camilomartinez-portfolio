@@ -15,8 +15,13 @@ The rules live in `src/lib/services/whoop-daily-sync.ts`.
   store. Nothing newer is stored after it, so the next run reads it again.
 - It stores finished days only. The cycle a person is in has no end yet, so its
   recovery waits for a later run (`waiting` in the answer).
-- A user whose data could not be stored makes the endpoint answer 500, and the
-  scheduled run fails. GitHub emails the owner of a failed scheduled run.
+- After storing, it rewrites `weekly_habits_summary`, which the Accountability
+  Partner page reads, from the newest week already written (or an earlier week the
+  run read into) through the current week. The rules live in
+  `src/lib/services/weekly-habits.ts`.
+- A user whose data could not be stored, or weekly habits that could not be
+  rewritten, make the endpoint answer 500, and the scheduled run fails. GitHub
+  emails the owner of a failed scheduled run.
 
 ## Check
 
