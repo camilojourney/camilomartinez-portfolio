@@ -1,6 +1,6 @@
 # 📂 .github/workflows/weekly-notion-sync.yml
 #
-# Weekly Automation: Update Whoop data and sync to Notion
+# Weekly Automation: Sync last week's Whoop data from the database to Notion
 # Runs every Sunday at 6:00 AM EST (11:00 AM UTC)
 #
 # Why GitHub Actions?
@@ -24,7 +24,7 @@ on:
 
 jobs:
   sync-weekly-data:
-    name: Update Whoop → Notion
+    name: Sync Whoop → Notion
     runs-on: ubuntu-latest
 
     # Set working directory for all steps
@@ -49,7 +49,7 @@ jobs:
       - name: 📦 Install UV
         run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       # Step 4: Install Python dependencies
       # Uses your pyproject.toml for exact same packages as local
@@ -57,15 +57,8 @@ jobs:
         run: |
           uv sync
 
-      # Step 5: Update Whoop weekly habits table
-      # This calculates LAST week's data (the week that just ended) and stores in database
-      - name: 🏃 Update Whoop weekly habits
-        env:
-          # Only needs database connection
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          echo "📊 Calculating LAST week's habits data (week that just ended)..."
-          uv run python scripts/populate_weekly_habits.py --show --limit 3
+      # Step 5: The weekly habits table is rewritten by the daily WHOOP fetch
+      # (src/lib/services/weekly-habits.ts), so last week is already there.
 
       # Step 6: Update EXISTING Notion pages for last week with Whoop data
       # These pages should already exist (created the previous Sunday)
@@ -95,7 +88,6 @@ jobs:
         if: success()
         run: |
           echo "🎉 Weekly sync completed successfully!"
-          echo "✓ Whoop data updated in database"
           echo "✓ Last week's Notion pages updated with data"
           echo "✓ New week's template pages created"
           echo "📅 Check your Notion for this week's review"
