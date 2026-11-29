@@ -7,6 +7,8 @@ import { StrainVsRecoveryChart } from '../../../src/components/features/whoop/St
 import { WeeklyHabitsChart } from '../../../src/components/features/whoop/WeeklyHabitsChart';
 import { RecoveryChart } from '../../../src/components/features/whoop/RecoveryChart';
 import WorkoutTimeChart from '../../../src/components/features/whoop/WorkoutTimeChart';
+import { WeeklyComparison } from '../../../src/components/features/whoop/WeeklyComparison';
+import { weeklyRecovery } from '../../../src/components/features/whoop/weekly-recovery';
 import '../../../src/styles/globals.css';
 
 const workouts = ['Weightlifting', 'Running', 'Boxing'].map((sport_name, index) => ({
@@ -22,8 +24,19 @@ const recoveries = [20, 50, 80].map((recovery_score, index) => ({
   score: { recovery_score, user_calibrating: false, resting_heart_rate: 50, hrv_rmssd_ms: 60 },
 }));
 
+// Five recorded days; a second reading on Monday must not give Monday twice the weight.
+const dates = ['06', '06', '07', '08', '09', '10', '13', '14', '15'].map(day => `2025-01-${day}`);
+const weeks = weeklyRecovery(
+  dates.map((date, i) => ({ formatted_date: date, strain: [3, 5, 6, 8, 10, 12, 0, 21, 21][i]! })),
+  dates.map((date, i) => ({ strain_date: date, strain: 15, recovery_score: [39, 41, 50, 60, 70, 80, 99, 0, 5][i]! })),
+);
+
 createRoot(document.getElementById('charts')!).render(
   <div className="mx-auto max-w-6xl space-y-16 p-6">
+    <section aria-label="Weekly comparison fixture">
+      <WeeklyComparison recovery={weeks} hrv={[{ week: '2025-01-06', days: 5, strainSum: 40, value: 72.5 }]} />
+    </section>
+    <section aria-label="Weekly comparison without HRV"><WeeklyComparison recovery={[]} /></section>
     <section aria-label="Heatmap">
       <ActivityHeatmap data={Array.from({ length: 22 }, (_, strain) => ({
         formatted_date: `2026-01-${String(strain + 1).padStart(2, '0')}`, strain,
