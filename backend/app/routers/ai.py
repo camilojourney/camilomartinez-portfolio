@@ -24,10 +24,16 @@ from app.config.settings import settings
 from app.services.ai.openai_client import OpenAIError, openai_service
 from app.services.ai.query_processor import QueryProcessingError, query_processor
 from app.services.ai.rag_service import RAGError, rag_service
+from app.utils.auth import verify_admin_request
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 security = HTTPBearer(auto_error=False)
+
+# Every endpoint that calls a paid model or runs model-written SQL is for the owner alone.
+# A visitor's questions go to the site assistant, which has its own spend cap.
+# Send the owner key in X-Admin-Token: Authorization stays the optional user identity below.
+OWNER_ONLY = [Depends(verify_admin_request)]
 
 
 # Pydantic Models for Request/Response Validation
@@ -129,7 +135,7 @@ def handle_ai_service_error(error: Exception, operation: str) -> HTTPException:
 
 # Chat Endpoints
 
-@router.post("/chat/completion", response_model=APIResponse)
+@router.post("/chat/completion", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def create_chat_completion(
     request: ChatCompletionRequest,
     user_id: str | None = Depends(get_user_id)
@@ -167,7 +173,7 @@ async def create_chat_completion(
         raise handle_ai_service_error(e, "chat completion") from e
 
 
-@router.post("/chat/query", response_model=APIResponse)
+@router.post("/chat/query", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def process_ai_query(
     request: QueryRequest,
     user_id: str | None = Depends(get_user_id)
@@ -198,7 +204,7 @@ async def process_ai_query(
         raise handle_ai_service_error(e, "AI query processing") from e
 
 
-@router.post("/query", response_model=APIResponse)
+@router.post("/query", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def ai_query_with_sql(
     request: QueryRequest,
     user_id: str | None = Depends(get_user_id)
@@ -272,7 +278,7 @@ async def get_query_history(
 
 # Embedding Endpoints
 
-@router.post("/embeddings/create", response_model=APIResponse)
+@router.post("/embeddings/create", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def create_embedding(
     request: EmbeddingRequest,
     user_id: str | None = Depends(get_user_id)
@@ -300,7 +306,7 @@ async def create_embedding(
         raise handle_ai_service_error(e, "embedding creation") from e
 
 
-@router.post("/embeddings/documents", response_model=APIResponse)
+@router.post("/embeddings/documents", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def embed_document(
     request: DocumentEmbedRequest,
     user_id: str | None = Depends(get_user_id)
@@ -330,7 +336,7 @@ async def embed_document(
         raise handle_ai_service_error(e, "document embedding") from e
 
 
-@router.post("/embeddings/search", response_model=APIResponse)
+@router.post("/embeddings/search", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def similarity_search(
     request: SimilaritySearchRequest,
     user_id: str | None = Depends(get_user_id)
@@ -390,7 +396,7 @@ async def get_embedding_stats(
 
 # Health and Status Endpoints
 
-@router.get("/health", response_model=APIResponse)
+@router.get("/health", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def ai_health_check():
     """
     Health check for AI services including OpenAI connectivity.

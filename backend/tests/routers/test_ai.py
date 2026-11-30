@@ -2,7 +2,75 @@
 Tests for AI router endpoints.
 """
 
+import pytest
 from fastapi.testclient import TestClient
+
+from app.config.settings import settings
+
+OWNER_KEY = "test-owner-key"
+OWNER = {"X-Admin-Token": OWNER_KEY}
+
+
+@pytest.fixture(autouse=True)
+def owner_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run every test as a deployment would: an owner key is set and debug mode is off."""
+    monkeypatch.setattr(settings, "ADMIN_API_KEY", OWNER_KEY)
+    monkeypatch.setattr(settings, "CRON_SECRET", None)
+    monkeypatch.setattr(settings, "DEBUG", False)
+
+
+class TestOwnerOnly:
+    """A visitor must not reach a paid model or model-written SQL through the backend."""
+
+    PAID = [
+        ("post", "/api/ai/chat/completion", {"messages": [{"role": "user", "content": "Hello"}]}),
+        ("post", "/api/ai/chat/query", {"query": "How did I sleep last week?"}),
+        ("post", "/api/ai/query", {"query": "How did I sleep last week?"}),
+        ("post", "/api/ai/embeddings/create", {"text": "a document"}),
+        (
+            "post",
+            "/api/ai/embeddings/documents",
+            {"content": "a document long enough", "document_type": "note", "document_id": "n1"},
+        ),
+        ("post", "/api/ai/embeddings/search", {"query": "workout performance"}),
+        ("get", "/api/ai/health", None),
+    ]
+
+    @pytest.mark.parametrize(("method", "path", "body"), PAID)
+    def test_visitor_is_refused_before_any_model_call(
+        self,
+        client: TestClient,
+        mock_openai_service,
+        mock_rag_service,
+        mock_query_processor,
+        method: str,
+        path: str,
+        body: dict | None,
+    ):
+        for headers in ({}, {"X-Admin-Token": "wrong-key"}):
+            response = client.request(method, path, json=body, headers=headers)
+            assert response.status_code == 401
+
+        mock_openai_service.create_chat_completion.assert_not_called()
+        mock_openai_service.create_embedding.assert_not_called()
+        mock_openai_service.health_check.assert_not_called()
+        mock_rag_service.embed_document.assert_not_called()
+        mock_rag_service.similarity_search.assert_not_called()
+        mock_query_processor.process_query_with_sql.assert_not_called()
+
+    def test_no_owner_key_configured_refuses_everyone(
+        self, client: TestClient, mock_openai_service, monkeypatch: pytest.MonkeyPatch
+    ):
+        monkeypatch.setattr(settings, "ADMIN_API_KEY", None)
+
+        response = client.post(
+            "/api/ai/chat/completion",
+            json={"messages": [{"role": "user", "content": "Hello"}]},
+            headers=OWNER,
+        )
+
+        assert response.status_code == 503
+        mock_openai_service.create_chat_completion.assert_not_called()
 
 
 class TestAIServiceInfo:
@@ -38,7 +106,7 @@ class TestChatCompletion:
             "include_context": False
         }
 
-        response = client.post("/api/ai/chat/completion", json=request_data)
+        response = client.post("/api/ai/chat/completion", json=request_data, headers=OWNER)
 
         assert response.status_code == 200
         data = response.json()
@@ -54,7 +122,7 @@ class TestChatCompletion:
             ]
         }
 
-        response = client.post("/api/ai/chat/completion", json=request_data)
+        response = client.post("/api/ai/chat/completion", json=request_data, headers=OWNER)
 
         assert response.status_code == 422  # Validation error
 
@@ -64,7 +132,7 @@ class TestChatCompletion:
             "messages": []
         }
 
-        response = client.post("/api/ai/chat/completion", json=request_data)
+        response = client.post("/api/ai/chat/completion", json=request_data, headers=OWNER)
 
         assert response.status_code == 422  # Validation error
 
@@ -75,7 +143,7 @@ class TestChatCompletion:
             "temperature": 3.0  # Max is 2.0
         }
 
-        response = client.post("/api/ai/chat/completion", json=request_data)
+        response = client.post("/api/ai/chat/completion", json=request_data, headers=OWNER)
 
         assert response.status_code == 422
 
@@ -95,7 +163,7 @@ class TestAIQuery:
             "context_days": 7
         }
 
-        response = client.post("/api/ai/query", json=request_data)
+        response = client.post("/api/ai/query", json=request_data, headers=OWNER)
 
         assert response.status_code == 200
         data = response.json()
@@ -108,7 +176,7 @@ class TestAIQuery:
             "include_context": True
         }
 
-        response = client.post("/api/ai/query", json=request_data)
+        response = client.post("/api/ai/query", json=request_data, headers=OWNER)
 
         assert response.status_code == 422
 
@@ -119,7 +187,7 @@ class TestAIQuery:
             "context_days": 500  # Max is 365
         }
 
-        response = client.post("/api/ai/query", json=request_data)
+        response = client.post("/api/ai/query", json=request_data, headers=OWNER)
 
         assert response.status_code == 422
 
@@ -138,7 +206,7 @@ class TestEmbeddings:
             "dimensions": 1536
         }
 
-        response = client.post("/api/ai/embeddings/create", json=request_data)
+        response = client.post("/api/ai/embeddings/create", json=request_data, headers=OWNER)
 
         assert response.status_code == 200
         data = response.json()
@@ -150,7 +218,7 @@ class TestEmbeddings:
             "text": ""
         }
 
-        response = client.post("/api/ai/embeddings/create", json=request_data)
+        response = client.post("/api/ai/embeddings/create", json=request_data, headers=OWNER)
 
         assert response.status_code == 422
 
@@ -166,7 +234,7 @@ class TestEmbeddings:
             "similarity_threshold": 0.7
         }
 
-        response = client.post("/api/ai/embeddings/search", json=request_data)
+        response = client.post("/api/ai/embeddings/search", json=request_data, headers=OWNER)
 
         assert response.status_code == 200
         data = response.json()
@@ -196,7 +264,7 @@ class TestAIHealth:
         mock_rag_service
     ):
         """AI health check should return service status."""
-        response = client.get("/api/ai/health")
+        response = client.get("/api/ai/health", headers=OWNER)
 
         assert response.status_code == 200
         data = response.json()
