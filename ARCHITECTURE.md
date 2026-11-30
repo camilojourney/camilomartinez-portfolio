@@ -15,7 +15,7 @@
 │   ├── Portfolio pages (static)                                │
 │   ├── WHOOP dashboard (dynamic, auth-gated)                   │
 │   ├── Astoria Conquest map (Strava data)                      │
-│   ├── AI Chatbot (OpenAI-compatible streaming)                │
+│   ├── Site assistant (Groq, weekly spend cap)                 │
 │   └── API routes (/api/*) — cron, auth, data proxy            │
 │                      │                                        │
 │              Vercel Postgres                                   │
@@ -50,7 +50,7 @@ Next.js App Router. All public pages live under `src/app/(main)/`.
 **Route groups:**
 - `(main)/` — Public-facing portfolio site
   - `page.tsx` — Home page
-  - `about/` — About page with AI chatbot
+  - `about/` - About page, with a button that opens the site assistant
   - `apps/` — Live data apps index + individual app pages
     - `whoop-app/` — WHOOP fitness dashboard (auth-gated)
     - `astoria-conquest/` — Strava map challenge
@@ -74,7 +74,7 @@ Next.js App Router. All public pages live under `src/app/(main)/`.
 | `auth/strava/` | Strava OAuth flow (authorize → callback) |
 | `strava/sync/` | Historical and weekly Strava sync triggers |
 | `cron/` | Scheduled jobs, see below for what calls them |
-| `chat/` | AI chatbot (streaming, feedback, evaluation) |
+| `chat/` | Site assistant: POST asks one question (streamed), GET reports the visitor's remaining questions |
 | `astoria/` | Strava GPS data → map overlay computation |
 | `actions/` | Manual data fetch triggers |
 | `health/` | Health check endpoint |
@@ -85,7 +85,6 @@ Next.js App Router. All public pages live under `src/app/(main)/`.
 - `strava-weekly-sync` — Full weekly sync
 - `astoria-update` — Recompute Astoria street coverage
 - `refresh-views` — Materialize database views
-- `evaluate-chats` — Score chatbot conversations
 
 ### Components (`src/components/`)
 
@@ -101,8 +100,7 @@ components/
 │   ├── whoop/     - WHOOP dashboard charts (Recharts); the habits board draws its own SVG
 │   ├── astoria-conquest/ — Map components (Leaflet)
 │   ├── blog/      — MDX rendering
-│   ├── auth/      — Auth buttons + provider
-│   └── Chatbot.tsx / GlobalChatbot.tsx
+│   └── auth/      - Auth buttons + provider
 └── projects/      - Project index and shared case-study primitives
 ```
 
@@ -122,7 +120,7 @@ lib/
 │   ├── strava-sync.ts           ← Activity ingestion
 │   └── token-refresh-service.ts ← Generic refresh logic
 ├── security/route-auth.ts    ← Cron secret + session guards
-├── openai.ts                 ← Chat provider resolver + client factory
+├── chat/                     ← Site assistant: knowledge, limits, ledger, weekly figures
 └── [whoop-client, strava-client].ts ← API client wrappers
 ```
 
@@ -176,22 +174,24 @@ Manual trigger (no scheduled caller in this repository)
           → AstoriaMap component (Leaflet)
 ```
 
-### AI Chatbot
+### Site assistant
 
 ```
-User message
-  → ChatWidget
-    → /api/chat (streaming)
-    → resolve chat provider (proxy → Groq → OpenAI)
-      → authoritative recruiter facts from src/data/recruiter.ts
-      → OpenAI-compatible chat completions API
-    → on API failure, render the grounded recruiter fallback and mailto link
+Visitor's question
+  → ChatWidget (mounted once in the root layout; the About page opens the same one)
+    → /api/chat
+      → src/lib/chat/assistant.ts, the only place a model client is created
+        1. identify the visitor (signed cookie)
+        2. admit the call in the Postgres ledger: weekly cap and visitor allowances
+        3. call Groq once, with the prompt built from profile.ts and board.json
+        4. settle what the call cost
+    → on any failure, the recruiter fallback and a mailto link
 ```
 
-`src/data/recruiter.ts` owns current target roles, location, and work modes;
-its email comes from the public contact and profile links in `src/lib/site.ts`.
-The chat system prompt treats recruiter facts as authoritative over older
-knowledge-base content.
+The cap is 2 US dollars a week and holds without trusting the provider: each call first sets
+aside the most that model can bill. The assistant has its own key (`CHAT_GROQ_API_KEY`) and its
+own database login, which can read one view of approved weekly figures and no health table.
+[Spec 008](specs/008-public-chat.md) is the full description.
 
 ---
 
@@ -219,7 +219,7 @@ knowledge-base content.
 | Database | Vercel Postgres | env var `DATABASE_URL` |
 | Redis | Render managed | env var `REDIS_URL` |
 
-**Frontend env vars** - see `.env.example`. The `NEXT_PUBLIC_` prefix is intentionally absent from all secrets. The chat route checks `AI_PROXY_API_KEY` first for existing OpenAI-compatible proxy deployments, then `GROQ_API_KEY` with the default `llama-3.3-70b-versatile` model, then `OPENAI_API_KEY` with the default `gpt-4.1-mini` model.
+**Frontend env vars** - see `.env.example`. The `NEXT_PUBLIC_` prefix is intentionally absent from all secrets. The site assistant needs `CHAT_GROQ_API_KEY`, `CHAT_GROQ_MODEL`, `CHAT_DATABASE_URL` and `CHAT_VISITOR_SECRET`; with any missing it shows its fallback and calls no model.
 
 ---
 
@@ -227,6 +227,6 @@ knowledge-base content.
 
 1. **Token refresh logic** — `src/lib/services/strava-token-service.ts` and `/api/auth/whoop/refresh`. Breakage means silent data gaps.
 2. **Alembic migration chain** — Never edit applied migrations. Always add new revisions.
-3. **`ALLOW_PUBLIC_DASHBOARD_DATA`** — Defaults to `false`. Health data is personal. Changing this exposes real fitness data publicly.
+3. **`ALLOW_PUBLIC_DASHBOARD_DATA`** - Defaults to `false`. Health data is personal. Changing this exposes real fitness data publicly, and lets the site assistant quote the approved weekly figures.
 4. **Cron secret validation** — `src/lib/security/route-auth.ts` protects all cron routes. Removing it exposes endpoints to public triggering.
 5. **`src/app/layout.tsx`** — Root layout wraps everything. Changes here affect all pages.

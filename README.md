@@ -95,18 +95,20 @@ Opus in VS Code plans and launches autonomous CLI agents in the background — t
 
 This repo ships with safe placeholders in `.env.example`. Secrets should be configured in Vercel env vars (and locally via `.env.local`), never committed.
 
-The portfolio chat route supports OpenAI-compatible providers in this order:
-`AI_PROXY_API_KEY` for the legacy proxy, `GROQ_API_KEY` for Groq using
-`llama-3.3-70b-versatile` by default, then `OPENAI_API_KEY` with
-`gpt-4.1-mini` by default. Optional model overrides are documented in
-`.env.example`. Recruiter availability and contact answers use the authoritative
-facts in `src/data/recruiter.ts`. If the chat API is unavailable, the widget
-states that clearly, gives the same grounded availability summary, and provides
-a direct email link.
+### Site assistant
 
-What the chat knows about the owner is five short notes in `src/data/knowledge/`
-plus the project wording from `src/data/board.json`. The notes restate his public
-profile and nothing else. After editing one, run `pnpm generate:knowledge`;
-`node scripts/generate-knowledge.mjs --check` fails when the generated copy is
-behind, and the unit tests run it. The skill lines shown on the About page and
-used by its chat live in `src/data/profile.ts`.
+One floating assistant answers on every page, and the About page opens the same one.
+[Spec 008](specs/008-public-chat.md) describes it in full.
+
+- **What it knows** is written in two files: `src/data/profile.ts` (background, skills, recruiter
+  questions and answers) and `src/data/board.json` (the six projects). Edit either and the
+  assistant answers from it after the next deploy. Nothing is generated.
+- **What it can cost** is capped at 2 US dollars a week. Every model call is admitted by a ledger
+  in Postgres first, and a visitor gets 10 questions a day and 30 a week. `/chat-usage` shows the
+  owner the week's spending and alerts.
+- **Settings**: `CHAT_GROQ_API_KEY`, `CHAT_GROQ_MODEL`, `CHAT_DATABASE_URL` and
+  `CHAT_VISITOR_SECRET`, described in `.env.example`. With any of them missing the widget says
+  so, gives the roles he is open to and offers a direct email link. It makes no model call.
+- **Tests**: `pnpm test:run` covers it. The ledger tests in
+  `src/lib/chat/__tests__/ledger.db.test.ts` run only when `CHAT_TEST_DATABASE_URL` names a local
+  Postgres; the file's header shows how to start one.
