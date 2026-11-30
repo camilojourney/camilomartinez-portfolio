@@ -221,6 +221,8 @@ export default function ChatWidget() {
   }
 
   const fresh = messages.length === 1;
+  // While the whole site's budget is used up, the visitor's own count would only mislead.
+  const showOwnCount = quota !== null && !(waitUntil && limit?.error === 'weekly_budget');
   const teaserVisible = atHome && showTeaser && !open;
 
   useEffect(() => {
@@ -315,7 +317,7 @@ export default function ChatWidget() {
               </div>
             ))}
 
-            {fresh && (
+            {fresh && !waitUntil && (
               <div className="flex flex-col gap-1.5 pt-1">
                 {SUGGESTED.map((q) => (
                   <button
@@ -344,7 +346,7 @@ export default function ChatWidget() {
 
           <div className="border-t border-line px-3 py-3">
             <p className="mb-2 px-1 text-xs leading-relaxed text-muted" data-chat-quota>
-              {quota && (
+              {showOwnCount && (
                 <>
                   {quota.remainingDay} of {VISITOR_LIMITS.perDay} questions left today, {quota.remainingWeek} of {VISITOR_LIMITS.perWeek} this week.{' '}
                 </>

@@ -119,9 +119,21 @@ test.describe('The assistant\'s question limits', () => {
     await expect(widget).toContainText('I have used up this week\'s budget for answers.');
     await expect(widget.getByRole('link', { name: 'juancamilomabe@gmail.com' })).toHaveAttribute('href', 'mailto:juancamilomabe@gmail.com');
     await expect(widget.getByRole('link', { name: 'my projects' })).toHaveAttribute('href', '/projects');
-    await expect(footer).toContainText(/You can ask again in 2d 23h\./);
+    // Only the wait: the visitor's own count means nothing while the site's budget is used up.
+    await expect(footer).toHaveText(/^You can ask again in 2d 23h\.$/);
     await expect(input).toBeDisabled();
     // The suggested questions are gone: they could not be asked.
+    await expect(widget.getByRole('button', { name: 'What did you build?' })).toHaveCount(0);
+    expect(asked).toEqual([]);
+  });
+
+  test('a visitor who opens it with no questions left is offered none to click', async ({ page }) => {
+    const asked = await serve(page, json(200, { quota: quota(0, 19), limit: null }));
+    const { widget, footer, input } = await open(page);
+
+    await expect(footer).toContainText('0 of 10 questions left today, 19 of 30 this week.');
+    await expect(footer).toContainText(/You can ask again in 5h 1[12]m\./);
+    await expect(input).toBeDisabled();
     await expect(widget.getByRole('button', { name: 'What did you build?' })).toHaveCount(0);
     expect(asked).toEqual([]);
   });
