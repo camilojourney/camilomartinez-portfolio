@@ -13,7 +13,6 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ActivityDistributionChart } from '../whoop/ActivityDistributionChart';
 import { ActivityHeatmap } from '../whoop/ActivityHeatmap';
-import { GlobalChatbot } from '../GlobalChatbot';
 
 const oneWorkout = [
   {
@@ -66,9 +65,5 @@ describe('hooks compliance — rules-of-hooks', () => {
     expect(() =>
       renderToStaticMarkup(<ActivityHeatmap data={oneDay} />),
     ).not.toThrow();
-  });
-
-  it('GlobalChatbot renders without hooks violations', () => {
-    expect(() => renderToStaticMarkup(<GlobalChatbot />)).not.toThrow();
   });
 });

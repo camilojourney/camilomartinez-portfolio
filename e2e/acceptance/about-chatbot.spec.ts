@@ -1,6 +1,23 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('About & Chatbot', () => {
+  test('About opens the site\'s one assistant, and holds no chat of its own', async ({ page }) => {
+    await page.goto('/about');
+    await page.waitForLoadState('networkidle');
+    const section = page.locator('main .panel');
+    await expect(section.getByRole('textbox')).toHaveCount(0);
+
+    await section.getByRole('button', { name: 'Open the assistant' }).click();
+
+    const assistant = page.getByRole('dialog', { name: "Chat with Camilo's assistant" });
+    await expect(assistant).toHaveCount(1);
+    await expect(page.locator('[data-chat-widget]')).toHaveCount(1);
+    await expect(page.getByRole('textbox')).toHaveCount(1);
+    await expect(assistant.getByPlaceholder(/Ask anything/i)).toBeFocused();
+    // The footer says how many questions a visitor gets, whether or not the server knows their count.
+    await expect(assistant).toContainText(/questions (a day|left today)/);
+  });
+
   test('AC-018: About page loads', async ({ page }) => {
     await page.goto('/about');
     await page.waitForLoadState('networkidle');
@@ -128,9 +145,7 @@ test.describe('About page says what the profile says', () => {
     for (const replaced of [/approval belongs to the exact draft/i, /Human review in the loop/, /Nothing goes out until a person/i]) {
       await expect(main).not.toContainText(replaced);
     }
-    await expect(main.locator('.panel')).toContainText(
-      'Hey! Ask me about Camilo: his skills, his story, what he built, what he enjoys doing, or what he is looking for.',
-    );
+    await expect(main.locator('.panel')).toContainText('Ask about my projects, how I build and test them, or my availability.');
   });
 
   test('the site is titled Camilo Martinez', async ({ page }) => {
@@ -168,22 +183,6 @@ test.describe('About Page Mobile', () => {
 });
 
 test.describe("The chat says what the profile says", () => {
-  test('the About chat answers its three suggested questions from the profile', async ({ page }) => {
-    await page.goto('/about');
-    const chat = page.locator('main .panel');
-    for (const [button, said] of [
-      ['Technical skills', /LLM evaluation, AI agents, prompt engineering/],
-      ['His story', /AI evaluation and implementation analyst who designs tests for AI workflows/],
-      ['Before tech', /Torre\.ai[\s\S]*CPS Technology/],
-    ] as const) {
-      await chat.getByRole('button', { name: button, exact: true }).click();
-      await expect(chat).toContainText(said, { timeout: 15_000 });
-    }
-    for (const retired of [/NLP/, /Data Analytics/, /mock data/i, /hospitality/i, /career as a petroleum engineer/i, /core stack/i]) {
-      await expect(chat).not.toContainText(retired);
-    }
-  });
-
   test('the floating chat introduces him by his role and offers questions he can answer', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Chat with AI assistant/i }).click();

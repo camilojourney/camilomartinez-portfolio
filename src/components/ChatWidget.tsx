@@ -4,9 +4,19 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send, Loader2, X } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/recruiter';
-import { parseSseChunk, renderChatContent, type ParsedSseEvent } from '@/lib/chat/format';
+import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/profile';
+import { readSse, renderChatContent } from '@/lib/chat/format';
+import { VISITOR_LIMITS } from '@/lib/chat/policy';
+import { blockedUntil, countdown, limitFrom, parseStatus, quotaFromHeader } from '@/lib/chat/quota';
 import { ROLE } from '@/lib/site';
+import type { ChatLimitNotice, ChatQuota } from '@/types/chat';
+
+const OPEN_EVENT = 'portfolio:open-chat';
+
+/** Opens the site's one assistant from anywhere on a page, such as the About section. */
+export function openChat() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
 
 interface Message {
   role: 'user' | 'assistant';
@@ -24,8 +34,6 @@ const SUGGESTED = [
   'What did you build?',
   'What roles are you open to?',
 ];
-
-const DEFAULT_RATE_LIMIT_DELAY_MS = 60_000;
 
 function conversationHistory(messages: Message[]): Message[] {
   const history: Message[] = [];
@@ -47,34 +55,6 @@ function conversationHistory(messages: Message[]): Message[] {
   return history;
 }
 
-function retryDelayMs(response: Response): number {
-  const retryAfter = response.headers.get('retry-after');
-  if (!retryAfter) {
-    return DEFAULT_RATE_LIMIT_DELAY_MS;
-  }
-
-  const seconds = Number(retryAfter);
-  if (Number.isFinite(seconds) && seconds >= 0) {
-    return seconds * 1_000;
-  }
-
-  const retryDate = Date.parse(retryAfter);
-  return Number.isNaN(retryDate)
-    ? DEFAULT_RATE_LIMIT_DELAY_MS
-    : Math.max(0, retryDate - Date.now());
-}
-
-async function rateLimitMessage(response: Response): Promise<string> {
-  const body: unknown = await response.json().catch(() => null);
-  if (body && typeof body === 'object' && 'message' in body) {
-    const message = (body as { message?: unknown }).message;
-    if (typeof message === 'string' && message.trim()) {
-      return message;
-    }
-  }
-  return 'Too many chat requests. Please try again later.';
-}
-
 export default function ChatWidget() {
   const atHome = usePathname() === '/';
   const [open, setOpen] = useState(false);
@@ -83,7 +63,70 @@ export default function ChatWidget() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
-  const [rateLimitUntil, setRateLimitUntil] = useState<number | null>(null);
+  // What the server last said the visitor has left, and the limit that stops them asking, if any.
+  const [quota, setQuota] = useState<ChatQuota | null>(null);
+  const [limit, setLimit] = useState<ChatLimitNotice | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const launch = () => {
+      setOpen(true);
+      setShowTeaser(false);
+    };
+    window.addEventListener(OPEN_EVENT, launch);
+    return () => window.removeEventListener(OPEN_EVENT, launch);
+  }, []);
+
+  /** Says a limit in the conversation once, however often the server repeats it. */
+  const showLimit = useCallback((notice: ChatLimitNotice) => {
+    setLimit(notice);
+    setMessages((previous) => {
+      const withoutPending = previous.at(-1)?.role === 'assistant' && !previous.at(-1)?.content ? previous.slice(0, -1) : previous;
+      return withoutPending.at(-1)?.content === notice.message
+        ? withoutPending
+        : [...withoutPending, { role: 'assistant', content: notice.message, displayOnly: true }];
+    });
+  }, []);
+
+  const loadStatus = useCallback(async (signal?: AbortSignal) => {
+    let status: ReturnType<typeof parseStatus> = null;
+    try {
+      const res = await fetch('/api/chat', { signal });
+      status = res.ok ? parseStatus(await res.json()) : null;
+    } catch {
+      // Unknown is shown as unknown: the footer falls back to the general limits.
+    }
+    if (signal?.aborted) return;
+    setQuota(status?.quota ?? null);
+    if (status?.limit) showLimit(status.limit);
+    else setLimit(null);
+  }, [showLimit]);
+
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    void loadStatus(controller.signal);
+    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+    };
+  }, [open, loadStatus]);
+
+  const waitUntil = blockedUntil(quota, limit, now);
+  // The one-second tick is too coarse to end a short wait on time, so wake exactly when it ends.
+  useEffect(() => {
+    if (!waitUntil) return;
+    const ends = Date.parse(waitUntil);
+    const timer = window.setTimeout(() => setNow(Math.max(Date.now(), ends)), Math.max(0, ends - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [waitUntil]);
+  // Once any shown countdown has run out, what the server said is out of date: ask it again.
+  const resets = [limit?.resetAt, quota?.dayReset, quota?.weekReset].flatMap((reset) => (reset ? [Date.parse(reset)] : []));
+  const countsAreStale = open && resets.some((reset) => now >= reset);
+  useEffect(() => {
+    if (countsAreStale) void loadStatus();
+  }, [countsAreStale, loadStatus]);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -99,17 +142,6 @@ export default function ChatWidget() {
   useEffect(() => () => {
     abortRef.current?.abort();
   }, []);
-
-  useEffect(() => {
-    if (rateLimitUntil === null) {
-      return;
-    }
-    const timeout = window.setTimeout(
-      () => setRateLimitUntil(null),
-      Math.max(0, rateLimitUntil - Date.now()),
-    );
-    return () => window.clearTimeout(timeout);
-  }, [rateLimitUntil]);
 
   function replaceLastAssistant(content: string, displayOnly = false) {
     setMessages((p) => {
@@ -133,9 +165,32 @@ export default function ChatWidget() {
     });
   }
 
+  /** Puts the fallback in place of the pending answer and offers the question again. */
+  function showFallback(question: string, content = CHAT_UNAVAILABLE_RECRUITER_FALLBACK) {
+    replaceLastAssistant(content, true);
+    setLastFailedPrompt(question);
+  }
+
+  /** Shows one reply from the chat route: a refusal, or the answer as it streams in. Throws when the reply is neither. */
+  async function showReply(res: Response, question: string) {
+    const serverQuota = quotaFromHeader(res);
+    if (serverQuota) setQuota(serverQuota);
+    if (res.status === 429) {
+      showLimit(await limitFrom(res, Date.now()));
+      return;
+    }
+    if (!res.ok && !res.headers.get('content-type')?.includes('text/event-stream')) {
+      throw new Error(`${res.status}`);
+    }
+    await readSse(res, (event) => {
+      if (event.error) showFallback(question, event.content || undefined);
+      else if (event.content) appendAssistantContent(event.content);
+    });
+  }
+
   async function send(text?: string) {
     const msg = (text ?? input).trim();
-    if (!msg || loading || rateLimitUntil !== null) return;
+    if (!msg || loading || waitUntil) return;
     setInput('');
     setLoading(true);
     setLastFailedPrompt(null);
@@ -154,62 +209,9 @@ export default function ChatWidget() {
         signal: abortController.signal,
       });
 
-      if (res.status === 429) {
-        const message = await rateLimitMessage(res);
-        setRateLimitUntil(Date.now() + retryDelayMs(res));
-        replaceLastAssistant(message, true);
-        return;
-      }
-
-      if (!res.ok && !res.headers.get('content-type')?.includes('text/event-stream')) {
-        throw new Error(`${res.status}`);
-      }
-
-      const reader = res.body?.getReader();
-      const decoder = new TextDecoder();
-      if (!reader) throw new Error('no body');
-      let buffer = '';
-      let doneStreaming = false;
-      const consumeEvents = (events: ParsedSseEvent[]) => {
-        for (const event of events) {
-          if (event.done) {
-            return true;
-          }
-          if (event.error) {
-            replaceLastAssistant(event.content || CHAT_UNAVAILABLE_RECRUITER_FALLBACK, true);
-            setLastFailedPrompt(msg);
-          } else if (event.content) {
-            appendAssistantContent(event.content);
-          }
-        }
-        return false;
-      };
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const parsed = parseSseChunk(buffer, decoder.decode(value, { stream: true }));
-        buffer = parsed.buffer;
-        doneStreaming = consumeEvents(parsed.events);
-        if (doneStreaming) {
-          break;
-        }
-      }
-
-      const parsed = parseSseChunk(buffer, decoder.decode());
-      buffer = parsed.buffer;
-      if (!doneStreaming) {
-        doneStreaming = consumeEvents(parsed.events);
-      }
-
-      if (!doneStreaming || buffer.length > 0) {
-        throw new Error('incomplete_stream');
-      }
+      await showReply(res, msg);
     } catch {
-      if (!abortController.signal.aborted) {
-        replaceLastAssistant(CHAT_UNAVAILABLE_RECRUITER_FALLBACK, true);
-        setLastFailedPrompt(msg);
-      }
+      if (!abortController.signal.aborted) showFallback(msg);
     } finally {
       if (abortRef.current === abortController) {
         abortRef.current = null;
@@ -341,6 +343,22 @@ export default function ChatWidget() {
           </div>
 
           <div className="border-t border-line px-3 py-3">
+            <p className="mb-2 px-1 text-xs leading-relaxed text-muted" data-chat-quota>
+              {quota && (
+                <>
+                  {quota.remainingDay} of {VISITOR_LIMITS.perDay} questions left today, {quota.remainingWeek} of {VISITOR_LIMITS.perWeek} this week.{' '}
+                </>
+              )}
+              {waitUntil ? (
+                <span className="text-ink">
+                  You can ask again in <span role="timer" className="tabular-nums">{countdown(waitUntil, now)}</span>.
+                </span>
+              ) : quota ? (
+                <>Today&apos;s count resets in <span role="timer" className="tabular-nums">{countdown(quota.dayReset, now)}</span>.</>
+              ) : (
+                <>Up to {VISITOR_LIMITS.perDay} questions a day, {VISITOR_LIMITS.perWeek} a week.</>
+              )}
+            </p>
             <div className="flex items-center gap-2 rounded-md border border-line-strong bg-page px-3 py-1.5 focus-within:border-ink">
               <input
                 ref={inputRef}
@@ -352,14 +370,14 @@ export default function ChatWidget() {
                     send();
                   }
                 }}
-                disabled={loading || rateLimitUntil !== null}
+                disabled={loading || waitUntil !== null}
                 placeholder="Ask anything..."
                 aria-label="Your question"
                 className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted disabled:opacity-50"
               />
               <button
                 onClick={() => send()}
-                disabled={loading || rateLimitUntil !== null || !input.trim()}
+                disabled={loading || waitUntil !== null || !input.trim()}
                 aria-label="Send message"
                 className="btn-primary h-11 w-11 flex-shrink-0 p-0 disabled:opacity-30"
               >

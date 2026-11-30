@@ -68,6 +68,11 @@ for (const submission of ['input', 'send', 'suggestion', 'retry']) {
     let requests = 0;
     const pendingRequest = submission === 'retry' ? 2 : 1;
     await page.route('**/api/chat', async (route) => {
+      // Only questions are counted. Reading how many are left goes to the real route.
+      if (route.request().method() === 'GET') {
+        await route.continue();
+        return;
+      }
       requests += 1;
       if (submission === 'retry' && requests === 1) {
         await route.fulfill({ status: 503, json: { error: 'Temporarily unavailable' } });

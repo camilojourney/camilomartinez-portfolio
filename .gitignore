@@ -79,6 +79,8 @@ CLAUDE.local.md
 sandboxes/
 *.bak
 test-results/
+# Written by e2e/ux-audit.spec.ts on every full Playwright run
+e2e/screenshots/
 
 # Pipeline state
 .pipeline-state/
