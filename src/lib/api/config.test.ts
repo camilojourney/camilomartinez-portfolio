@@ -176,7 +176,7 @@ describe('ApiClient migration helpers', () => {
 
     const ApiClient = await loadApiClient();
     await expect(
-      ApiClient.post('/api/ai/chat/query', { query: 'hello' }, { fallback: '/api/chat' }),
+      ApiClient.post('/api/ai/trainer/evaluate', { analysis_period: 90 }, { fallback: '/api/ai-trainer/run-cycle' }),
     ).resolves.toEqual({ recovered: true });
   });
 
