@@ -19,6 +19,11 @@ The rules live in `src/lib/services/whoop-daily-sync.ts`.
   Partner page reads, from the newest week already written (or an earlier week the
   run read into) through the current week. The rules live in
   `src/lib/services/weekly-habits.ts`.
+- The page reads every stored week in one query
+  (`WhoopDatabaseService.getWeeklyHabits`). Its averages, the last-4-weeks and
+  prior-6-month comparisons and the monthly ledger are worked out in
+  `src/components/features/whoop/habit-stats.ts`, and its charts are drawn as
+  plain SVG on the server (`habit-chart.ts`), so they need no chart library.
 - A user whose data could not be stored, or weekly habits that could not be
   rewritten, make the endpoint answer 500, and the scheduled run fails. GitHub
   emails the owner of a failed scheduled run.

@@ -7,6 +7,7 @@ import type {
     DashboardStrainRecoveryData,
     DashboardWorkoutData,
 } from '@/types/whoop';
+import { isMissingDatabaseConfig } from '@/lib/db/db-errors';
 
 interface RecentCycleRow {
     id: number;
@@ -95,16 +96,6 @@ function emptyDashboardData(errorMessage?: string): FitnessDashboardData {
         monthlyTrainingDays: [],
         errorMessage,
     };
-}
-
-function isMissingDatabaseConfig(error: unknown): boolean {
-    if (!error || typeof error !== 'object') {
-        return false;
-    }
-
-    const record = error as { code?: unknown; message?: unknown };
-    return record.code === 'missing_connection_string' ||
-        (typeof record.message === 'string' && record.message.includes('missing_connection_string'));
 }
 
 // A missing series must not hide the other independently loaded charts.
