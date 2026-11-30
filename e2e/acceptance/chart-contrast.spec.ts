@@ -1,7 +1,6 @@
-import { resolve } from 'node:path';
-import type { createViteServer } from 'vitest/node';
 import { test, expect, type Locator } from '@playwright/test';
 import polyline from '@mapbox/polyline';
+import { startChartFixture } from '../fixtures/charts/server';
 
 async function paintedContrast(elements: Locator, property: 'fill' | 'stroke' | 'backgroundColor' | 'color' | 'borderTopColor') {
   return elements.evaluateAll((nodes, property) => {
@@ -47,21 +46,15 @@ async function expectGraphicalContrast(elements: Locator, property: Parameters<t
 test.describe('Rendered chart palette', () => {
   test.describe.configure({ mode: 'serial' });
   test.use({ reducedMotion: 'reduce' });
-  let fixtureServer: Awaited<ReturnType<typeof createViteServer>>;
+  let fixture: Awaited<ReturnType<typeof startChartFixture>>;
   let fixtureUrl: string;
 
   test.beforeAll(async ({ request }) => {
-    // Follow the actual bound port: another worktree may be exercising a different fixture.
-    const { createViteServer } = await import('vitest/node');
-    fixtureServer = await createViteServer({ root: resolve('e2e/fixtures/charts'), server: { host: '127.0.0.1', port: 0, hmr: false } });
-    await fixtureServer.listen();
-    const address = fixtureServer.httpServer?.address();
-    if (!address || typeof address === 'string') throw new Error('Chart fixture did not bind a TCP port');
-    fixtureUrl = `http://127.0.0.1:${address.port}`;
-    await expect.poll(async () => (await request.get(fixtureUrl)).status(), { timeout: 30_000 }).toBe(200);
+    fixture = await startChartFixture(request);
+    fixtureUrl = fixture.url;
   });
 
-  test.afterAll(async () => { await fixtureServer?.close(); });
+  test.afterAll(async () => { await fixture?.close(); });
 
   for (const theme of ['light', 'dark']) {
     test(`${theme} chart marks contrast with their actual rendered surfaces`, async ({ page }) => {
@@ -119,7 +112,12 @@ test.describe('Rendered chart palette', () => {
       }
 
       await expectGraphicalContrast(page.getByRole('region', { name: 'Correlation', exact: true }).locator('svg circle'), 'fill');
-      await expectGraphicalContrast(page.getByRole('region', { name: 'Habits', exact: true }).locator('.recharts-bar-rectangle path'), 'fill');
+      const habits = page.getByRole('region', { name: 'Habits', exact: true });
+      // One week of data: a bar in each of the three spread charts, a dot in each of the two count charts.
+      await expect(habits.locator('.hb-bar')).toHaveCount(3);
+      await expectGraphicalContrast(habits.locator('.hb-bar'), 'fill');
+      await expect(habits.locator('.hb-dot')).toHaveCount(2);
+      await expectGraphicalContrast(habits.locator('.hb-dot'), 'fill');
       await expectGraphicalContrast(page.getByRole('region', { name: 'Recovery', exact: true }).locator('.recharts-bar-rectangle path'), 'fill');
       await expectGraphicalContrast(page.getByRole('region', { name: 'Workout times', exact: true }).locator('svg circle[fill], svg path[fill]'), 'fill');
       await page.screenshot({ path: `test-results/chart-palette-${theme}.png`, fullPage: true });

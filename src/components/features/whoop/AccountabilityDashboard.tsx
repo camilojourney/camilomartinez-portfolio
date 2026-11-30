@@ -1,95 +1,67 @@
 'use client';
 
-import React, { useState } from 'react';
-import { WeeklyHabitsAndMetrics } from '@/components/features/whoop/WeeklyHabitsAndMetrics';
-import Link from 'next/link';
-
-// Types
-interface WeeklyHabitsData {
-    weekStart: string;
-    weekEnd: string;
-    meditationCount: number;
-    trainingDays: number;
-    avgWakeHour: number | null;
-    stdWakeHour: number | null;
-    avgWorkoutHour: number | null;
-    stdWorkoutHour: number | null;
-    avgSleepStartHour: number | null;
-    stdSleepStartHour: number | null;
-}
-
-interface WeeklyAccountabilityData {
-    weekStart: string;
-    weekEnd: string;
-    trainingDays: number;
-    meditationSessions: number;
-    avgWakeTime: string;
-    wakeTimeStdDev: number;
-    avgWorkoutStartTime: string;
-    workoutStartStdDev: number;
-    avgSleepStartTime: string;
-    sleepStartStdDev: number;
-}
+import { useState } from 'react';
+import { HabitsLedger } from './HabitsLedger';
+import { HabitsPastWeek } from './HabitsPastWeek';
+import { InfoPopover } from './InfoPopover';
+import { WeeklyHabitsChart } from './WeeklyHabitsChart';
+import { lastCompletedWeekStart, yearOf, type WeeklyHabits } from './habit-stats';
 
 interface AccountabilityDashboardProps {
-    weeklyMetrics: WeeklyAccountabilityData[];
-    weeklyHabitsData: WeeklyHabitsData[];
+    /** Every stored week, oldest first. */
+    weeks: WeeklyHabits[];
+    /** The day the page was rendered, YYYY-MM-DD. Passed in so server and browser agree on "last week". */
+    today: string;
 }
 
-export function AccountabilityDashboard({
-    weeklyMetrics,
-    weeklyHabitsData
-}: AccountabilityDashboardProps) {
-    const [selectedYear, setSelectedYear] = useState<number>(2026);
+export function AccountabilityDashboard({ weeks, today }: AccountabilityDashboardProps) {
+    const years = [...new Set(weeks.map(week => yearOf(week.weekStart)))];
+    const thisYear = yearOf(today);
+    const [picked, setPicked] = useState<number | null>(null);
+    const year = picked ?? (years.includes(thisYear) ? thisYear : years[years.length - 1]);
+    const lastCompleted = lastCompletedWeekStart(new Date(`${today}T00:00:00Z`));
+    const yearWeeks = weeks.filter(week => yearOf(week.weekStart) === year);
+
+    if (year === undefined) {
+        return (
+            <div className="panel panel-pad mt-10 max-w-2xl" role="status">
+                <h2 className="title-sm">No workout data yet</h2>
+                <p className="body-muted mt-2">
+                    The board fills in once the WHOOP sync has stored at least one week of workouts. Check back after the next refresh.
+                </p>
+            </div>
+        );
+    }
 
     return (
-        <div className="space-y-20">
-            {weeklyMetrics.length === 0 && (
-                <div className="panel panel-pad max-w-2xl" role="status">
-                    <h2 className="title-sm">No workout data yet</h2>
-                    <p className="body-muted mt-2">
-                        The board fills in once the WHOOP sync has stored at least one week of workouts. Check back after the next refresh.
+        <>
+            <div className="hb-controls-bar">
+                <div className="hb-year-wrap">
+                    <div className="hb-year-group" role="group" aria-label="Select year for weekly charts and yearly ledger">
+                        {years.map(option => (
+                            <button key={option} type="button" className="hb-year-btn"
+                                aria-pressed={option === year} onClick={() => setPicked(option)}>
+                                {option}
+                            </button>
+                        ))}
+                    </div>
+                    <p className="hb-year-scope">
+                        Controls weekly charts &amp; yearly ledger · {year} ({yearWeeks.length} {yearWeeks.length === 1 ? 'week' : 'weeks'})
                     </p>
                 </div>
-            )}
-            {/* Weekly Accountability Metrics and Goals Tracking */}
-            {weeklyMetrics.length > 0 && (
-                <div>
-                    {/* Year Toggle */}
-                    <div className="mb-8">
-                        <div className="inline-flex gap-1 rounded-lg border border-line bg-surface-2 p-1" role="group" aria-label="Year">
-                            {[2025, 2026].map((year) => (
-                                <button
-                                    key={year}
-                                    type="button"
-                                    onClick={() => setSelectedYear(year)}
-                                    aria-pressed={selectedYear === year}
-                                    className={`btn px-5 ${selectedYear === year
-                                        ? 'bg-ink text-page'
-                                        : 'text-muted hover:text-ink'
-                                        }`}
-                                >
-                                    {year}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                    <WeeklyHabitsAndMetrics
-                        habitsData={weeklyHabitsData}
-                        metricsData={weeklyMetrics}
-                        selectedYear={selectedYear}
-                    />
-                </div>
-            )}
+                <InfoPopover label="About chart labels" className="hb-labels-key">
+                    <p>
+                        <strong>Descriptive summary:</strong> summarizes what was recorded (counts, averages, or timing spread) with no statistical test or causal claim. Every figure on this page is a descriptive summary of one person's observational records.
+                    </p>
+                    <p>
+                        <strong>Exploratory analysis</strong> and <strong>Pre-specified observational hypothesis test</strong> appear on the companion Fitness dashboard where relationships between strain and recovery/HRV are examined; neither is a randomized experiment.
+                    </p>
+                </InfoPopover>
+            </div>
 
-            {/* Call to Action - Read how I built this */}
-            <section className="border-t border-line pt-12" aria-labelledby="accountability-cta">
-                <h2 id="accountability-cta" className="title-lg">Want to see how this was built?</h2>
-                <p className="body-muted mt-3 max-w-xl">Learn about the motivation, technical challenges, and how I track how consistent I am.</p>
-                <Link href="/projects/accountability-partner" className="btn-primary mt-6">
-                    Read the case study
-                </Link>
-            </section>
-        </div>
+            <HabitsPastWeek weeks={weeks} lastCompleted={lastCompleted} />
+            <WeeklyHabitsChart weeks={weeks} year={year} lastCompleted={lastCompleted} yearToDate={year >= thisYear} />
+            <HabitsLedger weeks={yearWeeks} year={year} yearToDate={year >= thisYear} />
+        </>
     );
 }

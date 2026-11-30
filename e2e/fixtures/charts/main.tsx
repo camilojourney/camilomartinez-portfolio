@@ -4,6 +4,8 @@ import { ActivityHeatmap } from '../../../src/components/features/whoop/Activity
 import { ActivityDistributionChart } from '../../../src/components/features/whoop/ActivityDistributionChart';
 import { StrainVsRecoveryChart } from '../../../src/components/features/whoop/StrainVsRecoveryChart';
 import { WeeklyHabitsChart } from '../../../src/components/features/whoop/WeeklyHabitsChart';
+import { AccountabilityDashboard } from '../../../src/components/features/whoop/AccountabilityDashboard';
+import { habitWeeks } from '../../../src/components/features/whoop/habit-fixtures';
 import { RecoveryChart } from '../../../src/components/features/whoop/RecoveryChart';
 import WorkoutTimeChart from '../../../src/components/features/whoop/WorkoutTimeChart';
 import { WeeklySignals } from '../../../src/components/features/whoop/WeeklySignals';
@@ -11,6 +13,7 @@ import { weeklySignals } from '../../../src/components/features/whoop/weekly-sig
 import { WeeklyComparison } from '../../../src/components/features/whoop/WeeklyComparison';
 import { weeklyRecovery } from '../../../src/components/features/whoop/weekly-recovery';
 import '../../../src/styles/globals.css';
+import '../../../src/styles/habits.css';
 
 const workouts = ['Weightlifting', 'Running', 'Boxing'].map((sport_name, index) => ({
   id: String(index),
@@ -42,6 +45,17 @@ const observed = {
 };
 const training = workouts.slice(0,2).map(w => ({...w,start_time: '2025-03-02T16:00:00Z'}));
 
+// The habits board on 2026-12-02: 13 weeks of 2025, then 2026 up to the running week of Nov 29.
+// Every 2026 week is the same but the last ended one (Nov 22), which has no workout spread, and the running one.
+const steady = { trainingDays: 2, meditationCount: 1, stdSleepStartHour: 0.5, stdWakeHour: 1, stdWorkoutHour: 2 };
+const boardWeeks = [
+  ...habitWeeks('2025-10-05', 13, () => ({ trainingDays: 3, meditationCount: 2, stdSleepStartHour: 1, stdWakeHour: 1.5, stdWorkoutHour: 1 })),
+  ...habitWeeks('2026-01-04', 48, index => {
+    if (index === 46) return { trainingDays: 4, meditationCount: 0, stdSleepStartHour: 0.75, stdWakeHour: 0.5 };
+    return index === 47 ? { trainingDays: 1 } : steady;
+  }),
+];
+
 createRoot(document.getElementById('charts')!).render(
   <div className="mx-auto max-w-6xl space-y-16 p-6">
     <section aria-label="Weekly comparison fixture">
@@ -67,12 +81,13 @@ createRoot(document.getElementById('charts')!).render(
       }))} />
     </section>
     <section aria-label="Habits">
-      <WeeklyHabitsChart selectedYear={2026} data={[{
-        weekStart: '2026-01-05', weekEnd: '2026-01-11', meditationCount: 3, trainingDays: 5,
+      <WeeklyHabitsChart year={2026} lastCompleted="2026-01-04" yearToDate weeks={[{
+        weekStart: '2026-01-04', weekEnd: '2026-01-10', meditationCount: 3, trainingDays: 5,
         avgWakeHour: 7, stdWakeHour: 0.5, avgWorkoutHour: 8, stdWorkoutHour: 0.7,
         avgSleepStartHour: 23, stdSleepStartHour: 0.6,
       }]} />
     </section>
+    <section aria-label="Habits board"><AccountabilityDashboard weeks={boardWeeks} today="2026-12-02" /></section>
     <section aria-label="Recovery"><RecoveryChart data={recoveries} /></section>
     <section aria-label="Workout times">
       <WorkoutTimeChart goalTime="08:30" data={[

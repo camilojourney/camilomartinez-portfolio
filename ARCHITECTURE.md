@@ -98,7 +98,7 @@ components/
 │   ├── theme-toggle.tsx   - Appearance control
 │   └── footer.tsx         - Rendered once by the root layout
 ├── features/      ← Feature-specific components
-│   ├── whoop/     — WHOOP dashboard charts (Recharts)
+│   ├── whoop/     - WHOOP dashboard charts (Recharts); the habits board draws its own SVG
 │   ├── astoria-conquest/ — Map components (Leaflet)
 │   ├── blog/      — MDX rendering
 │   ├── auth/      — Auth buttons + provider
