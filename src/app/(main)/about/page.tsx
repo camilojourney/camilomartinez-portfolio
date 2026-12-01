@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import PageShell from '@/components/shared/page-shell'
 import ScrollReveal from '@/components/shared/scroll-reveal'
 import { SKILLS } from '@/data/profile'
@@ -155,6 +156,19 @@ export default function AboutPage() {
                                 <p className="body-muted mt-2 text-[0.9375rem]">{v.desc}</p>
                             </div>
                         ))}
+                    </div>
+                </section>
+            </ScrollReveal>
+
+            {/* Bookshelf */}
+            <ScrollReveal>
+                <section className="border-t border-line py-12 md:py-16" aria-labelledby="bookshelf-heading">
+                    <h2 id="bookshelf-heading" className="title-lg">Bookshelf</h2>
+                    <p className="body-muted mt-3 max-w-xl">Books that shaped my thinking on AI, data science, systems thinking, and personal growth.</p>
+                    <div className="mt-6">
+                        <Link href="/bookshelf" className="btn-secondary">
+                            Open my bookshelf
+                        </Link>
                     </div>
                 </section>
             </ScrollReveal>

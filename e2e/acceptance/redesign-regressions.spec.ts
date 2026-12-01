@@ -193,8 +193,19 @@ test('Focus Time retains its benefit and preview content', async ({ page }) => {
   await expect(page.getByText('Stay grounded during hyperfocus', { exact: true })).toBeVisible();
   await expect(page.getByText('Review your focus patterns', { exact: true })).toBeVisible();
   await expect(page.getByText('Check-in ready', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Switch to Windows', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'Download for Windows', exact: true })).toHaveAttribute('href', '/downloads/focus-time-windows.exe');
+});
+
+test('Focus Time offers only the download that exists', async ({ page, request }) => {
+  await page.goto('/apps/focus-time');
+  const download = page.getByRole('link', { name: 'Download for macOS', exact: true });
+  await expect(download).toHaveAttribute('href', 'https://github.com/camilojourney/Focusing-App/releases/download/v1.0.0/Hyper.Awareness_1.0.0_aarch64.dmg');
+  // There is no Windows build in the repository, so the page offers none.
+  await expect(page.getByText(/Windows/)).toHaveCount(0);
+  for (const href of await page.locator('a[href^="/downloads/"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')!))) {
+    expect((await request.get(href)).status(), href).toBe(200);
+  }
+  // The Apps index is deleted; the way back is the Work page.
+  await expect(page.getByRole('link', { name: 'All projects', exact: true })).toHaveAttribute('href', '/projects');
 });
 
 test('the chat launcher is as small as a touch target allows, with its hint pointing at its centre', async ({ page }) => {

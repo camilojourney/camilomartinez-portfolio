@@ -1,4 +1,6 @@
 import { Metadata } from 'next'
+import ConnectCard from '@/components/features/connect/ConnectCard'
+import ContactPopup from '@/components/features/connect/ContactPopup'
 import PageShell from '@/components/shared/page-shell'
 import { baseUrl, EMAIL, GITHUB, IDENTITY, LINKEDIN, MAILTO, OPEN_TO, PLACE, SITE_NAME, X_PROFILE } from '@/lib/site'
 
@@ -77,6 +79,15 @@ export default function ContactPage() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section className="border-t border-line py-12 md:py-16" aria-label="Save my contact">
+        <p className="body-muted max-w-xl">Take my details with you: a contact card for your phone, LinkedIn and Instagram.</p>
+        <div className="mt-6">
+          <ContactPopup label="Save my contact" titleId="contact-card-name">
+            <ConnectCard heading="h2" headingId="contact-card-name" />
+          </ContactPopup>
+        </div>
       </section>
     </PageShell>
   )

@@ -345,6 +345,42 @@ html[data-theme='dark'] {
     @apply object-contain p-[6%];
   }
 
+  /* Black line art on a white sheet (the Focus Time logo). The sheet drops out, and the lines turn light in the dark theme. */
+  .thumb-ink img {
+    mix-blend-mode: multiply;
+  }
+
+  html[data-theme='dark'] .thumb-ink img {
+    filter: invert(1);
+    mix-blend-mode: screen;
+  }
+
+  /* Popup (Contact: Save my contact). The dialog fills the screen so a click beside the card closes it. */
+  .contact-popup {
+    @apply m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-transparent p-4 text-ink;
+  }
+
+  .contact-popup[open] {
+    @apply grid;
+  }
+
+  .contact-popup::backdrop {
+    background: rgb(var(--ink) / 0.55);
+  }
+
+  html[data-theme='dark'] .contact-popup::backdrop {
+    background: rgb(0 0 0 / 0.7);
+  }
+
+  /* Auto margins centre the card and, unlike centring the grid, keep its top reachable on a short screen. */
+  .contact-popup-body {
+    @apply m-auto w-full max-w-md rounded-xl border border-line bg-page p-5 pb-6 md:p-6;
+  }
+
+  html:has(.contact-popup[open]) {
+    overflow: hidden;
+  }
+
   /* Skip link */
   .skip-link {
     @apply sr-only;
