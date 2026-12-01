@@ -13,7 +13,7 @@ export default function HomeLink({ name }: { name: string }) {
     <Link
       href="/"
       aria-label={`${name}, home`}
-      className="nav-focus-target group inline-flex items-baseline gap-2 font-serif text-[1.375rem] leading-none text-ink"
+      className="nav-focus-target group inline-flex items-baseline gap-2 font-serif text-lg leading-none text-ink"
     >
       {!atHome && (
         <span

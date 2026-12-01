@@ -71,7 +71,7 @@ function EarlierWeeks({ weeks }: { weeks: WeekUsage[] }) {
         <section className="mt-12 border-t border-line pt-8 md:mt-16 md:pt-10" aria-labelledby="earlier-heading">
             <h2 id="earlier-heading" className="title-lg">Earlier weeks</h2>
             <div className="mt-6 overflow-x-auto">
-                <table className="w-full text-left text-[0.9375rem] tabular-nums">
+                <table className="w-full text-left text-sm tabular-nums">
                     <thead className="text-muted">
                         <tr>
                             <th scope="col" className="py-3 pr-6 font-normal">Week of</th>
@@ -108,7 +108,7 @@ function Alerts({ alerts }: { alerts: BudgetAlert[] }) {
                 connected yet, so they appear here and are not emailed.
             </p>
             {alerts.length ? (
-                <ul className="row-list mt-6 text-[0.9375rem]">
+                <ul className="row-list mt-6 text-sm">
                     {alerts.map(alert => (
                         <li key={`${alert.weekStart}-${alert.percent}`} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
                             <span>

@@ -405,7 +405,7 @@ export default function ChatWidget() {
               openFromTeaser();
             }
           }}
-          className="animate-fade-in relative max-w-[240px] cursor-pointer select-none rounded-xl bg-ink py-3 pl-3.5 pr-14 text-[13px] leading-snug text-page shadow-lg"
+          className="animate-fade-in relative max-w-[240px] cursor-pointer select-none rounded-xl bg-ink py-3 pl-3.5 pr-14 text-xs leading-snug text-page shadow-lg"
         >
           <button
             onClick={(e) => {

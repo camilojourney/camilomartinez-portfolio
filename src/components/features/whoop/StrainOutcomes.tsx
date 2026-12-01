@@ -49,13 +49,13 @@ function Scatter({ view, outcome, period }: { view: OutcomeView; outcome: Outcom
                     <line x1={PLOT.left} y1={PLOT.bottom} x2={PLOT.right} y2={PLOT.bottom} stroke="rgb(var(--line-strong))" strokeWidth="1" />
                     <line x1={PLOT.left} y1={PLOT.top} x2={PLOT.left} y2={PLOT.bottom} stroke="rgb(var(--line-strong))" strokeWidth="1" />
                     {[0, 5, 10, 15, 20].map(strain => (
-                        <text key={strain} x={plotX(strain)} y="460" textAnchor="middle" fill="rgb(var(--muted))" fontSize="12">{strain}</text>
+                        <text key={strain} x={plotX(strain)} y="460" textAnchor="middle" fill="rgb(var(--muted))" fontSize="var(--type-chart)">{strain}</text>
                     ))}
                     {[0, 1, 2, 3, 4].map(step => (
-                        <text key={step} x="52" y={444 - step * 100} textAnchor="end" fill="rgb(var(--muted))" fontSize="11.5">{step * view.ceiling / 4}{unit}</text>
+                        <text key={step} x="52" y={444 - step * 100} textAnchor="end" fill="rgb(var(--muted))" fontSize="var(--type-chart)">{step * view.ceiling / 4}{unit}</text>
                     ))}
-                    <text x="310" y="490" textAnchor="middle" fill="rgb(var(--muted))" fontSize="14" fontWeight="300">{period === 'week' ? 'Average daily strain' : 'Daily strain'}</text>
-                    <text x="20" y="240" textAnchor="middle" fill="rgb(var(--muted))" fontSize="14" fontWeight="300" transform="rotate(-90, 20, 240)">{AXIS_LABEL[outcome]}</text>
+                    <text x="310" y="490" textAnchor="middle" fill="rgb(var(--muted))" fontSize="var(--type-chart)" fontWeight="300">{period === 'week' ? 'Average daily strain' : 'Daily strain'}</text>
+                    <text x="20" y="240" textAnchor="middle" fill="rgb(var(--muted))" fontSize="var(--type-chart)" fontWeight="300" transform="rotate(-90, 20, 240)">{AXIS_LABEL[outcome]}</text>
                     {/* One dot per pair, in time order, with the trend drawn over them inside the plot area. */}
                     <g aria-hidden="true" stroke="rgb(var(--surface))" strokeWidth="0.8">
                         {view.points.map(([strain, value], index) => (

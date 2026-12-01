@@ -38,7 +38,7 @@ export function Study({ story }: { story: ProjectMeta }) {
   const rest = story.sections.filter(s => s.heading !== 'How it works')
   const { link } = story
   return <section className="board-view project-study" aria-label="Project story">
-    <nav><Link className="link-quiet mobile-link-target inline-flex items-center text-sm" href="/projects">{copy.backShelf}</Link></nav>
+    <nav><Link className="link-quiet mobile-link-target inline-flex items-center text-xs" href="/projects">{copy.backShelf}</Link></nav>
     {story.dates && <p className="board-kicker" data-project-date>{story.dates}</p>}
     <div className="bp-intro"><header><h1 className="display">{story.title}</h1><h2 className="title-lg">{story.promise}</h2><p className="lede">{intro}</p></header><figure><Picture src={story.previewImage} alt={story.previewAlt} size={story.previewSize} artwork={story.artwork} priority/>{story.caption&&<figcaption className="caption">{story.caption}</figcaption>}</figure></div>
     <section className="bp-example"><h2 className="board-kicker">{copy.builtLabel}</h2><ul>{built.map(x=><li key={x}>{x}</li>)}</ul></section>

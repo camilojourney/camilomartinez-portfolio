@@ -207,7 +207,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                                 y={padding.top + plotHeight + 20}
                                 textAnchor="middle"
                                 fill="rgb(var(--muted))"
-                                fontSize="12"
+                                fontSize="var(--type-chart)"
                             >
                                 {strain}
                             </text>
@@ -222,7 +222,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                                 y={padding.top + yScale(recovery) + 4}
                                 textAnchor="middle"
                                 fill="rgb(var(--muted))"
-                                fontSize="12"
+                                fontSize="var(--type-chart)"
                             >
                                 {recovery}%
                             </text>
@@ -274,7 +274,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                         y={chartHeight - 10}
                         textAnchor="middle"
                         fill="rgb(var(--muted))"
-                        fontSize="14"
+                        fontSize="var(--type-chart)"
                         fontWeight="300"
                     >
                         Strain Score
@@ -284,7 +284,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                         y={padding.top + plotHeight / 2}
                         textAnchor="middle"
                         fill="rgb(var(--muted))"
-                        fontSize="14"
+                        fontSize="var(--type-chart)"
                         fontWeight="300"
                         transform={`rotate(-90, 20, ${padding.top + plotHeight / 2})`}
                     >

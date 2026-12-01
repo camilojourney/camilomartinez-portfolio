@@ -43,10 +43,10 @@ export function AstoriaStats({ runs }: { runs: ExperimentRun[] }) {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={weeklyData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
-                <XAxis dataKey="week" stroke="rgb(var(--muted))" fontSize={12} />
+                <XAxis dataKey="week" stroke="rgb(var(--muted))" fontSize="var(--type-chart)" />
                 <YAxis
                   stroke="rgb(var(--muted))"
-                  fontSize={12}
+                  fontSize="var(--type-chart)"
                   label={{ value: 'Miles', angle: -90, position: 'insideLeft', style: { textAnchor: 'middle', fill: 'rgb(var(--muted))' } }}
                 />
                 <Tooltip {...tooltipStyle} formatter={(value) => [`${value} miles`, 'Distance']} labelFormatter={(label) => `Week of ${label}`} />
@@ -70,10 +70,10 @@ export function AstoriaStats({ runs }: { runs: ExperimentRun[] }) {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={paceData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
-                <XAxis dataKey="date" stroke="rgb(var(--muted))" fontSize={12} />
+                <XAxis dataKey="date" stroke="rgb(var(--muted))" fontSize="var(--type-chart)" />
                 <YAxis
                   stroke="rgb(var(--muted))"
-                  fontSize={12}
+                  fontSize="var(--type-chart)"
                   domain={['dataMin - 0.5', 'dataMax + 0.5']}
                   tickFormatter={(value: number) => value.toFixed(1)}
                   label={{ value: 'min/km', angle: -90, position: 'insideLeft', style: { textAnchor: 'middle', fill: 'rgb(var(--muted))' } }}

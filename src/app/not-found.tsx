@@ -16,7 +16,7 @@ export default function NotFound() {
   return (
     <PageShell maxWidth="full">
       <div className="rise-in py-10 text-center md:py-16">
-        <p className="font-serif text-[clamp(5rem,16vw,10rem)] leading-none text-line" aria-hidden>
+        <p className="font-serif text-display leading-none text-line" aria-hidden>
           404
         </p>
         <h1 className="title-lg mx-auto mt-4 w-fit max-w-full">This page failed its evaluation</h1>

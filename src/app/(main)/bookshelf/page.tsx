@@ -148,7 +148,7 @@ export default function BookshelfPage() {
             </div>
             <div className="md:col-span-8">
               <p className="body-muted">{book.description}</p>
-              <p className="mt-3 text-[0.9375rem] text-ink">
+              <p className="mt-3 text-sm text-ink">
                 <span className="font-semibold">Why it matters.</span> {book.why}
               </p>
             </div>

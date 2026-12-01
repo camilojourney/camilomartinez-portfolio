@@ -42,7 +42,7 @@ export function BlogIndex({ topic }: { topic?: string }) {
           {topics.length > 0 && (
             <nav
               aria-label="Filter posts by topic"
-              className="flex flex-wrap items-center gap-x-5 gap-y-1 border-y border-line py-2 text-[0.9375rem] md:py-4 lg:border-t-0"
+              className="flex flex-wrap items-center gap-x-5 gap-y-1 border-y border-line py-2 text-sm md:py-4 lg:border-t-0"
             >
               <span className="text-xs uppercase tracking-wide text-muted">Topics</span>
               {choices.map((choice) => (

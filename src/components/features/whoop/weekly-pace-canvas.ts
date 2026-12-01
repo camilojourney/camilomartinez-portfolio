@@ -69,9 +69,11 @@ function palette(): Palette {
     return { tok, ink: tok('ink'), muted: tok('muted'), line: tok('line'), strong: tok('line-strong'), surface: tok('surface'), warn: tok('warn'), accent: tok('accent'), live: tok('live') };
 }
 
-export function monoFont(size: number, weight?: number): string {
-    const family = getComputedStyle(document.documentElement).getPropertyValue('--font-geist-mono').trim();
-    return `${weight ? weight + ' ' : ''}${size}px ${family ? family + ', ' : ''}ui-monospace, SFMono-Regular, Menlo, monospace`;
+export function monoFont(weight = 400, step: 'chart' | 'caption' = 'chart'): string {
+    const styles = getComputedStyle(document.documentElement);
+    const size = styles.getPropertyValue(`--type-${step}`).trim();
+    const family = styles.getPropertyValue('--font-geist-mono').trim();
+    return `${weight} ${size} ${family ? family + ', ' : ''}ui-monospace, SFMono-Regular, Menlo, monospace`;
 }
 
 /** Sizes the canvas for the screen's pixel density and returns a cleared context in CSS pixels. */
@@ -120,7 +122,7 @@ function drawYearStart(frame: Frame, index: number, year: number) {
     const yearX = LEFT + index * step + (index > 0 ? 4 : 0);
     if (pin && yearX <= pin + LEFT + 40) return;
     ctx.fillStyle = c.ink;
-    ctx.font = monoFont(12, 600);
+    ctx.font = monoFont(600);
     ctx.textAlign = 'left';
     ctx.fillText(String(year), yearX, height - 8);
     ctx.textAlign = 'center';
@@ -148,7 +150,7 @@ function drawTimeAxis(frame: Frame) {
         const roomy = prevMonth !== -1 || (following !== undefined && new Date(utc(following.start)).getUTCMonth() === month);
         if (roomy && month % every === 0 && (!pin || x(index) - 13 > pin + LEFT)) {
             ctx.fillStyle = c.muted;
-            ctx.font = monoFont(12);
+            ctx.font = monoFont();
             ctx.fillText(MONTHS[month]!, x(index), TOP + plotH + 18);
         }
         prevMonth = month;
@@ -287,7 +289,7 @@ function drawNextWeek(frame: Frame) {
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(bx + 3, y(next.avg)); ctx.lineTo(bx + nextW - 3, y(next.avg)); ctx.stroke();
     ctx.fillStyle = c.live;
-    ctx.font = monoFont(11, 700);
+    ctx.font = monoFont(700);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
     ctx.fillText('Next', bx + nextW, yTop - 6);
@@ -373,7 +375,7 @@ function drawReferenceLabel(frame: Frame) {
     if (!referenceInRange(frame)) return;
     const { ctx, c, view, width, plotH, x, y } = frame;
     const text = '12 \u00b7 personal reference';
-    ctx.font = monoFont(12.5, 700);
+    ctx.font = monoFont(700);
     const tw = ctx.measureText(text).width + 14, th = 20;
     const ry = Math.round(y(REFERENCE));
     const marks = view.weeks.flatMap((week, index): Point[] => {
@@ -405,12 +407,12 @@ function drawPinnedScale(frame: Frame) {
         ctx.fillRect(pin, 0, LEFT - 2, height);
         const edge = view.weeks[Math.min(view.weeks.length - 1, Math.floor(pin / step))]!;
         ctx.fillStyle = c.ink;
-        ctx.font = monoFont(12, 600);
+        ctx.font = monoFont(600);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.fillText(String(weekYear(view.all, edge)), pin + LEFT, height - 8);
     }
-    ctx.font = monoFont(12);
+    ctx.font = monoFont();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
     ctx.fillStyle = c.muted;

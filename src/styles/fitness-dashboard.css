@@ -36,8 +36,8 @@
 }
 
 .fd-page section h2.title-lg {
-  font-size: clamp(1.625rem, 2.8vw, 2.25rem);
-  line-height: 1.1;
+  font-size: var(--type-subheading);
+  line-height: var(--leading-heading);
 }
 
 @media (min-width: 768px) {
@@ -127,7 +127,7 @@
   border-radius: 999px;
   background: rgb(var(--surface));
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--type-caption);
   font-weight: 500;
   color: rgb(var(--muted));
   cursor: pointer;
@@ -154,8 +154,8 @@
   height: 1.1rem;
   border: 1px solid rgb(var(--line-strong));
   border-radius: 999px;
-  font-size: 0.75rem;
-  line-height: 1;
+  font-size: var(--type-caption);
+  line-height: var(--leading-display);
   color: rgb(var(--ink));
 }
 
@@ -192,8 +192,8 @@
   border-radius: 0.75rem;
   background: rgb(var(--surface));
   box-shadow: 0 14px 36px rgb(0 0 0 / 0.14);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  font-size: var(--type-small);
+  line-height: var(--leading-body);
   color: rgb(var(--muted));
   text-align: left;
 }
@@ -215,7 +215,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page .fd-method-guide-poptitle {
   margin: 0;
   font-family: var(--font-sans), Inter, system-ui, sans-serif;
-  font-size: 0.9375rem;
+  font-size: var(--type-body);
   font-weight: 600;
   color: rgb(var(--ink));
 }
@@ -233,8 +233,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   background: transparent;
   color: rgb(var(--muted));
   font: inherit;
-  font-size: 1rem;
-  line-height: 1;
+  font-size: var(--type-body);
+  line-height: var(--leading-display);
   cursor: pointer;
 }
 
@@ -272,7 +272,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-method-guide-body dt {
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
+  font-size: var(--type-caption);
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -288,7 +288,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   margin: 0;
   padding-top: 0.6rem;
   border-top: 1px solid rgb(var(--line));
-  font-size: 0.8125rem;
+  font-size: var(--type-caption);
   color: rgb(var(--muted));
 }
 
@@ -300,8 +300,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   .fd-page .fd-method-guide-body {
     top: calc(100% + 0.35rem);
     padding: 0.65rem 0.9rem;
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    font-size: var(--type-caption);
+    line-height: var(--leading-compact);
   }
 
   .fd-page .fd-method-guide-pophead {
@@ -316,7 +316,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
   .fd-page .fd-method-guide-body p {
     padding-top: 0.4rem;
-    font-size: 0.75rem;
+    font-size: var(--type-caption);
   }
 }
 
@@ -366,9 +366,9 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page .fd-method-label {
   margin: 0;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
+  font-size: var(--type-caption);
   font-weight: 500;
-  line-height: 1.35;
+  line-height: var(--leading-compact);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgb(var(--muted));
@@ -382,9 +382,9 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page #conn-title-2 {
   margin: 0;
   font-family: var(--font-sans), Inter, system-ui, sans-serif;
-  font-size: 1.125rem;
+  font-size: var(--type-lead);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--leading-compact);
   letter-spacing: -0.01em;
   text-align: left;
   color: rgb(var(--ink));
@@ -393,8 +393,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page .fd-card-takeaway {
   margin: 0.2rem 0 0;
   max-width: none;
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
   color: rgb(var(--muted));
 }
 
@@ -408,8 +408,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   margin: 0.15rem 0 0;
   max-width: none;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
-  line-height: 1.45;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
   color: rgb(var(--muted));
   font-variant-numeric: tabular-nums;
 }
@@ -466,7 +466,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   background: rgb(var(--surface-2));
   color: rgb(var(--muted));
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
+  font-size: var(--type-caption);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -527,7 +527,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-weekly-links {
   margin: 0.5rem 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--type-caption);
   color: rgb(var(--muted));
   text-align: center;
 }
@@ -540,8 +540,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-def-line {
   margin: 0.35rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: var(--type-small);
+  line-height: var(--leading-compact);
   color: rgb(var(--muted));
 }
 
@@ -575,7 +575,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   background: transparent;
   color: rgb(var(--muted));
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8125rem;
+  font-size: var(--type-caption);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -659,9 +659,9 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-kpi-val {
   font-family: var(--font-serif), 'Iowan Old Style', Georgia, serif;
-  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+  font-size: var(--type-subheading);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: var(--leading-heading);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--ink));
 }
@@ -669,7 +669,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page .fd-kpi-lbl {
   margin-top: 0.25rem;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.72rem;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -679,7 +679,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page .fd-kpi-sub {
   margin-top: 0.15rem;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.72rem;
+  font-size: var(--type-caption);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--muted));
 }
@@ -737,7 +737,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   display: flex;
   gap: 2px;
   margin: 0 0 0.5rem 3.25rem;
-  font-size: 0.75rem;
+  font-size: var(--type-caption);
   line-height: 1rem;
   color: rgb(var(--muted));
 }
@@ -770,7 +770,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   padding: 2px 6px;
   border-right: 1px solid rgb(var(--line));
   background: rgb(var(--surface));
-  font-size: 0.75rem;
+  font-size: var(--type-caption);
   font-weight: 500;
   line-height: 1rem;
   color: rgb(var(--ink));
@@ -839,7 +839,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   border-radius: 0.5rem;
   background: transparent;
   color: rgb(var(--ink));
-  font-size: 0.875rem;
+  font-size: var(--type-small);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -869,7 +869,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page .fd-compare-switch legend {
   margin-bottom: 0.35rem;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.72rem;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -889,7 +889,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   border-top: 1px solid rgb(var(--line));
   list-style: none;
   color: rgb(var(--ink));
-  font-size: 0.8125rem;
+  font-size: var(--type-caption);
 }
 
 .fd-page .fd-compare-legend li {
@@ -985,7 +985,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-conclusions-kicker {
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--type-caption);
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -994,8 +994,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-conclusions-body {
   margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
   color: rgb(var(--muted));
 }
 
@@ -1008,8 +1008,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   margin: 1rem 0 0;
   padding: 0.85rem 0 0;
   border-top: 1px solid rgb(var(--line));
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
   color: rgb(var(--ink));
 }
 
@@ -1079,8 +1079,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   border-radius: var(--radius);
   background: rgb(var(--surface-2));
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
-  line-height: 1.45;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
   color: rgb(var(--muted));
   font-variant-numeric: tabular-nums;
 }
@@ -1137,7 +1137,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 }
 
 .fd-page .fd-extra-findings .svg-zone-label {
-  font-family: var(--font-sans), Inter, system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: rgb(var(--live));
+  font-family: var(--font-sans), Inter, system-ui, sans-serif; font-size: var(--type-chart); font-weight: 600; fill: rgb(var(--live));
 }
 
 .fd-page .fd-extra-findings .svg-ref-line {
@@ -1145,19 +1145,19 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 }
 
 .fd-page .fd-extra-findings .svg-ref-label {
-  font-family: var(--font-sans), Inter, system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: rgb(var(--warn)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 4px; stroke-linejoin: round;
+  font-family: var(--font-sans), Inter, system-ui, sans-serif; font-size: var(--type-chart); font-weight: 600; fill: rgb(var(--warn)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 4px; stroke-linejoin: round;
 }
 
 .fd-page .fd-extra-findings .chart .v {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; fill: rgb(var(--ink)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 4px; stroke-linejoin: round;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--type-chart); font-weight: 600; fill: rgb(var(--ink)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 4px; stroke-linejoin: round;
 }
 
 .fd-page .fd-extra-findings .chart .l {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; fill: rgb(var(--muted));
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--type-chart); font-weight: 400; fill: rgb(var(--muted));
 }
 
 .fd-page .fd-extra-findings .chart .l-sm {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 500; fill: rgb(var(--muted)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 3.5px; stroke-linejoin: round;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--type-chart); font-weight: 500; fill: rgb(var(--muted)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 3.5px; stroke-linejoin: round;
 }
 
 .fd-page .fd-extra-findings .svg-dot-danger-soft {
@@ -1195,8 +1195,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page .fd-extra-findings .conn-finding {
   margin: 0.5rem 0 0;
   max-width: none;
-  font-size: 0.9375rem;
-  line-height: 1.58;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
   color: rgb(var(--muted));
 }
 
@@ -1237,8 +1237,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-extra-findings .conn-panel-title {
   margin: 0.2rem 0 0.55rem;
-  font-size: 0.84rem;
-  line-height: 1.4;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
   color: rgb(var(--muted));
 }
 
@@ -1248,8 +1248,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   align-items: center;
   gap: 0.35rem 1rem;
   margin: 0.6rem 0 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
   color: rgb(var(--muted));
 }
 
@@ -1284,7 +1284,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   margin: 0.55rem 0 0;
   min-height: 1.35em;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--type-caption);
   color: rgb(var(--muted));
   font-variant-numeric: tabular-nums;
 }
@@ -1299,7 +1299,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   gap: 0.45rem;
   min-height: 44px;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--type-caption);
   font-weight: 500;
   color: rgb(var(--muted));
   cursor: pointer;
@@ -1318,8 +1318,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   height: 1.15rem;
   border: 1px solid rgb(var(--line-strong));
   border-radius: 4px;
-  font-size: 0.75rem;
-  line-height: 1;
+  font-size: var(--type-caption);
+  line-height: var(--leading-display);
   color: rgb(var(--ink));
 }
 
@@ -1334,8 +1334,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 .fd-page .fd-extra-findings .conn-caveat {
   margin: 0.35rem 0 0;
   max-width: none;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
   color: rgb(var(--muted));
 }
 
@@ -1445,7 +1445,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-donut-kicker {
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.6875rem;
+  font-size: var(--type-caption);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1454,9 +1454,9 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-donut-val {
   font-family: var(--font-serif), 'Iowan Old Style', Georgia, serif;
-  font-size: 2.15rem;
+  font-size: var(--type-heading);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: var(--leading-display);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--ink));
   margin: 0.1rem 0;
@@ -1571,8 +1571,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
 
 .fd-page .fd-weekly-methods p {
   margin: 0.35rem 0 0;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
   color: rgb(var(--muted));
 }
 
@@ -1595,7 +1595,7 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   }
 
   .fd-page .fd-weekly-legend .text-sm {
-    font-size: clamp(0.75rem, 1.56cqw, 0.875rem);
+    font-size: var(--type-chart);
   }
 }
 
@@ -1626,10 +1626,10 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   background: rgb(var(--surface));
   color: rgb(var(--live));
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 12px;
+  font-size: var(--type-caption);
   font-style: italic;
   font-weight: 700;
-  line-height: 1;
+  line-height: var(--leading-display);
   transition: background-color 150ms ease, color 150ms ease;
 }
 
@@ -1665,8 +1665,8 @@ html[data-theme='dark'] .fd-page .fd-method-guide-body {
   border-radius: 0.6rem;
   background: rgb(var(--surface));
   box-shadow: 0 14px 36px rgb(0 0 0 / 0.14);
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
   color: rgb(var(--muted));
   text-align: left;
   white-space: normal;
@@ -1682,8 +1682,8 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
   margin: 0.85rem 0 0.25rem;
   padding-top: 0.85rem;
   border-top: 1px solid rgb(var(--line));
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
   color: rgb(var(--muted));
 }
 
@@ -1702,7 +1702,7 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
   margin: 0.35rem 0 0;
   padding-top: 3px;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px;
+  font-size: var(--type-caption);
   line-height: 19px;
   color: rgb(var(--muted));
   text-align: center;
@@ -1712,8 +1712,8 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
   min-height: 1.35em;
   margin: 0.45rem 0 0;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
-  line-height: 1.45;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
   color: rgb(var(--muted));
   text-align: center;
 }
@@ -1769,21 +1769,21 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
   justify-content: center;
   gap: 6px;
   height: 28px;
-  font-size: 14px;
+  font-size: var(--type-small);
   color: rgb(var(--muted));
   white-space: nowrap;
 }
 
 .fd-page .fd-weekly-stat dd {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--type-caption);
   line-height: 26px;
   color: rgb(var(--muted));
   white-space: nowrap;
 }
 
 .fd-page .fd-weekly-stat dt + dd {
-  font-size: 20px;
+  font-size: var(--type-lead);
   font-weight: 600;
   line-height: 20px;
   color: rgb(var(--ink));
@@ -1794,7 +1794,7 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
 }
 
 .fd-page .fd-weekly-stat dd[data-next="none"] {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 
 /* Scatter charts: the points are painted on a canvas laid over the axes */
@@ -1829,7 +1829,7 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
   margin: 0.35rem auto 0;
   border-top: 1px solid rgb(var(--line));
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 22px;
   color: rgb(var(--muted));
 }
@@ -1840,14 +1840,14 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
 
 .fd-page .fd-live-stats p:first-child {
   padding-top: 7px;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: rgb(var(--ink));
 }
 
 .fd-page .fd-live-note {
   max-width: 35rem;
   margin: 0.5rem auto 0;
-  font-size: 0.8125rem;
+  font-size: var(--type-caption);
   color: rgb(var(--muted));
 }
 
@@ -1862,7 +1862,7 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
   border-radius: 8px;
   background: rgb(var(--surface-2));
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   color: rgb(var(--muted));
   font-variant-numeric: tabular-nums;
 }
@@ -1885,7 +1885,7 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
 
 .fd-page .fd-fit-table thead th {
   height: 30px;
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 
 /* A hairline above each row, inset from both edges of the box. */
@@ -1916,7 +1916,7 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
 .fd-page .fd-fit-list-head {
   margin: 0;
   padding-left: 12px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 30px;
 }
 
@@ -1932,7 +1932,7 @@ html[data-theme='dark'] .fd-page .fd-info-tip {
 
 .fd-page .fd-fit-list dd {
   margin: 0;
-  font-size: 10.5px;
+  font-size: var(--type-caption);
   white-space: pre;
 }
 

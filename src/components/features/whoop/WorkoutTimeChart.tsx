@@ -241,7 +241,7 @@ const WorkoutTimeChart: React.FC<WorkoutTimeChartProps> = ({ data, goalTime }) =
                 textAnchor="end" 
                 dominantBaseline="middle" 
                 fill="rgb(var(--muted))"
-                fontSize="12"
+                fontSize="var(--type-chart)"
                 className="font-medium"
               >
                 {formatTime(time)}
@@ -268,7 +268,7 @@ const WorkoutTimeChart: React.FC<WorkoutTimeChartProps> = ({ data, goalTime }) =
             y={height - padding.bottom + 20} 
             textAnchor="middle" 
             fill="rgb(var(--muted))"
-            fontSize="14"
+            fontSize="var(--type-chart)"
           >
             {month}
           </text>

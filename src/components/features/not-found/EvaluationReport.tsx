@@ -19,7 +19,7 @@ export default function EvaluationReport({ children }: { children: React.ReactNo
 
   return (
     <>
-      <div role="group" aria-label="Evaluation report" className="mx-auto mt-6 w-full max-w-md rounded-lg border border-line bg-surface text-left font-mono text-[0.8125rem]">
+      <div role="group" aria-label="Evaluation report" className="mx-auto mt-6 w-full max-w-md rounded-lg border border-line bg-surface text-left font-mono text-xs">
         <dl>
           {rows.map(([term, value]) => (
             <div key={term} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 border-b border-line px-3.5 py-2">

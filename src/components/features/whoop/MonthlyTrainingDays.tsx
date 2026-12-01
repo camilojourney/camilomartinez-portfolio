@@ -96,7 +96,7 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
                                 y={padding.top + yScale(days)}
                                 textAnchor="end"
                                 fill="rgb(var(--muted))"
-                                fontSize="12"
+                                fontSize="var(--type-chart)"
                                 dominantBaseline="middle"
                             >
                                 {days}
@@ -119,7 +119,7 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
                         y={chartHeight / 2}
                         textAnchor="middle"
                         fill="rgb(var(--muted))"
-                        fontSize="12"
+                        fontSize="var(--type-chart)"
                         fontWeight="300"
                         transform={`rotate(-90, 15, ${chartHeight / 2})`}
                     >
@@ -152,7 +152,7 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
                                         y={y - 5}
                                         textAnchor="middle"
                                         fill="rgb(var(--muted))"
-                                        fontSize="11"
+                                        fontSize="var(--type-chart)"
                                         fontWeight="500"
                                     >
                                         {monthData.trainingDays}
@@ -165,7 +165,7 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
                                     y={chartHeight - padding.bottom + 15}
                                     textAnchor="middle"
                                     fill="rgb(var(--muted))"
-                                    fontSize="12"
+                                    fontSize="var(--type-chart)"
                                 >
                                     {monthData.month}
                                 </text>

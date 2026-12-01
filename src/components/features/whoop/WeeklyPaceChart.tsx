@@ -9,7 +9,6 @@ import { nextWeekReadout, paceSummary, paceYears, weekReadout, weekYear, wrapRea
 type View = 'all' | number;
 
 const KEY_MOVES: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, Home: -Infinity, End: Infinity };
-const READOUT_FONT_PX = 12.5;
 const VIEW_NAME = (view: View) => view === 'all' ? 'all recorded weeks' : String(view);
 
 /** The weeks a view shows: every recorded week, or those of one year. */
@@ -232,7 +231,7 @@ function readoutLines(rows: string[][], width: number): ReadoutLine[] {
     if (width) probe ??= document.createElement('canvas').getContext('2d');
     const context = probe;
     if (!width || !context) return rows.map((parts, row) => ({ text: parts.join(' \u00b7 '), row }));
-    const fonts = [monoFont(READOUT_FONT_PX, 600), monoFont(READOUT_FONT_PX)];
+    const fonts = [monoFont(600, 'caption'), monoFont(400, 'caption')];
     return wrapReadout(rows, (text, row) => {
         context.font = fonts[Math.min(row, 1)]!;
         return context.measureText(text).width <= width - 8;

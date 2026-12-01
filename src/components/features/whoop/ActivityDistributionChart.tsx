@@ -163,7 +163,7 @@ export function ActivityDistributionChart({ months }: { months: TrainingMonth[] 
 
                             {[0, maxHours / 4, maxHours / 2, maxHours * 3 / 4, maxHours].map((hours, i) => (
                                 <g key={i}>
-                                    <text x={padding.left - 10} y={padding.top + yScale(hours)} textAnchor="end" fill="rgb(var(--muted))" fontSize="12" dominantBaseline="middle">
+                                    <text x={padding.left - 10} y={padding.top + yScale(hours)} textAnchor="end" fill="rgb(var(--muted))" fontSize="var(--type-chart)" dominantBaseline="middle">
                                         {Math.round(hours)}h
                                     </text>
                                     <line x1={padding.left - 5} y1={padding.top + yScale(hours)} x2={padding.left} y2={padding.top + yScale(hours)} stroke="rgb(var(--muted))" strokeWidth="1" />
@@ -171,12 +171,12 @@ export function ActivityDistributionChart({ months }: { months: TrainingMonth[] 
                             ))}
 
                             {visibleMonthlyData.map((month, i) => (
-                                <text key={i} x={padding.left + i * barGroupWidth + barGroupWidth / 2} y={barChartHeight - padding.bottom + 20} textAnchor="middle" fill="rgb(var(--muted))" fontSize="12">
+                                <text key={i} x={padding.left + i * barGroupWidth + barGroupWidth / 2} y={barChartHeight - padding.bottom + 20} textAnchor="middle" fill="rgb(var(--muted))" fontSize="var(--type-chart)">
                                     {month.name}
                                 </text>
                             ))}
 
-                            <text x={20} y={barChartHeight / 2} textAnchor="middle" fill="rgb(var(--muted))" fontSize="14" fontWeight="300" transform={`rotate(-90, 20, ${barChartHeight / 2})`}>
+                            <text x={20} y={barChartHeight / 2} textAnchor="middle" fill="rgb(var(--muted))" fontSize="var(--type-chart)" fontWeight="300" transform={`rotate(-90, 20, ${barChartHeight / 2})`}>
                                 Hours
                             </text>
 

@@ -132,8 +132,8 @@ export default function AboutPage() {
                                 <li key={item.title} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-4 py-4">
                                     <span className="pt-0.5 text-sm font-medium tabular-nums text-muted">{item.year}</span>
                                     <div>
-                                        <h3 className="title-sm text-base">{item.title}</h3>
-                                        <p className="body-muted mt-1 text-sm">{item.description}</p>
+                                        <h3 className="title-sm">{item.title}</h3>
+                                        <p className="body-muted mt-1">{item.description}</p>
                                     </div>
                                 </li>
                             ))}
@@ -160,7 +160,7 @@ export default function AboutPage() {
                     {values.map((v) => (
                         <div key={v.title}>
                             <h3 className="title-sm">{v.title}</h3>
-                            <p className="body-muted mt-2 text-[0.9375rem]">{v.desc}</p>
+                            <p className="body-muted mt-2">{v.desc}</p>
                         </div>
                     ))}
                 </div>

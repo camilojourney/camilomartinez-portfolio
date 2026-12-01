@@ -111,7 +111,7 @@ export default async function Blog({ params }: PageProps) {
         All posts
       </Link>
       <header className="rise-in mb-10 mt-6 border-b border-line pb-8">
-        <h1 className="display text-[clamp(2.25rem,5vw,3.75rem)]">{post.metadata.title}</h1>
+        <h1 className="display">{post.metadata.title}</h1>
         <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
           <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
           <span aria-hidden>·</span>

@@ -41,8 +41,8 @@ export default function ConnectCard({
           className="mx-auto mb-4 h-22 w-22 rounded-full border border-line object-cover"
         />
         <p className="caption mb-2">Quick connect</p>
-        <Heading id={headingId} className="font-serif text-4xl text-ink">{SITE_NAME}</Heading>
-        <p className="body-muted mx-auto mt-3 max-w-xs text-sm">
+        <Heading id={headingId} className={Heading === 'h1' ? 'display' : 'title-lg'}>{SITE_NAME}</Heading>
+        <p className="body-muted mx-auto mt-3 max-w-xs">
           {IDENTITY}
         </p>
       </div>
@@ -76,7 +76,7 @@ export default function ConnectCard({
                 </span>
                 <span className="min-w-0 text-left">
                   <span className="block text-base font-semibold leading-tight">{label}</span>
-                  <span className={`mt-1 block truncate text-sm ${save ? 'opacity-70' : 'text-muted'}`}>{detail}</span>
+                  <span className={`mt-1 block break-words text-sm ${save ? 'opacity-70' : 'text-muted'}`}>{detail}</span>
                 </span>
               </span>
               <ActionIcon className="h-5 w-5 shrink-0 opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />

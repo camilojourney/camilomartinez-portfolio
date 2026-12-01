@@ -36,7 +36,7 @@ export function BlogPosts({ posts }: { posts: readonly BlogPost[] }) {
               </Link>
             </h2>
             {post.metadata.summary && (
-              <p className="body-muted mt-2 line-clamp-2 text-[0.9375rem]">{post.metadata.summary}</p>
+              <p className="body-muted mt-2 line-clamp-2">{post.metadata.summary}</p>
             )}
           </div>
         </article>
