@@ -15,8 +15,10 @@ pnpm exec tsx scripts/chat-eval/cli.ts validate /path/to/private/cases.json
 ```
 
 The draft uses the current public profile and project catalog. It is **not** an approved
-golden set. Review the questions, ideal answers, alternative required phrases, forbidden
-phrases, and references. A stale source, missing required recruiter question, duplicate ID,
+golden set. Approved normal questions start with their expected answers and mechanical
+fact anchors; the case page groups them so the owner can approve the whole sheet at once
+or edit individual cases. Review the questions, ideal answers, alternative required
+phrases, forbidden phrases, and references. A stale source, missing required recruiter question, duplicate ID,
 or invalid sheet blocks execution. After profile changes, generate a new draft into a new
 file or deliberately migrate the reviewed cases. Do not edit a sheet used for a previous
 run. The run stores the sheet and prompt SHA-256 digests.
@@ -58,8 +60,10 @@ retry an interrupted run.
 judgment, and semantic outcomes. Code checks explicit phrase and length requirements;
 an absent code failure does not establish correctness. `judge.ts` defines a fixed rubric,
 validates judge JSON, and compares separate owner and judge grades. Judge outputs cannot
-apply edits. The initial owner and Claude grades must be independent. Unreadable,
-missing or disagreeing grades remain visible.
+apply edits. The initial owner and Claude grades must be independent. The owner grades a reproducible
+mixed sample of up to 15 cases requiring semantic judgment, while Claude grades all of
+them. The `spot` review command selects five on subsequent runs. Unreadable, missing or
+disagreeing grades remain visible.
 
 Create the local case and grading pages with the following commands, using private
 paths outside the repository. Open each generated HTML file with `npx -y lavish-axi`.

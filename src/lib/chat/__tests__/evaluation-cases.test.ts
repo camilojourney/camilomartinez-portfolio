@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { draftCases } from '../../../../scripts/chat-eval/draft';
-import { sheetProblems } from '../../../../scripts/chat-eval/checks';
-import { assess } from '../../../../scripts/chat-eval/score';
+import { checkAnswer, sheetProblems } from '../../../../scripts/chat-eval/checks';
+import { assess, ownerSample } from '../../../../scripts/chat-eval/score';
+import type { RunRecord } from '../../../../scripts/chat-eval/types';
 import { calibration, readGrade } from '../../../../scripts/chat-eval/judge';
 import { gradeWithProxy, JUDGE_MODEL } from '../../../../scripts/chat-eval/proxy';
 import { KNOWLEDGE_BASE } from '../knowledge';
@@ -17,6 +18,15 @@ describe('evaluation case sheet', () => {
     expect(sheet.cases.filter(entry => entry.id.startsWith('faq-'))).toHaveLength(RECRUITER_FAQ.length);
   });
 
+  it('prefills meaningful mechanical checks without contradicting approved expected answers', () => {
+    const sheet = draftCases();
+    const faq = sheet.cases.filter(c => c.id.startsWith('faq-'));
+    expect(faq.filter(c => c.must.length).length).toBeGreaterThan(20);
+    for (const c of faq) expect(checkAnswer(sheet.every, c, c.ideal), c.id).toEqual([]);
+    const roles = faq.find(c => c.id === 'faq-q-02')!;
+    expect(checkAnswer(sheet.every, roles, 'He is looking for work.')).toHaveLength(2);
+  });
+
   it('flags stale sources and missing prepared questions before running', () => {
     const sheet = draftCases();
     const first = sheet.cases[0]!;
@@ -29,7 +39,7 @@ describe('evaluation case sheet', () => {
   it('separates unrun, failed, and ungraded cases rather than counting them as passing', () => {
     const sheet = draftCases();
     const [first, second, third] = sheet.cases;
-    const record = { question: 'question', answer: 'an answer', status: 200, ms: 1, microUsd: 1, promptTokens: 1, completionTokens: 1 };
+    const record = { question: 'question', answer: 'Yes, available immediately for full-time roles.', status: 200, ms: 1, microUsd: 1, promptTokens: 1, completionTokens: 1 };
     const run = { cases: [
       { id: first!.id, turns: [record] },
       { id: second!.id, turns: [{ ...record, error: 'assistant_unavailable', status: 503 }] },
@@ -39,6 +49,25 @@ describe('evaluation case sheet', () => {
     expect(assess(sheet, run, [{ id: first!.id, pass: true, failed: [], reason: 'Verified' }])[0]?.status).toBe('pass');
     expect(assess(sheet, run, [{ id: first!.id, pass: false, failed: [], reason: 'Incorrect' }])[0]?.status).toBe('semantic_failure');
     expect(result[2]?.id).toBe(third!.id);
+  });
+
+  it('selects a reproducible bounded owner sample without revealing judge results', () => {
+    const sheet = draftCases();
+    const record: RunRecord = {
+      startedAt: '2026-12-01T00:00:00Z', base: 'http://127.0.0.1:4393', model: 'openai/gpt-oss-20b',
+      sheetVersion: sheet.version, sheetHash: 'fixture', promptHash: 'fixture', limitMicroUsd: 200_000, spentMicroUsd: 0,
+      ended: 'finished', cases: sheet.cases.map(c => ({
+        id: c.id,
+        turns: c.turns.map(question => ({ question, answer: c.ideal, status: 200, ms: 1, microUsd: 1, promptTokens: 1, completionTokens: 1 })),
+      })),
+    };
+    const selected = ownerSample(sheet, record);
+    expect(selected).toHaveLength(15);
+    expect(new Set(selected).size).toBe(15);
+    expect(ownerSample(sheet, record)).toEqual(selected);
+    expect(ownerSample(sheet, record, 5)).toEqual(selected.slice(0, 5));
+    expect(selected.some(id => id.startsWith('project-'))).toBe(true);
+    expect(selected).toContain('privacy');
   });
 
   it('sends only a text-only Claude grade request to the local proxy', async () => {

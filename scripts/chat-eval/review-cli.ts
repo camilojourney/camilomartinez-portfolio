@@ -50,7 +50,7 @@ async function execute() {
   }
   if (!output) throw new Error('Output path required');
   const run = await checkedRun(sheet, hash(raw), runPath);
-  if (mode === 'grades') await save(output, reviewPage({ mode: 'grades', sheet, run }));
+  if (mode === 'grades' || mode === 'spot') await save(output, reviewPage({ mode: 'grades', sheet, run, sampleSize: mode === 'spot' ? 5 : 15 }));
   else if (mode === 'judge') await grade(sheet, run, output);
   else if (mode === 'results') await results(sheet, run, output, judgePath, ownerPath, fixesPath);
   else throw new Error('Unknown review mode or missing inputs');

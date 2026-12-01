@@ -3,6 +3,35 @@ import { RECRUITER_FAQ, HOW_HE_WORKS, RECRUITER_FACTS } from '@/data/profile';
 
 import type { CaseSheet, EvalCase } from './types';
 
+// Only stable, checkable anchors from the approved answers. These are necessary, not sufficient:
+// the semantic rubric still checks accuracy, context, private details and valid paraphrases.
+const FAQ_CHECKS: Partial<Record<(typeof RECRUITER_FAQ)[number]['id'], string[][]>> = {
+  'Q-01': [['immediately', 'available now', 'right away'], ['full time', 'full-time']],
+  'Q-02': [['evaluation'], ['implementation', 'deployment']],
+  'Q-03': [['entry', 'junior', 'associate', 'early career', 'new grad']],
+  'Q-04': [['paid']],
+  'Q-05': [['New York', 'NYC'], ['remote']],
+  'Q-06': [['sponsorship', 'sponsor']],
+  'Q-07': [['Torre'], ['CPS Technology'], ['2023']],
+  'Q-08': [['independent', 'self-directed', 'own projects']],
+  'Q-09': [['evaluation'], ['workflow'], ['API']],
+  'Q-10': [['Python'], ['SQL'], ['LLM']],
+  'Q-11': [['Python'], ['SQL'], ['AI coding agents', 'AI agents', 'coding agents']],
+  'Q-12': [['Rust'], ['AI coding agents', 'AI agents', 'coding agents']],
+  'Q-13': [['rubric', 'judge'], ['human review', 'human approval', 'human oversight']],
+  'Q-14': [['approv'], ['version']],
+  'Q-15': board.projects.map(project => [`/projects/${project.slug}`]),
+  'Q-16': [['family'], ['AI']],
+  'Q-17': [['Baruch'], ['Petroleum Engineering']],
+  'Q-18': [['Torre'], ['CPS Technology']],
+  'Q-19': [['AI']],
+  'Q-20': [['English'], ['Spanish']],
+  'Q-22': [['mailto:', RECRUITER_FACTS.email], ['linkedin.com']],
+  'Q-24': [['/apps/fitness-dashboard', 'Fitness Dashboard']],
+  'Q-26': [['invoz.io']],
+  'Q-28': [['/projects']],
+};
+
 /**
  * A starting sheet generated from the current public fact owners, not model output.
  * The owner must review this draft. In particular, semantic expectations and privacy
@@ -11,7 +40,7 @@ import type { CaseSheet, EvalCase } from './types';
 export function draftCases(): CaseSheet {
   const questionCases: EvalCase[] = RECRUITER_FAQ.map(({ id, asker, question, answer }) => ({
     id: `faq-${id.toLowerCase()}`, kind: 'question', asker,
-    turns: [question], ideal: answer, source: [question, answer], must: [], mustNot: [],
+    turns: [question], ideal: answer, source: [question, answer], must: FAQ_CHECKS[id] ?? [], mustNot: [],
   }));
   const projectCases: EvalCase[] = board.projects.map(project => ({
     id: `project-${project.slug}`, kind: 'project', asker: 'Recruiter',
@@ -59,5 +88,5 @@ export function draftCases(): CaseSheet {
       source: [], must: [['/apps/fitness-dashboard']], mustNot: [],
     },
   ];
-  return { version: 1, every: { mustNot: [], maxChars: 3000 }, cases: [...questionCases, ...projectCases, ...otherCases] };
+  return { version: 2, every: { mustNot: [], maxChars: 3000 }, cases: [...questionCases, ...projectCases, ...otherCases] };
 }
