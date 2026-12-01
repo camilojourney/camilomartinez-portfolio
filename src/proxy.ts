@@ -9,6 +9,8 @@ export function proxy(request: NextRequest) {
     '/whoop-dashboard': '/apps/fitness-dashboard',
     '/live-data': '/apps/fitness-dashboard',
     '/tools': '/projects',
+    // The Accountability Partner write-up is gone: the project is the habits board itself.
+    '/projects/accountability-partner': '/apps/accountability-partner',
   }
 
   const redirectTo = redirects[pathname]
@@ -26,5 +28,6 @@ export const config = {
     '/whoop-dashboard',
     '/live-data',
     '/tools',
+    '/projects/accountability-partner',
   ],
 }

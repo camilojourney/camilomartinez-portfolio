@@ -1,4 +1,5 @@
 import PageShell from '@/components/shared/page-shell'
+import { EMAIL } from '@/lib/site'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -141,7 +142,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <p>
               Camilo Martinez<br />
-              Email: contact@camilomartinez.co<br />
+              Email: {EMAIL}<br />
               Website: camilomartinez.co
             </p>
           </section>

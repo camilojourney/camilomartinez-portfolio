@@ -112,3 +112,22 @@ test('the standalone Connect card still stands alone behind its QR code', async 
   await expect(page.getByRole('contentinfo')).toBeHidden();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('the legal pages give the one contact address', async ({ page }) => {
+  for (const route of ['/privacy-policy', '/terms-of-service']) {
+    await page.goto(route);
+    await expect(page.locator('main'), route).toContainText('juancamilomabe@gmail.com');
+    await expect(page.locator('main'), route).not.toContainText('@camilomartinez.co');
+  }
+});
+
+test('the owner sign-in and its error page are kept out of search results and off every page', async ({ page }) => {
+  for (const hidden of ['/signin', '/auth/error']) {
+    await page.goto(hidden);
+    await expect(page.locator('meta[name="robots"]'), hidden).toHaveAttribute('content', /noindex/);
+  }
+  for (const route of ['/', '/projects', '/about', '/contact', '/apps/fitness-dashboard']) {
+    await page.goto(route);
+    await expect(page.locator('a[href^="/signin"], a[href^="/auth/"], a[href^="/api/auth/"]'), route).toHaveCount(0);
+  }
+});

@@ -19,7 +19,7 @@ describe('sitemap', () => {
   it('lists every project the Work page shows', async () => {
     const listed = await paths();
     for (const project of [...selectedProjects, ...otherProjects]) {
-      expect(listed).toContain(`/projects/${project.slug}`);
+      expect(listed).toContain(project.caseStudyHref);
     }
   });
 
@@ -39,6 +39,7 @@ describe('sitemap', () => {
       '/projects/ai-content-creator',
       '/projects/social-media-pipeline',
       '/projects/rag-system',
+      '/projects/accountability-partner',
     ]) {
       expect(listed).not.toContain(gone);
     }

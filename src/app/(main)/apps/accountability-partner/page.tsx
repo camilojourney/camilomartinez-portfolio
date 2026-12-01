@@ -53,12 +53,6 @@ export default async function AccountabilityPartnerPage() {
                     <dd>WHOOP API, refreshed every 6 hours</dd>
                     <dt>Counts</dt>
                     <dd>I only log the workouts and meditation in WHOOP, Strava, or on my Apple Watch. A day I forget to log shows as a day without one.</dd>
-                    <dt>Case study</dt>
-                    <dd>
-                        <Link href="/projects/accountability-partner" className="link mobile-link-target hb-nowrap">
-                            Why I built this
-                        </Link>
-                    </dd>
                     <dt>Fitness</dt>
                     <dd>
                         <Link href="/apps/fitness-dashboard" className="link mobile-link-target hb-nowrap" aria-label="Strain and recovery on the Fitness dashboard">
@@ -69,14 +63,6 @@ export default async function AccountabilityPartnerPage() {
             </header>
 
             <AccountabilityDashboard weeks={weeks} today={today} />
-
-            <section className="hb-section border-t border-line" aria-labelledby="accountability-cta">
-                <h2 id="accountability-cta" className="title-lg">Want to see how this was built?</h2>
-                <p className="body-muted mt-3 max-w-xl">Learn about the motivation, technical challenges, and how I track how consistent I am.</p>
-                <Link href="/projects/accountability-partner" className="btn-primary mt-6">
-                    Read the case study
-                </Link>
-            </section>
         </PageShell>
     );
 }

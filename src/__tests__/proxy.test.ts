@@ -19,6 +19,11 @@ describe('old addresses', () => {
     expect(forwardedTo('/live-data')).toBe('/apps/fitness-dashboard')
   })
 
+  it('sends the old Accountability Partner write-up address to the habits board', () => {
+    expect(visit('/projects/accountability-partner').status).toBe(301)
+    expect(forwardedTo('/projects/accountability-partner')).toBe('/apps/accountability-partner')
+  })
+
   it('forwards nothing to a deleted page', () => {
     expect(forwardedTo('/tools/social-media-pipeline')).toBeNull()
     for (const old of ['/tools', '/whoop-dashboard', '/live-data']) {

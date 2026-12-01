@@ -27,6 +27,8 @@ describe('the Work page shelves', () => {
       'ai-advisor-board',
       'focus-time',
       'astoria-conquest',
+      'hrv-research',
+      'accountability-partner',
     ])
   })
 
@@ -35,11 +37,19 @@ describe('the Work page shelves', () => {
     expect(new Set(shown).size).toBe(shown.length)
   })
 
-  it('gives every shelf project a page and a picture that exists', () => {
+  it('gives every shelf project a picture that exists and a page to open', () => {
     for (const story of [...selectedProjects, ...otherProjects]) {
-      expect(slugs(projectStories), story.slug).toContain(story.slug)
       expect(existsSync(join(process.cwd(), 'public', story.previewImage)), story.previewImage).toBe(true)
+      if (story.slug === 'accountability-partner') continue
+      expect(story.caseStudyHref).toBe(`/projects/${story.slug}`)
+      expect(slugs(projectStories), story.slug).toContain(story.slug)
     }
+  })
+
+  it('opens Accountability Partner on the habits board itself, with no write-up of its own', () => {
+    const entry = otherProjects.find((story) => story.slug === 'accountability-partner')
+    expect(entry?.caseStudyHref).toBe('/apps/accountability-partner')
+    expect(slugs(projectStories)).not.toContain('accountability-partner')
   })
 })
 

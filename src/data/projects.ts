@@ -14,6 +14,8 @@ interface Study {
   github?: string;
   appHref?: string;
   appLabel?: string;
+  /** For an entry with no write-up of its own: the page its card opens instead. */
+  opens?: string;
   previewImage: string;
 }
 
@@ -32,7 +34,7 @@ function study(record: Study): ProjectMeta {
     ...record,
     description,
     previewAlt: record.caption || `${record.title} preview`,
-    caseStudyHref: `/projects/${record.slug}`,
+    caseStudyHref: record.opens ?? `/projects/${record.slug}`,
   };
 }
 
@@ -41,18 +43,20 @@ const boardStories = board.projects.map(p => study({
   caption: p.alt, previewImage: p.image, github: p.repo ?? undefined,
 }));
 
+const entries: ProjectMeta[] = [...boardStories, ...(supportingProjects as Study[]).map(study), ...otherPages.map(study)];
+
 /** Every project page: the six board projects and the earlier verified stories. */
-export const projectStories: ProjectMeta[] = [...boardStories, ...supportingProjects.map(study), ...otherPages.map(study)];
+export const projectStories: ProjectMeta[] = entries.filter(p => !p.opens);
 
 function story(slug: string): ProjectMeta {
-  const found = projectStories.find(p => p.slug === slug);
+  const found = entries.find(p => p.slug === slug);
   if (!found) throw new Error(`Unknown project: ${slug}`);
   return found;
 }
 
 /**
  * The Work page's two shelves, in the order shown. The sitemap lists the same pages.
- * A story on neither shelf still opens by its address.
+ * Accountability Partner has no write-up: its card opens the habits board itself.
  */
 export const selectedProjects: ProjectMeta[] = [...boardStories, story('data-analytics-portfolio')];
 export const otherProjects: ProjectMeta[] = [
@@ -63,4 +67,6 @@ export const otherProjects: ProjectMeta[] = [
   'ai-advisor-board',
   'focus-time',
   'astoria-conquest',
+  'hrv-research',
+  'accountability-partner',
 ].map(story);

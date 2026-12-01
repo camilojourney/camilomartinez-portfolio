@@ -98,8 +98,7 @@
     ],
     "previewImage": "/images/projects/accountability-partner.png",
     "caption": "The dashboard running without workout records. No personal readings are shown.",
-    "appHref": "/apps/accountability-partner",
-    "appLabel": "Open the dashboard",
+    "opens": "/apps/accountability-partner",
     "github": "https://github.com/camilojourney/camilomartinez-portfolio"
   },
   {

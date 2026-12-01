@@ -1,4 +1,5 @@
 import PageShell from '@/components/shared/page-shell'
+import { EMAIL } from '@/lib/site'
 
 export default function TermsOfServicePage() {
   return (
@@ -128,7 +129,7 @@ export default function TermsOfServicePage() {
             </p>
             <p>
               Camilo Martinez<br />
-              Email: contact@camilomartinez.co<br />
+              Email: {EMAIL}<br />
               Website: camilomartinez.co
             </p>
           </section>

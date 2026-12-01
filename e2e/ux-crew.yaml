@@ -23,7 +23,7 @@ routes:
     - { path: "/projects", name: "projects" }
     - { path: "/projects/fitness-dashboard", name: "project-fitness" }
     - { path: "/projects/focus-time", name: "project-focus-time" }
-    - { path: "/projects/accountability-partner", name: "project-accountability" }
+    - { path: "/projects/hrv-research", name: "project-hrv-research" }
     - { path: "/projects/data-analytics-portfolio", name: "project-data-analytics" }
     - { path: "/projects/uber-nyc-dashboard", name: "project-uber-nyc" }
     - { path: "/apps/accountability-partner", name: "app-accountability" }

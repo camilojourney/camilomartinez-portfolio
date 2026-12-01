@@ -65,8 +65,10 @@ describe('project case study assets', () => {
     const html = renderToStaticMarkup(<Shelf />);
     const pages = (await generateStaticParams()).map(({ slug }) => slug);
     const linked = [...html.matchAll(/href="\/projects\/([^"]+)"/g)].map((match) => match[1]);
-    expect(linked).toHaveLength(14);
+    expect(linked).toHaveLength(15);
     for (const slug of linked) expect(pages, slug).toContain(slug);
+    // Accountability Partner has no write-up: its card opens the habits board.
+    expect(html).toContain('href="/apps/accountability-partner"');
     expect(html).toContain('Other projects');
   });
 
