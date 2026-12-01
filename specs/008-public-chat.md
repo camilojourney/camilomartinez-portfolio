@@ -24,7 +24,7 @@ A visitor could meet two different chats: the floating widget and a second one e
 - No retrieval index, embeddings or second service. The whole knowledge fits in one prompt.
 - No tools for the model: it cannot browse, query a database, write anything or learn from visitors.
 - No email delivery of alerts yet. No mail service is connected, and adding one needs the owner's approval.
-- No change to the Social Media Pipeline tool: the site route `/api/tools/social-generate` (its own Groq key) and the backend route `/api/tools/social-media-pipeline` (the backend's OpenAI key). Both are public and uncapped, and their spending is outside this cap. The owner decides their future separately.
+- The Social Media Pipeline tool is not part of this spec. The owner's route review of 2026-11-30 deleted it with both of its routes, `/api/tools/social-generate` and the backend's `/api/tools/social-media-pipeline`, so no public route outside this cap calls a paid model.
 
 ## Solution
 
@@ -45,7 +45,7 @@ Two files, read when the server starts:
 - `src/data/profile.ts`: education, jobs, self-directed work, skills, how he works, and the recruiter questions with their answers.
 - `src/data/board.json`: the six projects on the shelf, with every line of their pages and only the links those pages give.
 
-`src/lib/chat/knowledge.ts` joins them into the prompt, with the rules and this fixed text first and the visitor's question last, which is the order Groq's prompt cache needs. The About page lists skills from the same `profile.ts`. The thirteen older case-study pages that are kept only for old links are not in the assistant's knowledge.
+`src/lib/chat/knowledge.ts` joins them into the prompt, with the rules and this fixed text first and the visitor's question last, which is the order Groq's prompt cache needs. The About page lists skills from the same `profile.ts`. The nine other project pages, which the Work page lists on its second shelf, are not in the assistant's knowledge.
 
 Acceptance:
 - [x] Every line of `profile.ts` and every project line of `board.json` is in the prompt (`knowledge.test.ts`).
@@ -87,7 +87,7 @@ Acceptance:
 
 ### Weekly fitness and habit figures (CHAT-4)
 
-- Off unless `ALLOW_PUBLIC_DASHBOARD_DATA=true`. That flag also opens `/api/view-data` and the fitness dashboard's overnight panels, as it did before.
+- Off unless `ALLOW_PUBLIC_DASHBOARD_DATA=true`. That flag also opens the fitness dashboard's overnight panels, as it did before.
 - The figures come from one view, `chat_public_weekly`: the week in progress and the twelve before it. It stores nothing, so the oldest week drops out with nothing deleted.
 - Fields: training days, meditation sessions, sessions and hours by sport, average strain, average recovery, and average wake, workout and bed times. Nothing else: no HRV, heart rate, sleep stages, routes, titles or identifiers.
 - Training days, meditation and the three times are the habits dashboard's own stored weekly rows. Sports, strain and recovery use the fitness dashboard's sport list and validity rules.

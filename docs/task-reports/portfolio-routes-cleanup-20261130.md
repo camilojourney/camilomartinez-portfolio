@@ -1,6 +1,6 @@
 # Portfolio routes cleanup (30 Nov 2026)
 
-Built the 31 jobs from the owner's route review (52 rows keep live, 16 hide, 55 delete) on `fm/portfolio-routes-cleanup-20261130`, starting from `e32fb87`.
+Built the 31 jobs from the owner's route review (52 rows keep live, 16 hide, 55 delete) on `fm/portfolio-routes-cleanup-20261130`, rebased onto `02278c5`.
 
 ## Applied
 
@@ -17,19 +17,23 @@ Built the 31 jobs from the owner's route review (52 rows keep live, 16 hide, 55 
 | W-29 | Deleted the API routes nothing calls. |
 | W-30 | The backend AI endpoints and docs need the admin key. The analytics, integrations and tools routers are deleted. |
 | W-31 | Deleted the weekly Notion sync. |
-| W-23 | No change needed: the chat knowledge files name no deleted page. |
+| W-23 | No change needed: the assistant knows `src/data/profile.ts` and `src/data/board.json`, and neither names a deleted page. |
 | W-24 | Tests and docs updated. The project visual baselines were stale before this branch and are recorded again. |
 
-## Not done here
+## Done by the chat branch
 
-These touch the chat, which another branch is rebuilding. They are still open.
+This branch was told to leave the chat alone. The chat branch (`fm/portfolio-chat-architecture-20261130`) landed first, and this branch is rebased onto it. It closed every chat row of the route review:
 
-| Row | Decision | Why it waits |
-|-----|----------|--------------|
-| `/api/chatbot/context` | Lock | The chat route calls it over HTTP with no secret, so locking it needs a change to `src/app/api/chat/route.ts`. Until then it still returns the latest health numbers to anyone. |
-| `/api/chat/evaluate`, `/api/chat/feedback`, `/api/chat/log` | Delete | Inside `src/app/api/chat/`. `/api/chat/evaluate` is still public and calls a paid model. |
-| `/api/cron/evaluate-chats` | Delete | Part of the chat evaluation. |
-| `GlobalChatbot.tsx` | Remove the link to `/projects/rag-system` | Chat component. Nothing renders it, so no visitor sees the link. |
+| Row | Decision | Result |
+|-----|----------|--------|
+| `/api/chatbot/context` | Lock | Deleted. The site assistant reads approved weekly figures from a view instead. |
+| `/api/chat/evaluate`, `/api/chat/feedback`, `/api/chat/log` | Delete | Deleted. |
+| `/api/cron/evaluate-chats` | Delete | Deleted. |
+| `GlobalChatbot.tsx`, which linked `/projects/rag-system` | Remove the link | Component deleted. |
+
+Brought in line after the rebase: the backend lock uses one `OWNER_ONLY` list for both branches' endpoints, the privacy policy describes the assistant as it works now (Groq only, nothing typed is kept, one cookie that counts questions), spec 008 and `.env.example` no longer name the deleted Social Media Pipeline routes or `/api/view-data`, and the unused `src/lib/api/config.ts` is deleted.
+
+Left for the chat's owner: `docs/playbooks/development.md` and `specs/004-deployment-customization.md` still name the old chat keys (`AI_PROXY_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`). The assistant knows the six board projects only, not the nine on the second Work shelf.
 
 ## Kept as it is
 

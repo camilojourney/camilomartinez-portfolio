@@ -89,6 +89,12 @@ test('the privacy policy describes what the site does today', async ({ page }) =
   ]);
   await expect(main).toContainText('Vercel Web Analytics and Speed Insights count page views and measure loading speed.');
   await expect(main).toContainText('Only my own accounts can be connected to this site.');
+  // The chat as it works now: one provider, nothing typed is kept, one cookie counts the questions.
+  await expect(main).toContainText('the text you type is sent to an AI provider (Groq) to write the answer');
+  await expect(main).toContainText('The site does not keep what you type.');
+  await expect(main).toContainText('the chat sets one cookie that lasts a week');
+  await expect(main).toContainText('Groq: answers in the chat.');
+  await expect(main).not.toContainText('OpenAI');
   await expect(main).toContainText('juancamilomabe@gmail.com');
   for (const gone of ['newsletter', 'advertising', 'payments', 'message boards']) await expect(main).not.toContainText(gone);
 });

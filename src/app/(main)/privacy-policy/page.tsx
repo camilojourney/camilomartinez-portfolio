@@ -31,9 +31,11 @@ export default function PrivacyPolicyPage() {
       <section>
         <h2>3. The chat</h2>
         <p>
-          If you use the chat, the text you type is sent to an AI provider (Groq or OpenAI) to write the answer.
-          The chat does not ask who you are, and it limits how many messages one address can send per minute.
-          Please do not type anything private into it.
+          If you use the chat, the text you type is sent to an AI provider (Groq) to write the answer. The site
+          does not keep what you type. The chat does not ask who you are. To limit how many questions one visitor
+          can ask, the chat sets one cookie that lasts a week and keeps a scrambled count for that cookie and for
+          your network address. The count cannot be turned back into either one, and each count is deleted when
+          its period ends, a week at most. Please do not type anything private into the chat.
         </p>
       </section>
 
@@ -61,7 +63,7 @@ export default function PrivacyPolicyPage() {
         <ul>
           <li>Vercel: hosting and visit counts.</li>
           <li>Render: the backend and the Uber NYC dashboard.</li>
-          <li>Groq or OpenAI: answers in the chat.</li>
+          <li>Groq: answers in the chat.</li>
           <li>WHOOP and Strava: the source of my own data.</li>
           <li>GitHub: the code and the Focus Time download.</li>
         </ul>

@@ -28,6 +28,7 @@ Last updated: 2026-11-30
 |------|-------|--------|-------|
 | Sign In | `/signin` | Built | Owner only, unlinked, kept out of search results |
 | Auth Error | `/auth/error` | Built | Where a refused or failed sign-in lands |
+| Chat usage | `/chat-usage` | Built | Owner only: what the site assistant spent this week |
 | Not Found | any unknown address | Built | The failed evaluation page |
 
 ### Forwarded addresses
