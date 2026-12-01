@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
+import { hasOwnerSession } from '@/lib/security/route-auth';
 
 function resolveBaseUrl(request: NextRequest): string {
   const configured = process.env.NEXTAUTH_URL || process.env.VERCEL_URL;
@@ -19,7 +20,12 @@ export async function GET(request: NextRequest) {
   try {
     const clientId = process.env.STRAVA_CLIENT_ID;
     const baseUrl = resolveBaseUrl(request);
-    
+
+    // Only the signed-in owner may connect a Strava account.
+    if (!(await hasOwnerSession())) {
+      return NextResponse.redirect(`${baseUrl}/auth/error?error=AccessDenied`);
+    }
+
     if (!clientId) {
       return NextResponse.json(
         { error: 'Strava client ID not configured' },

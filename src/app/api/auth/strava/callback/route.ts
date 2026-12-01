@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { stravaUserService } from '@/lib/db/strava-database';
+import { hasOwnerSession } from '@/lib/security/route-auth';
 import { StravaOAuthResponse, StravaTokens, StravaProfile } from '@/types/strava-auth';
 
 function resolveBaseUrl(request: NextRequest): string {
@@ -28,6 +29,13 @@ export async function GET(request: NextRequest) {
     const error = searchParams.get('error');
     const state = searchParams.get('state');
     const storedState = request.cookies.get('strava_oauth_state')?.value;
+
+    // Only the signed-in owner may connect a Strava account. Nothing is exchanged or saved for anyone else.
+    if (!(await hasOwnerSession())) {
+      const refused = NextResponse.redirect(`${baseUrl}/auth/error?error=AccessDenied`);
+      refused.cookies.delete('strava_oauth_state');
+      return refused;
+    }
 
     // Handle authorization denial
     if (error) {

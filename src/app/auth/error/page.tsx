@@ -1,5 +1,11 @@
+import type { Metadata } from 'next'
 import PageShell from '@/components/shared/page-shell'
 import Link from 'next/link'
+
+export const metadata: Metadata = {
+    title: 'Sign-in error',
+    robots: { index: false, follow: false },
+}
 
 export default function AuthErrorPage() {
     return (
@@ -14,7 +20,7 @@ export default function AuthErrorPage() {
                     <li>Temporary WHOOP API problems</li>
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
-                    <Link href="/live-data" className="btn-primary">
+                    <Link href="/signin" className="btn-primary">
                         Try again
                     </Link>
                     <Link href="/" className="btn-secondary">

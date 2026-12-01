@@ -50,7 +50,7 @@ export default function SignInPage() {
                     onClick={async () => {
                         // Dynamically import signIn to avoid SSR localStorage errors
                         const { signIn } = await import('next-auth/react');
-                        signIn('whoop', { callbackUrl: '/whoop-dashboard' });
+                        signIn('whoop', { callbackUrl: '/apps/fitness-dashboard' });
                     }}
                     className="btn-primary mt-8"
                     disabled={apiStatus === 'checking'}

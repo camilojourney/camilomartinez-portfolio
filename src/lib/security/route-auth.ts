@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'crypto'
 import { NextResponse } from 'next/server'
 import type { Session } from 'next-auth'
 import { auth } from '@/lib/auth'
+import { isOwner } from './owner'
 
 type SecretMatchOptions = {
   allowQuerySecret?: boolean
@@ -10,14 +11,6 @@ type SecretMatchOptions = {
 type AdminAccessOptions = {
   secrets?: Array<string | undefined>
   allowQuerySecret?: boolean
-}
-
-function parseCsvEnv(raw: string | undefined): string[] {
-  if (!raw) return []
-  return raw
-    .split(',')
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean)
 }
 
 function normalizeSecrets(secrets: Array<string | undefined>): string[] {
@@ -63,27 +56,16 @@ function getCandidateSecrets(
   return candidates
 }
 
-function hasAdminSession(session: Session): boolean {
-  const adminEmails = parseCsvEnv(process.env.ADMIN_EMAILS)
-  const adminUserIds = parseCsvEnv(process.env.ADMIN_USER_IDS)
+/** The signed-in WHOOP account, as the sign-in stored it on the session. */
+function sessionIdentity(session: Session) {
+  const user = session.user as { email?: string | null; id?: string; user_id?: number } | undefined
+  return { email: user?.email, id: user?.user_id ?? user?.id }
+}
 
-  const sessionEmail = session.user?.email?.toLowerCase().trim() || ''
-  const rawId = (session.user as any)?.id
-  const sessionUserId = (rawId ? String(rawId) : '').toLowerCase().trim()
-
-  const matchedByEmail = sessionEmail ? adminEmails.includes(sessionEmail) : false
-  const matchedById = sessionUserId ? adminUserIds.includes(sessionUserId) : false
-
-  if (matchedByEmail || matchedById) {
-    return true
-  }
-
-  // Keep local development usable without forcing env setup.
-  if (process.env.NODE_ENV === 'development' && adminEmails.length === 0 && adminUserIds.length === 0) {
-    return true
-  }
-
-  return false
+/** Whether the request comes from the owner's own signed-in session. */
+export async function hasOwnerSession(): Promise<boolean> {
+  const session = await auth()
+  return Boolean(session) && isOwner(sessionIdentity(session!))
 }
 
 export function requestMatchesAnySecret(
@@ -144,7 +126,7 @@ export async function requireAdminAccess(
     }
   }
 
-  if (!hasAdminSession(session)) {
+  if (!isOwner(sessionIdentity(session))) {
     return {
       response: NextResponse.json(
         { error: 'Admin access required' },
