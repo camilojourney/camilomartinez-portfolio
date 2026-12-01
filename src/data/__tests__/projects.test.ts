@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { otherProjects, projectStories, selectedProjects } from '@/data/projects'
@@ -50,6 +50,47 @@ describe('the Work page shelves', () => {
     const entry = otherProjects.find((story) => story.slug === 'accountability-partner')
     expect(entry?.caseStudyHref).toBe('/apps/accountability-partner')
     expect(slugs(projectStories)).not.toContain('accountability-partner')
+  })
+})
+
+describe('every project page', () => {
+  it('has a line under the title, an introduction and at least one thing that was built', () => {
+    for (const story of projectStories) {
+      expect(story.promise.length, story.slug).toBeGreaterThan(20)
+      expect(story.bullets.length, story.slug).toBeGreaterThanOrEqual(2)
+    }
+  })
+
+  it('names its sections the same way on every page', () => {
+    for (const story of projectStories) {
+      for (const section of story.sections) expect(['The problem', 'How it works', 'Stack'], story.slug).toContain(section.heading)
+    }
+  })
+
+  it('links only to pages and files that exist on this site, or to another site', () => {
+    const pages = projectStories.map((story) => `/projects/${story.slug}`)
+    for (const story of projectStories) {
+      const href = story.link?.href
+      if (!href || href.startsWith('https://')) continue
+      const path = href.split('#')[0]!
+      const exists =
+        pages.includes(path) ||
+        existsSync(join(process.cwd(), 'public', path)) ||
+        existsSync(join(process.cwd(), 'src', 'app', '(main)', path, 'page.tsx'))
+      expect(exists, `${story.slug} links to ${href}`).toBe(true)
+    }
+  })
+
+  it('knows the real size of every screenshot, so each is framed in its own shape', () => {
+    for (const story of [...selectedProjects, ...otherProjects].filter((entry) => !entry.artwork)) {
+      // A PNG states its width and height at bytes 16 to 24.
+      const file = readFileSync(join(process.cwd(), 'public', story.previewImage))
+      expect(story.previewSize, story.previewImage).toEqual([file.readUInt32BE(16), file.readUInt32BE(20)])
+    }
+  })
+
+  it('shows drawn artwork for the six board projects and a real screenshot for the rest', () => {
+    expect(projectStories.filter((story) => story.artwork).map((story) => story.slug)).toEqual(slugs(selectedProjects).slice(0, 6))
   })
 })
 

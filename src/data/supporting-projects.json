@@ -2,26 +2,59 @@
   {
     "slug": "ai-advisor-board",
     "title": "AI Advisory Board",
+    "promise": "Ask one business question and follow three directors as they work it through.",
     "bullets": [
       "Ask a business question and follow a discussion between the sales, customer success and research directors.",
-      "Each director reviews the question from a different perspective before the board brings their recommendations together."
+      "Each director reviews the question from a different perspective before the board brings their recommendations together.",
+      "Built at a hackathon."
     ],
     "tags": [
       "Multi-agent systems",
       "Hackathon"
     ],
     "previewImage": "/images/projects/ai-advisor-board.png",
+    "previewSize": [1100, 640],
     "caption": "The board before a question is submitted. No discussion was sent to a model.",
-    "appHref": "https://ai-advisor-board.vercel.app",
-    "appLabel": "Advisory board",
+    "link": {
+      "label": "ai-advisor-board.vercel.app",
+      "href": "https://ai-advisor-board.vercel.app"
+    },
     "github": "https://github.com/Bench-amblee/ai-advisory-board"
   },
   {
     "slug": "genpeli",
     "title": "Genpeli",
+    "promise": "A long video goes in. Short captioned clips come out for the creator to review.",
     "bullets": [
       "Genpeli turns a longer video into shorter clips for a creator to review.",
       "The editing pipeline transcribes speech, cuts clips and adds word-level captions."
+    ],
+    "sections": [
+      {
+        "heading": "The problem",
+        "items": [
+          "Cutting a long recording into short clips by hand takes hours, and captions take longer."
+        ],
+        "list": false
+      },
+      {
+        "heading": "How it works",
+        "items": [
+          "Transcribe the speech with Whisper.",
+          "Cut the clips with FFmpeg.",
+          "Add captions word by word.",
+          "The creator reviews the clips before anything is used."
+        ],
+        "list": true
+      },
+      {
+        "heading": "Stack",
+        "items": [
+          "FFmpeg",
+          "Whisper"
+        ],
+        "list": true
+      }
     ],
     "tags": [
       "Video editing",
@@ -29,13 +62,17 @@
       "Whisper"
     ],
     "previewImage": "/images/projects/genpeli.png",
+    "previewSize": [912, 627],
     "caption": "Genpeli’s EditAI front end, before any media is uploaded.",
-    "appHref": "https://editai.ai",
-    "appLabel": "EditAI website"
+    "link": {
+      "label": "editai.ai",
+      "href": "https://editai.ai"
+    }
   },
   {
     "slug": "interactive-chatbot",
     "title": "How I Built This Chatbot",
+    "promise": "The assistant on this site answers questions about my work from notes I wrote, not from guesses.",
     "bullets": [
       "A portfolio assistant answers questions about my work using project notes and a fitness snapshot when one is available.",
       "A separate evaluation endpoint scores an answer. It is not an automatic grade on every conversation."
@@ -45,17 +82,51 @@
       "LLM evaluation"
     ],
     "previewImage": "/images/projects/interactive-chatbot.png",
+    "previewSize": [1010, 204],
     "caption": "The portfolio chat before a message is sent.",
-    "appHref": "/about#chat-heading",
-    "appLabel": "Open the chat",
+    "link": {
+      "label": "Open the chat",
+      "href": "/about#chat-heading"
+    },
     "github": "https://github.com/camilojourney/camilomartinez-portfolio"
   },
   {
     "slug": "focus-time",
     "title": "Focus Time",
+    "promise": "A menu bar timer that asks what you are working on, so hours of deep focus do not slip by unnoticed.",
     "bullets": [
       "A desktop timer asks what you are working on and checks in during a focus session.",
-      "The session review collects check-ins and notes so you can look back at the session."
+      "The session review collects check-ins and notes so you can look back at the session.",
+      "It can suggest your current calendar meeting as the goal.",
+      "All data stays on your computer. The app makes no network calls."
+    ],
+    "sections": [
+      {
+        "heading": "The problem",
+        "items": [
+          "Timers and Pomodoro apps assume you want to stop working. In deep focus the risk is the opposite: meetings and meals go by unnoticed. A short check-in keeps you aware without breaking the flow."
+        ],
+        "list": false
+      },
+      {
+        "heading": "How it works",
+        "items": [
+          "Sits in the macOS menu bar.",
+          "Asks \"What are you working on?\" every 15 minutes.",
+          "Shows every check-in of a session on one timeline.",
+          "Keeps the log in a local file."
+        ],
+        "list": true
+      },
+      {
+        "heading": "Stack",
+        "items": [
+          "Tauri 2, Rust, plain JavaScript",
+          "macOS calendar access (EventKit)",
+          "Local log files, no database"
+        ],
+        "list": true
+      }
     ],
     "tags": [
       "Tauri",
@@ -63,31 +134,70 @@
       "Desktop"
     ],
     "previewImage": "/images/projects/focus-time.png",
+    "previewSize": [374, 504],
     "caption": "The app’s timer interface, opened without a native session or personal history.",
-    "appHref": "/apps/focus-time",
-    "appLabel": "App details",
+    "link": {
+      "label": "App details and download",
+      "href": "/apps/focus-time"
+    },
     "github": "https://github.com/camilojourney/Focusing-App"
   },
   {
     "slug": "astoria-conquest",
     "title": "Astoria Conquest",
+    "dates": "Sep - Dec 2025",
+    "promise": "An experiment: can my run tracks show which streets of a neighborhood I have covered?",
     "bullets": [
-      "Explore which Astoria streets I have covered on runs.",
-      "The street map combines a base street network with recorded coverage. Selecting a run highlights its route."
+      "Eight runs in Astoria, Queens, matched street by street against the map: 24.25 of 172.05 miles of street covered.",
+      "A base map of every street in Astoria, from OpenStreetMap.",
+      "A script that marks the street segments each Strava run covered.",
+      "A page where you pick a run and see its route."
+    ],
+    "sections": [
+      {
+        "heading": "The problem",
+        "items": [
+          "A running app shows where you went. It does not show which streets you have never run."
+        ],
+        "list": false
+      },
+      {
+        "heading": "How it works",
+        "items": [
+          "Download the street network of Astoria.",
+          "Match each run's GPS track to street segments.",
+          "Add up covered miles and segments.",
+          "Draw the result on a map."
+        ],
+        "list": true
+      },
+      {
+        "heading": "Stack",
+        "items": [
+          "Python, OSMnx",
+          "Strava and WHOOP data",
+          "Map drawn in Next.js from the street file, with no map service"
+        ],
+        "list": true
+      }
     ],
     "tags": [
       "Maps",
       "Street coverage"
     ],
     "previewImage": "/images/projects/astoria-conquest.png",
-    "caption": "Street coverage from the portfolio’s public map, with the run list omitted.",
-    "appHref": "/apps/astoria-conquest",
-    "appLabel": "Explore the map",
+    "previewSize": [1443, 692],
+    "caption": "The final map from the Astoria page: every street in grey, the streets I ran in blue.",
+    "link": {
+      "label": "Explore the map",
+      "href": "/apps/astoria-conquest"
+    },
     "github": "https://github.com/camilojourney/camilomartinez-portfolio"
   },
   {
     "slug": "accountability-partner",
     "title": "Accountability Partner",
+    "promise": "A weekly habit dashboard for workout, meditation and sleep routines.",
     "bullets": [
       "A weekly habit dashboard for workout, meditation and sleep routines.",
       "The dashboard reads weekly summaries and shows an empty state when no records are available."
@@ -97,6 +207,7 @@
       "Weekly summaries"
     ],
     "previewImage": "/images/projects/accountability-partner.png",
+    "previewSize": [672, 149],
     "caption": "The dashboard running without workout records. No personal readings are shown.",
     "opens": "/apps/accountability-partner",
     "github": "https://github.com/camilojourney/camilomartinez-portfolio"
@@ -104,23 +215,46 @@
   {
     "slug": "nlp-data-science",
     "title": "NLP Data Science",
+    "promise": "A study of whether a model can tell how serious a pronunciation error is.",
     "bullets": [
       "A research presentation on classifying pronunciation error severity in second-language speech.",
-      "The deck describes the supervised learning task, data and evaluation."
+      "Framed the question as a supervised learning task and documented the data and the evaluation.",
+      "This research later became Invoz."
+    ],
+    "sections": [
+      {
+        "heading": "The problem",
+        "items": [
+          "Not every pronunciation error matters the same. A learner needs to know which ones stop people from understanding them."
+        ],
+        "list": false
+      },
+      {
+        "heading": "Stack",
+        "items": [
+          "Python",
+          "Quarto"
+        ],
+        "list": true
+      }
     ],
     "tags": [
       "NLP",
       "Speech assessment"
     ],
     "previewImage": "/images/projects/nlp-data-science.png",
+    "previewSize": [713, 76],
     "caption": "Title of the published pronunciation severity study.",
-    "appHref": "/nlp-presentation_final.html",
-    "appLabel": "Read the presentation",
+    "link": {
+      "label": "Read the presentation",
+      "href": "/nlp-presentation_final.html"
+    },
     "github": "https://github.com/camilojourney/pronunciation-error-detection"
   },
   {
     "slug": "hrv-research",
     "title": "HRV Research",
+    "promise": "A report that asks what drives heart rate variability.",
     "bullets": [
       "A research report asks what drives heart rate variability.",
       "Read the research question, data sources and analysis in the original report."
@@ -130,26 +264,63 @@
       "Research"
     ],
     "previewImage": "/images/projects/hrv-research.png",
+    "previewSize": [1100, 210],
     "caption": "The published research report, cropped above the results.",
-    "appHref": "/hrv-research.html",
-    "appLabel": "Read the report",
+    "link": {
+      "label": "Read the report",
+      "href": "/hrv-research.html"
+    },
     "github": "https://github.com/camilojourney/camilomartinez-portfolio"
   },
   {
     "slug": "uber-nyc-dashboard",
     "title": "Uber NYC · Spring 2025",
+    "dates": "2026",
+    "promise": "One screen shows how New York rideshare trips, the weather and Uber's stock moved together in spring 2025.",
     "bullets": [
-      "Compare daily New York trip counts with weather and stock prices in a Plotly Dash dashboard.",
-      "The charts use the project’s daily trip, weather and stock datasets from spring 2025."
+      "Built a Plotly Dash dashboard with three classmates at Baruch College to answer one question: how did Uber's stock, New York trip activity and the weather change from 1 April to 31 May 2025?",
+      "Linked charts compare daily trips with temperature, rain and stock prices.",
+      "Trip counts come from New York's public for-hire vehicle records, split into Uber and Lyft.",
+      "The app ships with the data already summarized, so it opens with no downloads."
+    ],
+    "sections": [
+      {
+        "heading": "The problem",
+        "items": [
+          "Trip records, weather and stock prices live in three places and three formats. Putting them on one timeline is the only way to see whether a rainy day or a price move lines up with demand."
+        ],
+        "list": false
+      },
+      {
+        "heading": "How it works",
+        "items": [
+          "New York TLC trip records for April and May 2025.",
+          "Daily weather from the NOAA Central Park station.",
+          "Daily closing prices for Uber, Lyft and five other travel and consumer stocks.",
+          "Views for rainy days against dry days, temperature against trips, and the day-of-week pattern."
+        ],
+        "list": true
+      },
+      {
+        "heading": "Stack",
+        "items": [
+          "Python, Plotly Dash, pandas",
+          "Hosted on Render at uber.camilomartinez.co"
+        ],
+        "list": true
+      }
     ],
     "tags": [
       "Plotly Dash",
       "Data analysis"
     ],
     "previewImage": "/images/previews_main/uber_dashboard.png",
+    "previewSize": [3262, 1490],
     "caption": "Charts from the dashboard using the project’s aggregated public datasets.",
-    "appHref": "https://uber.camilomartinez.co",
-    "appLabel": "Open the dashboard",
+    "link": {
+      "label": "uber.camilomartinez.co",
+      "href": "https://uber.camilomartinez.co"
+    },
     "github": "https://github.com/camilojourney/camilomartinez-portfolio"
   }
 ]

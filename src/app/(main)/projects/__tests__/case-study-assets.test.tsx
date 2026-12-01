@@ -30,7 +30,7 @@ vi.mock('next/link', () => ({
   ),
 }));
 
-import ProjectDetailPage, { generateStaticParams } from '../[slug]/page';
+import ProjectDetailPage, { generateMetadata, generateStaticParams } from '../[slug]/page';
 
 function getHeroImageSrc(html: string) {
   const match = html.match(/<figure\b[^>]*>[\s\S]*?<img\b[^>]*\bsrc="([^"]+)"/);
@@ -52,6 +52,17 @@ describe('project case study assets', () => {
       expect(heroImageSrc?.startsWith('/images/') ).toBe(true);
       expect(existsSync(join(process.cwd(), 'public', heroImageSrc ?? ''))).toBe(true);
     }
+  });
+
+  it('names each project page after its project, with the line under the title as its description', async () => {
+    expect(await generateMetadata({ params: Promise.resolve({ slug: 'genpeli' }) })).toMatchObject({
+      title: 'Genpeli',
+      description: 'A long video goes in. Short captioned clips come out for the creator to review.',
+    });
+    expect(await generateMetadata({ params: Promise.resolve({ slug: 'syncloom' }) })).toMatchObject({
+      title: 'Syncloom',
+      description: 'One written idea becomes ready-to-review posts that you approve before anything is published.',
+    });
   });
 
   it('takes an analytics collection reader to an existing dashboard case study', async () => {

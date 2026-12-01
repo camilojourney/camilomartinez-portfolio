@@ -226,3 +226,184 @@ test.describe('read from another time zone', () => {
     expect(problems.filter((text) => /hydrat/i.test(text))).toEqual([]);
   });
 });
+
+// The nine project pages outside the six board projects, in the same layout as those six.
+// The wording is what the owner approved on the design board on 2026-11-30.
+const otherPages: Array<{
+  slug: string;
+  title: string;
+  dates?: string;
+  promise: string;
+  intro: string;
+  built: string[];
+  sections: string[];
+  link: [string, string];
+  code: boolean;
+}> = [
+  {
+    slug: 'uber-nyc-dashboard',
+    title: 'Uber NYC · Spring 2025',
+    dates: '2026',
+    promise: "One screen shows how New York rideshare trips, the weather and Uber's stock moved together in spring 2025.",
+    intro:
+      "Built a Plotly Dash dashboard with three classmates at Baruch College to answer one question: how did Uber's stock, New York trip activity and the weather change from 1 April to 31 May 2025?",
+    built: [
+      'Linked charts compare daily trips with temperature, rain and stock prices.',
+      "Trip counts come from New York's public for-hire vehicle records, split into Uber and Lyft.",
+      'The app ships with the data already summarized, so it opens with no downloads.',
+    ],
+    sections: ['The problem', 'Stack', 'How it works'],
+    link: ['uber.camilomartinez.co', 'https://uber.camilomartinez.co'],
+    code: true,
+  },
+  {
+    slug: 'nlp-data-science',
+    title: 'NLP Data Science',
+    promise: 'A study of whether a model can tell how serious a pronunciation error is.',
+    intro: 'A research presentation on classifying pronunciation error severity in second-language speech.',
+    built: [
+      'Framed the question as a supervised learning task and documented the data and the evaluation.',
+      'This research later became Invoz.',
+    ],
+    sections: ['The problem', 'Stack'],
+    link: ['Read the presentation', '/nlp-presentation_final.html'],
+    code: true,
+  },
+  {
+    slug: 'interactive-chatbot',
+    title: 'How I Built This Chatbot',
+    promise: 'The assistant on this site answers questions about my work from notes I wrote, not from guesses.',
+    intro: 'A portfolio assistant answers questions about my work using project notes and a fitness snapshot when one is available.',
+    built: ['A separate evaluation endpoint scores an answer. It is not an automatic grade on every conversation.'],
+    sections: [],
+    link: ['Open the chat', '/about#chat-heading'],
+    code: true,
+  },
+  {
+    slug: 'genpeli',
+    title: 'Genpeli',
+    promise: 'A long video goes in. Short captioned clips come out for the creator to review.',
+    intro: 'Genpeli turns a longer video into shorter clips for a creator to review.',
+    built: ['The editing pipeline transcribes speech, cuts clips and adds word-level captions.'],
+    sections: ['The problem', 'Stack', 'How it works'],
+    link: ['editai.ai', 'https://editai.ai'],
+    code: false,
+  },
+  {
+    slug: 'ai-advisor-board',
+    title: 'AI Advisory Board',
+    promise: 'Ask one business question and follow three directors as they work it through.',
+    intro: 'Ask a business question and follow a discussion between the sales, customer success and research directors.',
+    built: [
+      'Each director reviews the question from a different perspective before the board brings their recommendations together.',
+      'Built at a hackathon.',
+    ],
+    sections: [],
+    link: ['ai-advisor-board.vercel.app', 'https://ai-advisor-board.vercel.app'],
+    code: true,
+  },
+  {
+    slug: 'focus-time',
+    title: 'Focus Time',
+    promise: 'A menu bar timer that asks what you are working on, so hours of deep focus do not slip by unnoticed.',
+    intro: 'A desktop timer asks what you are working on and checks in during a focus session.',
+    built: [
+      'The session review collects check-ins and notes so you can look back at the session.',
+      'It can suggest your current calendar meeting as the goal.',
+      'All data stays on your computer. The app makes no network calls.',
+    ],
+    sections: ['The problem', 'Stack', 'How it works'],
+    link: ['App details and download', '/apps/focus-time'],
+    code: true,
+  },
+  {
+    slug: 'astoria-conquest',
+    title: 'Astoria Conquest',
+    dates: 'Sep - Dec 2025',
+    promise: 'An experiment: can my run tracks show which streets of a neighborhood I have covered?',
+    intro: 'Eight runs in Astoria, Queens, matched street by street against the map: 24.25 of 172.05 miles of street covered.',
+    built: [
+      'A base map of every street in Astoria, from OpenStreetMap.',
+      'A script that marks the street segments each Strava run covered.',
+      'A page where you pick a run and see its route.',
+    ],
+    sections: ['The problem', 'Stack', 'How it works'],
+    link: ['Explore the map', '/apps/astoria-conquest'],
+    code: true,
+  },
+  {
+    slug: 'hrv-research',
+    title: 'HRV Research',
+    promise: 'A report that asks what drives heart rate variability.',
+    intro: 'A research report asks what drives heart rate variability.',
+    built: ['Read the research question, data sources and analysis in the original report.'],
+    sections: [],
+    link: ['Read the report', '/hrv-research.html'],
+    code: true,
+  },
+  {
+    slug: 'data-analytics-portfolio',
+    title: 'Data Analytics Portfolio',
+    promise: 'Three analyses that show how I turn data into charts people can read.',
+    intro: 'This portfolio includes an analysis of heart rate variability, a speech assessment study and a dashboard on New York rideshare demand.',
+    built: ['The NYC dashboard compares trip counts with weather and stock prices.'],
+    sections: [],
+    link: ['See the NYC dashboard case study', '/projects/uber-nyc-dashboard'],
+    code: true,
+  },
+];
+
+for (const width of [390, 1200]) {
+  for (const expected of otherPages) {
+    test(`${expected.title} reads like a selected project page, at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/projects/${expected.slug}`);
+      await expect(page).toHaveTitle(`${expected.title} | Camilo Martinez`);
+      const study = page.getByRole('region', { name: 'Project story' });
+      await expect(study.getByRole('link', { name: '← Selected projects' })).toHaveAttribute('href', '/projects');
+      await expect(study.getByRole('heading', { level: 1, name: expected.title, exact: true })).toBeVisible();
+      await expect(study.locator('[data-project-date]')).toHaveText(expected.dates ? [expected.dates] : []);
+      // Title, the line under it, the introduction and the picture, as on Syncloom.
+      await expect(study.locator('.bp-intro h2')).toHaveText(expected.promise);
+      await expect(study.locator('.bp-intro .lede')).toHaveText(expected.intro);
+      const picture = study.locator('.bp-intro figure img');
+      await expect(picture).toBeVisible();
+      // The screenshot is framed in its own shape: no blank bands beside or above it, and never blown up.
+      const frame = await picture.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        const style = getComputedStyle(img);
+        const inner = (side: 'Width' | 'Height') => img[`client${side}`];
+        return { shown: inner('Width') / inner('Height'), real: img.naturalWidth / img.naturalHeight, wide: inner('Width'), natural: img.naturalWidth, fit: style.objectFit };
+      });
+      expect(Math.abs(frame.shown / frame.real - 1)).toBeLessThan(0.03);
+      expect(frame.wide).toBeLessThanOrEqual(frame.natural);
+      await expect(study.locator('.bp-example h2')).toHaveText('What I built');
+      await expect(study.locator('.bp-example li')).toHaveText(expected.built);
+      // Only the parts there are facts for. A page with none has no empty gap where they would be.
+      await expect(study.locator('.bp-part h2')).toHaveText(expected.sections);
+      await expect(study.locator('.bp-parts')).toHaveCount(expected.sections.length > 0 ? 1 : 0);
+      await expect(study.getByRole('link', { name: expected.link[0], exact: true })).toHaveAttribute('href', expected.link[1]);
+      await expect(study.getByRole('link', { name: `${expected.title} code on GitHub` })).toHaveCount(expected.code ? 1 : 0);
+      await expect(study.getByRole('link', { name: 'Explore another project →' })).toHaveAttribute('href', '/projects');
+      // The old, simpler frame is gone.
+      await expect(page.getByRole('link', { name: 'All projects' })).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+}
+
+test('a web address under a project is introduced, and a link that says what it opens stands alone', async ({ page }) => {
+  await page.goto('/projects/uber-nyc-dashboard');
+  await expect(page.locator('.project-study .bp-actions')).toContainText('See it: uber.camilomartinez.co');
+  await page.goto('/projects/hrv-research');
+  await expect(page.locator('.project-study .bp-actions')).toContainText('Read the report');
+  await expect(page.locator('.project-study .bp-actions')).not.toContainText('See it');
+});
+
+test('the Work page describes every project by the line under its title', async ({ page }) => {
+  await page.goto('/projects');
+  const others = page.getByRole('region', { name: 'Other projects' });
+  for (const { title, promise } of otherPages.filter(({ slug }) => slug !== 'data-analytics-portfolio')) {
+    await expect(others.locator('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) })).toContainText(promise);
+  }
+});

@@ -2,6 +2,7 @@
   {
     "slug": "data-analytics-portfolio",
     "title": "Data Analytics Portfolio",
+    "promise": "Three analyses that show how I turn data into charts people can read.",
     "bullets": [
       "This portfolio includes an analysis of heart rate variability, a speech assessment study and a dashboard on New York rideshare demand.",
       "The NYC dashboard compares trip counts with weather and stock prices."
@@ -11,9 +12,12 @@
       "Data analysis"
     ],
     "previewImage": "/images/previews_main/uber_dashboard.png",
+    "previewSize": [3262, 1490],
     "caption": "The NYC dashboard shows trip counts, weather and stock prices.",
-    "github": "https://github.com/camilojourney/camilomartinez-portfolio",
-    "appHref": "/projects/uber-nyc-dashboard",
-    "appLabel": "See the NYC dashboard case study"
+    "link": {
+      "label": "See the NYC dashboard case study",
+      "href": "/projects/uber-nyc-dashboard"
+    },
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
   }
 ]
