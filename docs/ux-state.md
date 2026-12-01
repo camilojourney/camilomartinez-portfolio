@@ -1,53 +1,40 @@
 # Portfolio — UX Current State
 
-Last updated: 2026-11-19
+Last updated: 2026-11-30
 
 ## Pages Built
 
 ### Main Routes (under `(main)` layout)
 | Page | Route | Status | Notes |
 |------|-------|--------|-------|
-| Home | `/` | Built | Project showcase; see [design system](ux-system.md#layout-and-components) |
-| About | `/about` | Built | Bio, background, philosophy |
-| Projects | `/projects` | Built | Project index; see [design system](ux-system.md) |
-| Project: Trading Bot | `/projects/trading-bot` | Built | Pythia/Milo showcase |
-| Project: Fitness Dashboard | `/projects/fitness-dashboard` | Built | WHOOP data project |
-| Project: Social Media Pipeline | `/projects/social-media-pipeline` | Built | Genpeli showcase |
-| Project: RAG System | `/projects/rag-system` | Built | RAG implementation |
-| Project: Focus Time | `/projects/focus-time` | Built | Focus tracker project |
-| Project: Accountability Partner | `/projects/accountability-partner` | Built | Accountability app |
-| Project: HRV Research | `/projects/hrv-research` | Built | Health research |
-| Project: NLP Data Science | `/projects/nlp-data-science` | Built | ML/NLP project |
-| Apps | `/apps` | Built | Live app demos |
-| App: Trading Bot | `/apps/trading-bot` | Built | Live trading interface |
+| Home | `/` | Built | Stage path and selected projects; see [design system](ux-system.md#layout-and-components) |
+| About | `/about` | Built | Bio, background, philosophy, the chat, link to the bookshelf |
+| Work | `/projects` | Built | Two shelves: selected projects and other projects |
+| Project page | `/projects/[slug]` | Built | One layout for all fifteen project pages |
 | App: Fitness Dashboard | `/apps/fitness-dashboard` | Built | Live fitness data |
-| App: Focus Time | `/apps/focus-time` | Built | Live focus tracker |
-| App: Social Media | `/apps/social-media-pipeline` | Built | Live pipeline |
-| App: Astoria Conquest | `/apps/astoria-conquest` | Built | Running map game |
-| App: Think Clear | `/apps/think-clear` | Built | Clarity tool |
-| App: WHOOP App | `/apps/whoop-app` | Built | Health data integration |
-| Blog | `/blog` | Built | Blog post listing |
+| App: Accountability Partner | `/apps/accountability-partner` | Built | Weekly habits board. Its Work card opens this page. |
+| App: Focus Time | `/apps/focus-time` | Built | App details and macOS download |
+| App: Astoria Conquest | `/apps/astoria-conquest` | Built | Finished experiment with final numbers and its own map |
+| Blog | `/blog` | Built | No posts yet |
 | Blog Post | `/blog/[slug]` | Built | Dynamic blog posts |
 | Bookshelf | `/bookshelf` | Built | Book collection |
-| Contact | `/contact` | Built | Contact form |
-| Live Data | `/live-data` | Built | Real-time data dashboard |
-| Tools | `/tools` | Built | Dev tools/resources |
+| Contact | `/contact` | Built | Contact details and the Save my contact popup |
+| Connect | `/connect` | Built | Standalone contact card behind a QR code |
 | Privacy Policy | `/privacy-policy` | Built | Legal |
 | Terms of Service | `/terms-of-service` | Built | Legal |
-| WHOOP Dashboard | `/whoop-dashboard` | Built | Standalone health dashboard |
 
 ### Utility Pages
 | Page | Route | Status | Notes |
 |------|-------|--------|-------|
-| Sign In | `/signin` | Built | Auth page |
-| AI Trainer | `/ai-trainer` | Built | AI training interface |
-| API Test | `/api-test` | Built | Development testing |
-| Auth Error | `/auth/error` | Built | Error handling |
-| Test Simple | `/test-simple` | Built | Development testing |
+| Sign In | `/signin` | Built | Owner only, unlinked, kept out of search results |
+| Auth Error | `/auth/error` | Built | Where a refused or failed sign-in lands |
+| Not Found | any unknown address | Built | The failed evaluation page |
+
+### Forwarded addresses
+`/tools` opens Work. `/live-data` and `/whoop-dashboard` open the fitness dashboard. `/projects/accountability-partner` opens the habits board. `/blog/topic/tools` and `/blog/topic/programming` open the blog.
 
 ## Known Issues
 - No UX crew review has been run yet.
-- Some pages may be dev-only (api-test, test-simple) — consider excluding from crew review.
 
 ## Not Built / Planned
 - None currently. All routes have pages.

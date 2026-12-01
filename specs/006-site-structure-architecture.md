@@ -6,7 +6,7 @@ AI-driven fitness analytics platform with a **Next.js 15 (App Router) frontend**
 **Tech Stack Summary**:
 | Layer | Technologies |
 |-------|--------------|
-| **Frontend** | Next.js 15, TypeScript, Tailwind CSS, Framer Motion, Recharts, React Leaflet |
+| **Frontend** | Next.js 15, TypeScript, Tailwind CSS, Framer Motion, Recharts |
 | **Backend** | FastAPI, SQLAlchemy 2.0 (async), PostgreSQL + pgvector, Redis, Celery |
 | **Integrations** | WHOOP, Strava (OAuth), OpenAI-compatible chat provider + RAG |
 | **Deployment** | Vercel (frontend), Render/Docker (backend) |
@@ -17,14 +17,14 @@ camilomartinez-portfolio/
 ├── src/                    # Next.js App Router source
 │   ├── app/                # Route groups: (marketing), (analytics), (ai)
 │   │   ├── (marketing)/    # SSG pages: /, /projects, /blog (MDX)
-│   │   ├── (analytics)/    # SSR dashboards: /whoop-dashboard, /strava
+│   │   ├── (analytics)/    # SSR dashboards: /apps/fitness-dashboard
 │   │   └── layout.tsx      # Root layout (providers, fonts)
 │   ├── components/         # UI: ui/ (shadcn), charts/, features/
 │   ├── lib/                # api/ clients, utils/, validations/ (Zod)
 │   └── types/              # Domain interfaces
 ├── backend/                # FastAPI app
 │   ├── app/
-│   │   ├── routers/        # ai.py, analytics.py, integrations.py, etc.
+│   │   ├── routers/        # ai.py, ai_admin.py, system.py
 │   │   ├── services/       # AI RAG, data ingestion
 │   │   ├── models/         # Pydantic + SQLAlchemy
 │   │   └── main.py         # App factory + middleware (CORS, rate-limit)
@@ -55,9 +55,7 @@ AI Services (provider chain + RAG) → Structured Insights → Streaming UI (Sus
 | Prefix | Tags | Key Endpoints |
 |--------|------|---------------|
 | `/api/ai` | AI & Analytics | `/query`, `/trainer/run-cycle` |
-| `/api/analytics` | Data Analytics | Workout/sleep summaries |
-| `/api/integrations` | External | `/strava/sync`, `/whoop/collect` |
-| `/api/system` | Operations | `/health`, `/debug/rate-limit` |
+| `/api/system` | Operations | `/health`, `/health/detailed` (admin key) |
 
 **Middleware Stack**: CORS → TrustedHost → RateLimit (Redis, 5/day) → Logging → Timing.
 

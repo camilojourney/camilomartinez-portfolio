@@ -52,12 +52,12 @@ Then "Invoz" title is visible
 
 Given the two omitted coaching and retired hybrid-search URLs, both return 404 and neither is a shelf card.
 
-### AC-016: Social Media Pipeline case study loads
+### AC-016: deleted project write-ups are gone
 **Priority:** P0
 
-Given the user navigates to /projects/social-media-pipeline
+Given the user navigates to /projects/social-media-pipeline, /projects/trading-bot, /projects/ai-content-creator or /projects/rag-system
 When the page loads
-Then "Social Media Pipeline" title is visible
+Then the response is 404
 
 ---
 

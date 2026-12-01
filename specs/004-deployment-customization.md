@@ -56,7 +56,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 2. **New Feature**:
    - Frontend: Add route group `src/app/(new)/page.tsx` + server action.
    - Backend: New router `backend/app/routers/new.py` → include in `main.py`.
-3. **Data Sources**: Extend `integrations.py` router, add OAuth in `.env`.
+3. **Data Sources**: Add a router under `backend/app/routers/`, add OAuth in `.env`.
 4. **AI Prompts**: Customize in `backend/app/services/ai/` for backend RAG or `src/app/api/chat/route.ts` for the portfolio chat prompt.
 5. **Maps**: Update `pnpm map:setup` for custom GeoJSON (Astoria streets example).
 

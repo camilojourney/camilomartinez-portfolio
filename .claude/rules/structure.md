@@ -39,8 +39,6 @@
 |-----------|---------|
 | `src/app/` | Next.js App Router pages and layouts. |
 | `src/app/api/` | Next.js API route handlers (BFF layer). |
-| `src/app/ai-trainer/` | AI trainer feature pages. |
-| `src/app/whoop-dashboard/` | Whoop health dashboard pages. |
 | `src/components/` | Reusable React components. |
 | `src/components/ui/` | Base UI primitives (shadcn/ui-style). |
 | `src/components/features/` | Feature-specific component groups. |
@@ -59,7 +57,7 @@
 | Directory | Purpose |
 |-----------|---------|
 | `backend/app/main.py` | FastAPI app entry point. |
-| `backend/app/routers/` | API route modules (ai, analytics, integrations, etc.). |
+| `backend/app/routers/` | API route modules (ai, ai_admin, system). |
 | `backend/app/services/` | Business logic and external API clients. |
 | `backend/app/models/` | SQLAlchemy models (user, strava, whoop, etc.). |
 | `backend/app/middleware/` | Request middleware (auth, logging). |
@@ -68,7 +66,7 @@
 | `backend/alembic/` | Alembic migration environment. |
 | `backend/alembic/versions/` | Database migration files (never edit once applied). |
 | `backend/data/` | Backend data files (astoria-conquest, caches). |
-| `backend/scripts/` | Backend utility scripts (Notion sync, health checks). |
+| `backend/scripts/` | Backend utility scripts (health check, table cleanup). |
 | `backend/tests/` | Pytest backend tests. |
 | `backend/Dockerfile` | Backend container build definition. |
 | `backend/docker-compose.yml` | Backend local dev services. |
@@ -78,10 +76,8 @@
 | File | Purpose |
 |------|---------|
 | `ci.yml` | Continuous integration (lint, type-check, test). |
-| `astoria-conquest-update.yml` | Cron: Astoria Conquest data updates. |
 | `cron-strava-monday-sync.yml` | Cron: Strava data sync (Mondays). |
 | `cron-daily-data-fetch.yml` | Cron: Daily data fetch pipeline. |
-| `weekly-notion-sync.yml` | Cron: Weekly Notion sync. |
 
 ## Docs (`docs/`) — Exactly Four Categories
 

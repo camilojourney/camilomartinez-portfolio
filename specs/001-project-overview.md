@@ -39,7 +39,7 @@ Consulting site and technical showcase. Demonstrates AI engineering capability w
 ### Frontend
 - **Framework**: Next.js 16 (App Router, Turbopack)
 - **UI**: React 19, Tailwind CSS 3.4; see the [design system](../docs/ux-system.md) for visual styling
-- **Charts/Maps**: Recharts 3, Leaflet + React-Leaflet 5, Turf.js 7
+- **Charts/Maps**: Recharts 3. The Astoria map is an SVG drawn from the site's own street file.
 - **Auth**: NextAuth v5 beta
 - **Other**: MDX for blog/case studies, OpenAI JS SDK for OpenAI-compatible chat completions
 
@@ -65,7 +65,7 @@ Frontend (Next.js) → API Routes → Backend (FastAPI)
                                 Celery/Redis (async)
 ```
 
-- 5 FastAPI routers: `/api/ai`, `/integrations`, `/analytics`, `/system`, `/tools`
+- 3 FastAPI routers: `ai`, `ai_admin`, `system`. The AI endpoints and the automatic docs need the admin key.
 - RAG pipeline: pgvector embeddings over background, projects, expertise
 - Chatbot: streaming responses with lead capture
 

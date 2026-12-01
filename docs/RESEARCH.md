@@ -35,10 +35,8 @@
 
 ### Strava Integration
 - OAuth flow (authorize → callback) via Next.js API routes
-- Two sync modes:
-  - `strava-monday-sync`: weekly activity sync
-  - `strava-weekly-sync`: full weekly sync with GPS data
-- GPS track data → Astoria Conquest map (street coverage calculation)
+- One scheduled sync: `strava-monday-sync`, the weekly activity sync
+- Astoria Conquest (street coverage from GPS tracks) is a finished experiment. Its data files are final and nothing updates them.
 
 ### Data Pipeline Architecture
 ```

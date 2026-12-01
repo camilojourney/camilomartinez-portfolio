@@ -5,7 +5,7 @@
 |---------|-------------|------|
 | **Fitness Data Ingestion** | Sync WHOOP sleep/recovery + Strava workouts | OAuth2 APIs, Celery tasks |
 | **AI Analytics** | RAG-powered insights (OpenAI-compatible chat + pgvector embeddings) | Provider chain, vector search on docs/schema |
-| **Dashboards** | Interactive charts (sleep trends, workout maps) | Recharts, React Leaflet, Turf.js |
+| **Dashboards** | Interactive charts (sleep trends, workout maps) | Recharts, SVG map |
 | **AI Coach** | Streaming chat for personalized advice | Server-Sent Events, Suspense |
 | **Rate-Limited Queries** | 5 AI queries/day (Redis-enforced) | Custom middleware |
 | **Health Checks** | System/integration status | FastAPI endpoints |
@@ -16,7 +16,7 @@
 |-----------|-------|
 | Button, Card, Dialog | Forms, modals |
 | Table, Chart | Data display |
-| Map (Leaflet) | Workout routes (polylines) |
+| Map (SVG) | Astoria run routes |
 
 ### Domain Components
 ```
