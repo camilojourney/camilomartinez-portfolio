@@ -41,7 +41,7 @@ for (const [width, space] of [
 ] as const) {
   test(`every page starts ${space}px under the header at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ['/', '/projects', '/projects/syncloom', '/about', '/blog', '/blog/vim', '/contact']) {
+    for (const route of ['/', '/projects', '/projects/syncloom', '/about', '/blog', '/contact']) {
       await page.goto(route);
       // Polled, because the first block of some pages slides into place as it appears.
       await expect

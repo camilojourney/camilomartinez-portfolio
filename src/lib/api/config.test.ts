@@ -59,7 +59,6 @@ describe('API migration configuration', () => {
 
       expect(API_ENDPOINTS).toEqual({
         AI: { CHAT_QUERY: '/api/ai/chat/query' },
-        SYSTEM: { HEALTH: '/api/system/health' },
       });
     });
   });

@@ -6,131 +6,78 @@ export default function TermsOfServicePage() {
     <PageShell maxWidth="narrow">
       <header className="rise-in border-b border-line pb-8 md:pb-10">
         <h1 className="display">Terms of Service</h1>
-        <p className="caption mt-4">Last Updated: August 19, 2025</p>
+        <p className="caption mt-4">Last updated: 30 November 2026</p>
       </header>
       <div className="prose pt-8 md:pt-10">
           <section>
-            <h2>1. Agreement to Terms</h2>
+            <h2>1. What this site is</h2>
             <p>
-              By accessing our website at camilomartinez.co, you are agreeing to be bound by these Terms of Service, 
-              all applicable laws and regulations, and agree that you are responsible for compliance with any applicable 
-              local laws. If you do not agree with any of these terms, you are prohibited from using or accessing this site. 
-              The materials contained in this website are protected by applicable copyright and trademark law.
+              camilomartinez.co is the personal portfolio of Camilo Martinez. By using it you agree to these terms. If
+              you do not agree, please do not use the site.
             </p>
           </section>
 
           <section>
-            <h2>2. Use License</h2>
+            <h2>2. The work shown here</h2>
             <p>
-              Permission is granted to temporarily download one copy of the materials (information or software) on Camilo Martinez's 
-              website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, 
-              and under this license you may not:
+              The text, images and case studies are mine unless a page says otherwise. Group projects name the people I
+              worked with. Code linked on GitHub is covered by the licence in each repository.
             </p>
-
-            <ul>
-              <li>Modify or copy the materials</li>
-              <li>Use the materials for any commercial purpose, or for any public display (commercial or non-commercial)</li>
-              <li>Attempt to decompile or reverse engineer any software contained on Camilo Martinez's website</li>
-              <li>Remove any copyright or other proprietary notations from the materials</li>
-              <li>Transfer the materials to another person or "mirror" the materials on any other server</li>
-            </ul>
-
             <p>
-              This license shall automatically terminate if you violate any of these restrictions and may be terminated by 
-              Camilo Martinez at any time. Upon terminating your viewing of these materials or upon the termination of this license, 
-              you must destroy any downloaded materials in your possession whether in electronic or printed format.
+              You are welcome to link to any page and to quote it with credit. Please do not copy the site as a whole
+              or present the work as your own.
             </p>
           </section>
 
           <section>
-            <h2>3. Disclaimer</h2>
+            <h2>3. Demos, dashboards and the chat</h2>
             <p>
-              The materials on Camilo Martinez's website are provided on an 'as is' basis. Camilo Martinez makes no warranties, 
-              expressed or implied, and hereby disclaims and negates all other warranties including, without limitation, implied 
-              warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual 
-              property or other violation of rights.
+              The live demos, dashboards and the chat are offered as they are. They can be wrong, out of date or
+              offline. The chat is an AI and can make mistakes, so check anything that matters with me directly.
             </p>
+            <p>The health and training numbers are my personal record. They are not medical or training advice.</p>
+          </section>
+
+          <section>
+            <h2>4. Fair use</h2>
             <p>
-              Further, Camilo Martinez does not warrant or make any representations concerning the accuracy, likely results, 
-              or reliability of the use of the materials on its website or otherwise relating to such materials or on any sites 
-              linked to this site.
+              Please do not flood the chat or the site with automated requests, try to break them, or use them to harm
+              others. I may limit or block use that does.
             </p>
           </section>
 
           <section>
-            <h2>4. Limitations</h2>
+            <h2>5. Downloads</h2>
+            <p>Focus Time is a free download offered as it is. You install and use it at your own risk.</p>
+          </section>
+
+          <section>
+            <h2>6. Links to other sites</h2>
+            <p>I link to sites I do not control and am not responsible for what is on them.</p>
+          </section>
+
+          <section>
+            <h2>7. No warranty</h2>
             <p>
-              In no event shall Camilo Martinez or its suppliers be liable for any damages (including, without limitation, 
-              damages for loss of data or profit, or due to business interruption) arising out of the use or inability to 
-              use the materials on Camilo Martinez's website, even if Camilo Martinez or a Camilo Martinez authorized 
-              representative has been notified orally or in writing of the possibility of such damage. Because some jurisdictions 
-              do not allow limitations on implied warranties, or limitations of liability for consequential or incidental 
-              damages, these limitations may not apply to you.
+              The site is provided as it is, with no promise that it is complete, correct or always available. As far
+              as the law allows, I am not liable for loss that comes from using it.
             </p>
           </section>
 
           <section>
-            <h2>5. Accuracy of Materials</h2>
+            <h2>8. Changes and law</h2>
             <p>
-              The materials appearing on Camilo Martinez's website could include technical, typographical, or photographic 
-              errors. Camilo Martinez does not warrant that any of the materials on its website are accurate, complete or 
-              current. Camilo Martinez may make changes to the materials contained on its website at any time without notice. 
-              However, Camilo Martinez does not make any commitment to update the materials.
+              I may update these terms, and the date at the top changes when I do. These terms are governed by the laws
+              of the State of New York, United States.
             </p>
           </section>
 
           <section>
-            <h2>6. Links</h2>
-            <p>
-              Camilo Martinez has not reviewed all of the sites linked to its website and is not responsible for the contents 
-              of any such linked site. The inclusion of any link does not imply endorsement by Camilo Martinez of the site. 
-              Use of any such linked website is at the user's own risk.
-            </p>
-          </section>
-
-          <section>
-            <h2>7. Modifications</h2>
-            <p>
-              Camilo Martinez may revise these terms of service for its website at any time without notice. By using this website, 
-              you are agreeing to be bound by the then current version of these terms of service.
-            </p>
-          </section>
-
-          <section>
-            <h2>8. Governing Law</h2>
-            <p>
-              These terms and conditions are governed by and construed in accordance with the laws of the United States, 
-              and you irrevocably submit to the exclusive jurisdiction of the courts in that location.
-            </p>
-          </section>
-
-          <section>
-            <h2>9. User Data Rights</h2>
-            <p>
-              Users have the right to:
-            </p>
-            <ul>
-              <li>Access their personal data</li>
-              <li>Correct their personal data</li>
-              <li>Delete their personal data</li>
-              <li>Export their personal data</li>
-              <li>Object to processing of their personal data</li>
-              <li>Request restriction of processing their personal data</li>
-            </ul>
-            <p>
-              To exercise any of these rights, please contact us using the information provided below.
-            </p>
-          </section>
-
-          <section>
-            <h2>10. Contact Us</h2>
-            <p>
-              If you have any questions about these Terms of Service, please contact us at:
-            </p>
+            <h2>9. Contact</h2>
             <p>
               Camilo Martinez<br />
-              Email: {EMAIL}<br />
-              Website: camilomartinez.co
+              {EMAIL}<br />
+              camilomartinez.co
             </p>
           </section>
       </div>

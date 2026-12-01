@@ -1,8 +1,22 @@
 import Link from 'next/link'
 import { formatDate, type BlogPost } from '@/app/(main)/blog/utils'
 
-/** The given posts as index rows, in the order given. */
+/** The given posts as index rows, in the order given. With no posts, a line that says so. */
 export function BlogPosts({ posts }: { posts: readonly BlogPost[] }) {
+  if (posts.length === 0) {
+    return (
+      <div className="border-t border-line pt-6 lg:border-t-0 lg:pt-0">
+        <h2 className="title-lg">No posts yet</h2>
+        <p className="body-muted mt-3 max-w-md">
+          The first ones are being written. Until then, my projects show how I think about AI.
+        </p>
+        <Link href="/projects" className="btn-secondary mt-6">
+          See my work
+        </Link>
+      </div>
+    )
+  }
+
   return (
     <div className="row-list">
       {posts.map((post) => (

@@ -37,6 +37,8 @@ function parseFrontmatter(fileContent: string) {
 }
 
 function getMDXFiles(dir: string) {
+  // No posts yet means no folder yet: git does not keep an empty one.
+  if (!fs.existsSync(dir)) return []
   return fs.readdirSync(dir).filter((file: string) => path.extname(file) === '.mdx')
 }
 

@@ -37,9 +37,6 @@ export const API_ENDPOINTS = {
   AI: {
     CHAT_QUERY: '/api/ai/chat/query',
   },
-  SYSTEM: {
-    HEALTH: '/api/system/health',
-  },
 } as const;
 
 /**
@@ -222,43 +219,10 @@ export const aiService = {
 
 };
 
-/**
- * System service functions
- */
-interface SystemHealthResponse {
-  status: string;
-  source?: string;
-  [key: string]: unknown;
-}
-
-export const systemService = {
-  /**
-   * Basic health check
-   */
-  async healthCheck(): Promise<SystemHealthResponse> {
-    // If no backend URL is configured, use Next.js API route fallback
-    if (!API_BASE_URL) {
-      return ApiClient.get<SystemHealthResponse>('/health').catch(() => {
-        // If fallback also fails, return a default response
-        return { status: 'ok', source: 'frontend-only' };
-      });
-    }
-    
-    return ApiClient.get<SystemHealthResponse>(API_ENDPOINTS.SYSTEM.HEALTH, {
-      fallback: '/health',
-    }).catch(() => {
-      // If both FastAPI and fallback fail, return frontend-only status
-      return { status: 'ok', source: 'frontend-only' };
-    });
-  },
-
-};
-
 // Export for backward compatibility and gradual migration
 export default {
   API_BASE_URL,
   API_ENDPOINTS,
   ApiClient,
   aiService,
-  systemService,
 };
