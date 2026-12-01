@@ -22,7 +22,7 @@ Last updated: 2026-11-19
 | App: Trading Bot | `/apps/trading-bot` | Built | Live trading interface |
 | App: Fitness Dashboard | `/apps/fitness-dashboard` | Built | Live fitness data |
 | App: Focus Time | `/apps/focus-time` | Built | Live focus tracker |
-| App: Social Media | `/apps/social-media-pipeline` | Built | Live pipeline |
+| App: Social Media | `/apps/social-media-pipeline` | Built | Public generation unavailable |
 | App: Astoria Conquest | `/apps/astoria-conquest` | Built | Running map game |
 | App: Think Clear | `/apps/think-clear` | Built | Clarity tool |
 | App: WHOOP App | `/apps/whoop-app` | Built | Health data integration |

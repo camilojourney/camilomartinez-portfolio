@@ -3,6 +3,7 @@ import { HOLUS_OBSERVATORY_DESTINATION_DECISION } from '@/data/project-destinati
 import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK, RECRUITER_FACTS } from '@/data/recruiter';
 import { createChatClient, resolveChatProvider } from '@/lib/openai';
 import type OpenAI from 'openai';
+import { getPublicFitnessSnapshot } from './fitness-context';
 
 type AllowedRole = 'user' | 'assistant';
 
@@ -65,22 +66,27 @@ const SYSTEM_PROMPT = [
   'BAD: "You can contact Camilo through the contact page."',
   `GOOD: "Reach him at ${RECRUITER_EMAIL_LINK}"`,
   '',
-  'If asked about fitness numbers → share the LIVE DATA below, then link to [Fitness Dashboard](/apps/fitness-dashboard) for full charts.',
+  'If asked about fitness numbers, share only the LIVE FITNESS DATA when present. Otherwise say current figures are unavailable. Link to [Fitness Dashboard](/apps/fitness-dashboard) for charts.',
   '',
   'KNOWLEDGE BASE:',
   KNOWLEDGE_BASE,
 ].join('\n');
 
-async function getLiveContext(baseUrl: string, signal?: AbortSignal): Promise<string> {
+async function getLiveContext(signal: AbortSignal): Promise<string> {
+  signal.throwIfAborted();
+  let onAbort: () => void = () => {};
   try {
-    const res = await fetch(`${baseUrl}/api/chatbot/context`, {
-      next: { revalidate: 300 },
-      ...(signal ? { signal } : {}),
-    });
-    const data = await res.json() as { ok: boolean; snapshot: string };
-    if (data.ok && data.snapshot) return `\n\nLIVE FITNESS DATA (as of now):\n${data.snapshot}`;
-  } catch { /* silently fail - chatbot still works without live data */ }
-  return '';
+    const snapshot = await Promise.race([
+      getPublicFitnessSnapshot(),
+      new Promise<never>((_, reject) => {
+        onAbort = () => reject(signal.reason);
+        signal.addEventListener('abort', onAbort, { once: true });
+      }),
+    ]);
+    return snapshot ? `\n\nLIVE FITNESS DATA (as of now):\n${snapshot}` : '';
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
 }
 
 function jsonResponse(body: unknown, status: number, headers?: HeadersInit): Response {
@@ -334,9 +340,7 @@ export async function POST(request: Request) {
 
     const requestAbort = createLinkedAbortSignal(request);
     abort = requestAbort;
-    const host = request.headers.get('host') ?? 'camilomartinez.co';
-    const proto = host.includes('localhost') ? 'http' : 'https';
-    const liveContext = await getLiveContext(`${proto}://${host}`, requestAbort.signal);
+    const liveContext = await getLiveContext(requestAbort.signal);
     requestAbort.signal.throwIfAborted();
 
     const client = createChatClient(provider);

@@ -22,7 +22,6 @@ from app.routers.ai_admin import router as ai_admin_router
 from app.routers.analytics import router as analytics_router
 from app.routers.integrations import router as integrations_router
 from app.routers.system import router as system_router
-from app.routers.tools import router as tools_router
 
 logger = logging.getLogger(__name__)
 
@@ -135,11 +134,6 @@ def create_app() -> FastAPI:
         tags=["System Operations"]
     )
 
-    app.include_router(
-        tools_router,
-        prefix="/api/tools",
-        tags=["Productivity Tools"]
-    )
 
     # Root endpoint
     @app.get("/", include_in_schema=False)
@@ -153,8 +147,7 @@ def create_app() -> FastAPI:
                 "ai": "/api/ai",
                 "integrations": "/api/integrations",
                 "analytics": "/api/analytics",
-                "system": "/api/system",
-                "tools": "/api/tools"
+                "system": "/api/system"
             }
         }
 
