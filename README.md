@@ -100,9 +100,11 @@ This repo ships with safe placeholders in `.env.example`. Secrets should be conf
 One floating assistant answers on every page, and the About page opens the same one.
 [Spec 008](specs/008-public-chat.md) describes it in full.
 
-- **What it knows** is written in two files: `src/data/profile.ts` (background, skills, recruiter
-  questions and answers) and `src/data/board.json` (the six projects). Edit either and the
-  assistant answers from it after the next deploy. Nothing is generated.
+- **What it knows** is written in two files: `src/data/profile.ts` (owner-approved Job Tracker
+  profile, 28 normal questions and answers) and `src/data/board.json` (the six projects).
+  Edit either and the assistant answers from it after the next deploy. Nothing is generated.
+- **Answer evaluation** uses the [local evaluation playbook](docs/playbooks/chat-evaluation.md).
+  Review the draft cases, approve a bounded run, grade the answers, and approve any fixes.
 - **What it can cost** is capped at 2 US dollars a week. Every model call is admitted by a ledger
   in Postgres first, and a visitor gets 10 questions a day and 30 a week. `/chat-usage` shows the
   owner the week's spending and alerts.

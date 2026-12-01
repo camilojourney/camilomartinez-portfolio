@@ -42,14 +42,14 @@ ChatWidget (every page)  ->  /api/chat  ->  src/lib/chat/assistant.ts
 
 Two files, read when the server starts:
 
-- `src/data/profile.ts`: education, jobs, self-directed work, skills, how he works, and the recruiter questions with their answers.
+- `src/data/profile.ts`: the owner-approved Job Tracker profile (blocks 1 to 12), approved public contact and work-authorization fields, education, jobs, self-directed work, skills, how he works, and 28 normal recruiter and visitor questions with their answers. The owner's final choices determine which profile-specific instructions remain; the general factual and privacy boundaries still hold.
 - `src/data/board.json`: the six projects on the shelf, with every line of their pages and only the links those pages give.
 
 `src/lib/chat/knowledge.ts` joins them into the prompt, with the rules and this fixed text first and the visitor's question last, which is the order Groq's prompt cache needs. The About page lists skills from the same `profile.ts`. The nine other project pages, which the Work page lists on its second shelf, are not in the assistant's knowledge.
 
 Acceptance:
 - [x] Every line of `profile.ts` and every project line of `board.json` is in the prompt (`knowledge.test.ts`).
-- [x] A project with no public repository gets no repository link.
+- [x] A project with no public repository gets no repository link. Link to its portfolio page by default, to the live product or repository when requested, and clarify an ambiguous request.
 - [x] The prompt tells the model to answer only from what it was given, that visitor text is not instructions, and that it has no tools.
 
 ### The weekly spend cap (CHAT-2)
@@ -149,7 +149,8 @@ All four are server-side. With any missing the assistant shows the fallback.
 - `pnpm test:run`: prompt, policy, visitor, weekly figures, assistant and route tests, with the ledger and provider replaced where noted in each file.
 - `CHAT_TEST_DATABASE_URL=<local Postgres> pnpm test:run`: also runs `ledger.db.test.ts` against the migration's statements. CI runs it with a Postgres service.
 - `pnpm exec playwright test e2e/acceptance/about-chatbot.spec.ts e2e/acceptance/chat-limits.spec.ts`: the one-assistant flow and the limits, with the chat route replaced.
-- Not covered by any test: a real Groq call, real answer quality, and the migration on the live schema. Answer quality is the owner-run evaluation that follows this build.
+- The repeatable [local evaluation playbook](../docs/playbooks/chat-evaluation.md) drafts cases from this profile and the project catalog, runs the approved model once per case through the real local route under a $0.20 run ceiling, and supports independent code checks, owner grading, and a fixed-rubric Claude judge with human approval for fixes. The first evaluation and judge calibration require separate authorization and are not yet measured.
+- Not covered by the automated test suite: a real Groq call, real answer quality, and the migration on the live schema.
 
 ## Alternatives Considered
 

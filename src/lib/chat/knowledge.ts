@@ -1,6 +1,7 @@
 import board from '@/data/board.json';
 import {
-  EDUCATION, FITNESS, HOW_HE_WORKS, JOBS, LANGUAGES, RECRUITER_FAQ, SELF_DIRECTED_WORK, SKILLS, SKILLS_NOTE,
+  APPROVED_DETAILS, EDUCATION, EXPERIENCE_OVERVIEW, FITNESS, HOW_HE_WORKS, JOBS, JOB_TARGET,
+  LANGUAGES, PROFILE_IDENTITY, RECRUITER_FAQ, SELF_DIRECTED_WORK, SKILL_FOCUS, SKILLS, SKILLS_NOTE,
 } from '@/data/profile';
 
 /**
@@ -12,10 +13,18 @@ import {
 const bullets = (lines: readonly string[]) => lines.map(line => `- ${line}`).join('\n');
 
 // The review board owns how the owner names and describes himself, as it does for every page.
-const identity = [`# ${board.copy.name}`, board.copy.lede, `${board.copy.caption}, ${board.copy.captionTail}.`].join('\n');
+const identity = [
+  `# ${board.copy.name}`, board.copy.lede, `${board.copy.caption}, ${board.copy.captionTail}.`,
+  bullets(PROFILE_IDENTITY),
+  '# What he is looking for',
+  bullets(JOB_TARGET),
+  '# Approved contact and eligibility',
+  bullets(APPROVED_DETAILS),
+].join('\n');
 
 const background = [
   '# Background',
+  EXPERIENCE_OVERVIEW,
   '## Education',
   bullets(EDUCATION),
   '## Jobs',
@@ -26,6 +35,7 @@ const background = [
 
 const skills = [
   '# Skills',
+  SKILL_FOCUS,
   bullets([...SKILLS.map(skill => `${skill.title}: ${skill.description}`), `Languages: ${LANGUAGES}`]),
   SKILLS_NOTE,
 ].join('\n');

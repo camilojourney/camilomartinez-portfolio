@@ -195,7 +195,9 @@ Visitor's question
 The cap is 2 US dollars a week and holds without trusting the provider: each call first sets
 aside the most that model can bill. The assistant has its own key (`CHAT_GROQ_API_KEY`) and its
 own database login, which can read one view of approved weekly figures and no health table.
-[Spec 008](specs/008-public-chat.md) is the full description.
+[Spec 008](specs/008-public-chat.md) is the full description. The
+[local evaluation playbook](docs/playbooks/chat-evaluation.md) is separate from the deployed
+assistant and reuses its real route and ledger; the grading proxy is never used by site visitors.
 
 ---
 
