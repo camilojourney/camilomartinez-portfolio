@@ -6,7 +6,6 @@ import { StrainVsRecoveryChart } from '../../../src/components/features/whoop/St
 import { WeeklyHabitsChart } from '../../../src/components/features/whoop/WeeklyHabitsChart';
 import { AccountabilityDashboard } from '../../../src/components/features/whoop/AccountabilityDashboard';
 import { habitWeeks } from '../../../src/components/features/whoop/habit-fixtures';
-import { RecoveryChart } from '../../../src/components/features/whoop/RecoveryChart';
 import WorkoutTimeChart from '../../../src/components/features/whoop/WorkoutTimeChart';
 import { WeeklySignals } from '../../../src/components/features/whoop/WeeklySignals';
 import { weeklySignals } from '../../../src/components/features/whoop/weekly-signals';
@@ -84,7 +83,6 @@ createRoot(document.getElementById('charts')!).render(
       }]} />
     </section>
     <section aria-label="Habits board"><AccountabilityDashboard weeks={boardWeeks} today="2026-12-02" /></section>
-    <section aria-label="Recovery"><RecoveryChart data={recoveries} /></section>
     <section aria-label="Workout times">
       <WorkoutTimeChart goalTime="08:30" data={[
         { date: '2026-01-01', time: '07:30', timeAsMinutes: 450, workoutType: 'Running' },

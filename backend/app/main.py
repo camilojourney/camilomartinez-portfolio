@@ -1,6 +1,5 @@
 """
 FastAPI application factory and main entry point.
-Consolidates 62+ Next.js API routes into organized FastAPI routers.
 """
 
 import logging
@@ -58,13 +57,10 @@ def create_app() -> FastAPI:
         title=settings.APP_NAME,
         version=settings.VERSION,
         description="""
-        High-performance Python FastAPI backend for AI-powered fitness analytics.
-
-        **Migrated from 62+ Next.js serverless functions to centralized architecture.**
+        Python FastAPI backend for the portfolio's AI endpoints.
 
         Key Features:
         - 🤖 AI-powered analytics with OpenAI GPT-4 + RAG
-        - 🏃‍♂️ Strava & WHOOP fitness data integration
         - ⚡ Async operations with SQLAlchemy 2.0+
         - 🛡️ Redis-based rate limiting (5 queries/day)
         - 🔍 Vector search with PostgreSQL pgvector

@@ -118,7 +118,6 @@ test.describe('Rendered chart palette', () => {
       await expectGraphicalContrast(habits.locator('.hb-bar'), 'fill');
       await expect(habits.locator('.hb-dot')).toHaveCount(2);
       await expectGraphicalContrast(habits.locator('.hb-dot'), 'fill');
-      await expectGraphicalContrast(page.getByRole('region', { name: 'Recovery', exact: true }).locator('.recharts-bar-rectangle path'), 'fill');
       await expectGraphicalContrast(page.getByRole('region', { name: 'Workout times', exact: true }).locator('svg circle[fill], svg path[fill]'), 'fill');
       await page.screenshot({ path: `test-results/chart-palette-${theme}.png`, fullPage: true });
     });
