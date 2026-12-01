@@ -1,5 +1,3 @@
-import type { DashboardStrainData, DashboardStrainRecoveryData } from '@/types/whoop';
-
 export interface WeeklyPoint {
     week: string;
     days: number;
@@ -31,17 +29,6 @@ export function dailyMeans(rows: ReadonlyArray<readonly [string, number]>, accep
 export const validStrain = (value: number) => value > 0 && value <= 21;
 export const validRecovery = (value: number) => value > 0 && value <= 100 && value !== 5;
 
-export function dailyReadings(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]) {
-    // strain_date labels recovery; the strain in that pair belongs to the previous available cycle.
-    const xs = dailyMeans(strain.map(row => [row.formatted_date, row.strain]), validStrain);
-    const ys = dailyMeans(recovery.map(row => [row.strain_date, row.recovery_score]), validRecovery);
-    return { strain: xs, recovery: ys };
-}
-
-export function weeklyRecovery(strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]): WeeklyPoint[] {
-    return matchedRecovery(strain, recovery).week;
-}
-
 export function weeklyPoints(xs: ReadonlyMap<string, number>, ys: ReadonlyMap<string, number>): WeeklyPoint[] {
     const weeks = new Map<string, WeeklyPoint>();
     for (const [date, x] of xs) {
@@ -58,7 +45,6 @@ export function weeklyPoints(xs: ReadonlyMap<string, number>, ys: ReadonlyMap<st
         .map(row => ({ ...row, value: row.value / row.days }));
 }
 
-
 export function comparisonSeries(strain: ReadonlyMap<string, number>, outcome: ReadonlyMap<string, number>) {
     const day = [...strain].sort(([a], [b]) => a.localeCompare(b)).flatMap(([date, value]) => {
         const reading = outcome.get(date);
@@ -66,10 +52,5 @@ export function comparisonSeries(strain: ReadonlyMap<string, number>, outcome: R
     });
     return { day, week: weeklyPoints(strain, outcome) };
 }
-
-export const matchedRecovery = (strain: DashboardStrainData[], recovery: DashboardStrainRecoveryData[]) => {
-    const rows = dailyReadings(strain, recovery);
-    return comparisonSeries(rows.strain, rows.recovery);
-};
 
 export type ComparisonSeries = ReturnType<typeof comparisonSeries>;

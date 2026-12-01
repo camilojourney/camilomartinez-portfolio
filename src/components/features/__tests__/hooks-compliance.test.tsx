@@ -13,45 +13,46 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ActivityDistributionChart } from '../whoop/ActivityDistributionChart';
 import { ActivityHeatmap } from '../whoop/ActivityHeatmap';
+import { trainingMonths } from '../whoop/training-months';
 import { GlobalChatbot } from '../GlobalChatbot';
 
-const oneWorkout = [
+const oneWorkout = trainingMonths([
   {
-    id: '1',
     sport_name: 'Running',
     start_time: '2025-01-15T08:00:00Z',
     end_time: '2025-01-15T09:00:00Z',
+    timezone_offset: '+00:00',
   },
-];
+]);
 
-describe('hooks compliance — rules-of-hooks', () => {
+describe('hooks compliance - rules-of-hooks', () => {
   it('ActivityDistributionChart renders without hooks violations', () => {
     // Empty data triggers the early return path (must come *after* all hook calls)
-    expect(() => renderToStaticMarkup(<ActivityDistributionChart data={[]} />)).not.toThrow();
+    expect(() => renderToStaticMarkup(<ActivityDistributionChart months={[]} />)).not.toThrow();
   });
 
   it('ActivityDistributionChart renders with data without hooks violations', () => {
-    expect(() => renderToStaticMarkup(<ActivityDistributionChart data={oneWorkout} />)).not.toThrow();
+    expect(() => renderToStaticMarkup(<ActivityDistributionChart months={oneWorkout} />)).not.toThrow();
   });
 
   it('ActivityDistributionChart renders no NaN when data has no tracked sports', () => {
     // Only untracked sports -> yearly totals are all zero -> donut and bar
     // scales must still divide safely instead of producing NaN.
-    const untrackedOnly = [
+    const untrackedOnly = trainingMonths([
       {
-        id: '1',
         sport_name: 'Swimming',
         start_time: '2026-01-15T08:00:00Z',
         end_time: '2026-01-15T09:00:00Z',
+        timezone_offset: '+00:00',
       },
       {
-        id: '2',
         sport_name: 'Swimming',
         start_time: '2026-02-10T08:00:00Z',
         end_time: '2026-02-10T09:30:00Z',
+        timezone_offset: '+00:00',
       },
-    ];
-    const html = renderToStaticMarkup(<ActivityDistributionChart data={untrackedOnly} />);
+    ]);
+    const html = renderToStaticMarkup(<ActivityDistributionChart months={untrackedOnly} />);
     expect(html).not.toMatch(/NaN/);
   });
 

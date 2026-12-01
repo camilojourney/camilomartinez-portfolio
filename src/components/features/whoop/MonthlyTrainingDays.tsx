@@ -1,9 +1,10 @@
 'use client';
 
-import type { DashboardMonthlyTrainingDays } from '@/types/whoop';
+import { MONTH_NAMES } from './chart-colors';
+import type { TrainingMonth } from './training-months';
 
 interface MonthlyTrainingDaysProps {
-    data: DashboardMonthlyTrainingDays[];
+    data: ReadonlyArray<Pick<TrainingMonth, 'month' | 'trainingDays' | 'daysInMonth'>>;
     selectedYear: number;
 }
 
@@ -53,22 +54,20 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
         return ((maxDays - days) / maxDays) * (chartHeight - padding.top - padding.bottom);
     };
 
-    return (
-        <div className="w-full border-t border-line pt-6 mt-6">
-            <h3 className="text-lg font-light text-ink mb-2 text-center">Monthly Training Days</h3>
-            <p className="text-muted text-sm mb-1 text-center">
-                How many days per month did I train?
-            </p>
-            <p className="text-muted text-xs mb-4 text-center">Only the days I log a workout in the WHOOP app count.</p>
+    const firstMonth = MONTH_NAMES[visibleData[0]?.month ?? ''], lastMonth = MONTH_NAMES[visibleData[visibleData.length - 1]?.month ?? ''];
 
-            {/* Scrollable chart container */}
-            <div className="overflow-x-auto pb-4">
-                <svg
-                    viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                    className="w-full h-auto"
-                    style={{ minWidth: `${chartWidth}px` }}
-                    preserveAspectRatio="xMidYMid meet"
-                >
+    return (
+        <div className="fd-subchart-block">
+            <div className="fd-card-head">
+                <p className="fd-method-label">Descriptive summary</p>
+                <h3 className="title-sm fd-card-title">Monthly Training Days</h3>
+                <p className="fd-card-takeaway">How many days per month did I train?</p>
+                <p className="fd-card-meta">Only the days I log a workout in the WHOOP app count.</p>
+            </div>
+
+            <div className="overflow-x-auto fd-focus-scroll" tabIndex={0} role="region" aria-label="Monthly training days chart">
+                <svg role="img" aria-label={`Distinct logged training days per month from ${firstMonth} to ${lastMonth}`}
+                    viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-auto fd-days-svg" preserveAspectRatio="xMidYMid meet">
                     {/* Y-axis */}
                     <line
                         x1={padding.left}
@@ -177,15 +176,12 @@ export function MonthlyTrainingDays({ data, selectedYear }: MonthlyTrainingDaysP
                 </svg>
             </div>
 
-            {/* Legend */}
-            <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 mt-4 py-4 bg-surface-2 rounded-xl">
+            <div className="fd-stats-bar fd-stats-bar-inline">
                 <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-sm bg-accent"></div>
+                    <span className="fd-sport-dot bg-accent" aria-hidden="true" />
                     <span className="text-muted text-sm">Training Days per Month</span>
                 </div>
-                <div className="text-muted text-sm">
-                    Max: 31 days
-                </div>
+                <div className="text-muted text-sm font-mono">Max: 31 days</div>
             </div>
         </div>
     );

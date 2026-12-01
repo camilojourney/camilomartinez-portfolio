@@ -1,10 +1,18 @@
+import type { Metadata } from 'next';
 import { AccountabilityDashboard } from '@/components/features/whoop/AccountabilityDashboard';
 import Link from 'next/link';
 import PageShell from '@/components/shared/page-shell';
 import { isMissingDatabaseConfig } from '@/lib/db/db-errors';
+import { SITE_NAME } from '@/lib/site';
 import { WhoopDatabaseService } from '@/lib/db/whoop-database';
 import type { WeeklyHabits } from '@/lib/services/weekly-habits';
 import '@/styles/habits.css';
+
+export const metadata: Metadata = {
+    // The apps layout names the section and passes no template down, so the site name is added here.
+    title: { absolute: `Accountability Partner | ${SITE_NAME}` },
+    description: 'My public accountability board tracking weekly training days, meditation sessions, and wake, workout, and sleep timing consistency.',
+};
 
 // Configure Incremental Static Regeneration (ISR) with 6-hour revalidation
 export const dynamic = 'auto';
@@ -30,7 +38,7 @@ export default async function AccountabilityPartnerPage() {
 
     return (
         <PageShell currentPage="apps" maxWidth="full">
-            <header className="rise-in grid gap-8 border-b border-line pb-10 md:grid-cols-12 md:gap-12 md:pb-12">
+            <header className="rise-in grid gap-8 border-b border-line pb-10 md:grid-cols-12 md:gap-12">
                 <div className="md:col-span-7">
                     <span className="status status-live">Public commitment tracker</span>
                     <h1 className="display mt-3">Accountability Partner</h1>

@@ -1,35 +1,12 @@
 import { sql } from '@/lib/db/db';
-import { loadCycleMornings, cleanMorningHistory } from './morning-history';
+import { loadCycleMornings, privateDashboardDataAllowed } from './morning-history';
+import { privateSeries, type PrivateSeries } from './private-series';
+import { studyFindings } from './study-findings';
 import FitnessDashboardClient from './fitness-dashboard-client';
-import type {
-    DashboardMonthlyTrainingDays,
-    DashboardStrainData,
-    DashboardStrainRecoveryData,
-    DashboardWorkoutData,
-} from '@/types/whoop';
+import { trainingMonths, type LoggedWorkout, type TrainingMonth } from '@/components/features/whoop/training-months';
+import type { DashboardStrainData } from '@/types/whoop';
 import { isMissingDatabaseConfig } from '@/lib/db/db-errors';
-
-interface RecentCycleRow {
-    id: number;
-    start_time: string;
-    end_time: string;
-    strain: number | string | null;
-    formatted_date: string;
-}
-
-interface RecentRecoveryRow {
-    cycle_id: number;
-    recovery_percentage: number | string | null;
-}
-
-interface RecentWorkoutRow {
-    id: string;
-    start_time: string;
-    end_time: string;
-    sport_name: string | null;
-    strain: number | string | null;
-    timezone_offset: string | null;
-}
+import '@/styles/fitness-dashboard.css';
 
 interface StrainRow {
     formatted_date: string;
@@ -38,16 +15,14 @@ interface StrainRow {
 
 interface FitnessDashboardData {
     strainData: DashboardStrainData[];
-    strainRecoveryData: DashboardStrainRecoveryData[];
-    workoutData: DashboardWorkoutData[];
-    monthlyTrainingDays: DashboardMonthlyTrainingDays[];
-    overnightHrv?: ReturnType<typeof cleanMorningHistory>['overnightHrv'];
-    nextMorningSleep?: ReturnType<typeof cleanMorningHistory>['nextMorningSleep'];
+    trainingMonths: TrainingMonth[];
+    /** Present only when the private-data switch is on. */
+    privateSeries?: PrivateSeries;
     errorMessage?: string;
 }
 
-// This page reads private health data — force dynamic rendering so it is never
-// statically cached and served to unauthenticated visitors.
+// This page reads private health data, so it is always rendered on demand:
+// never statically cached and served to unauthenticated visitors.
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
@@ -64,38 +39,8 @@ function toNumber(value: number | string | null | undefined): number {
     return 0;
 }
 
-function getLocalDateKey(startTime: string, timezoneOffset: string | null): string | null {
-    const utcDate = new Date(startTime);
-
-    if (Number.isNaN(utcDate.getTime())) {
-        return null;
-    }
-
-    if (!timezoneOffset || !/^[+-]\d{2}:\d{2}$/.test(timezoneOffset)) {
-        return utcDate.toISOString().split('T')[0] ?? null;
-    }
-
-    const sign = timezoneOffset.startsWith('-') ? -1 : 1;
-    const [hoursPart, minutesPart] = timezoneOffset.slice(1).split(':');
-    const hours = Number.parseInt(hoursPart ?? '0', 10);
-    const minutes = Number.parseInt(minutesPart ?? '0', 10);
-
-    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) {
-        return utcDate.toISOString().split('T')[0] ?? null;
-    }
-
-    const offsetMinutes = sign * ((hours * 60) + minutes);
-    return new Date(utcDate.getTime() + (offsetMinutes * 60 * 1000)).toISOString().split('T')[0] ?? null;
-}
-
 function emptyDashboardData(errorMessage?: string): FitnessDashboardData {
-    return {
-        strainData: [],
-        strainRecoveryData: [],
-        workoutData: [],
-        monthlyTrainingDays: [],
-        errorMessage,
-    };
+    return { strainData: [], trainingMonths: [], errorMessage };
 }
 
 // A missing series must not hide the other independently loaded charts.
@@ -106,22 +51,9 @@ function settledRows<T>(result: PromiseSettledResult<{ rows: T[] }>): T[] {
 async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
     try {
         // Use allSettled so a single query failure does not blank the entire dashboard
-        const [recentCyclesResult, recentRecoveryResult, recentWorkoutsResult, strainDataResult, morningResult] = await Promise.allSettled([
-            sql<RecentCycleRow>`
-                SELECT id, start_time, end_time, strain,
-                       TO_CHAR(start_time, 'YYYY-MM-DD') AS formatted_date
-                FROM whoop_cycles
-                ORDER BY start_time DESC
-                LIMIT 1000;
-            `,
-            sql<RecentRecoveryRow>`
-                SELECT cycle_id, recovery_percentage
-                FROM whoop_recovery
-                ORDER BY cycle_id DESC
-                LIMIT 1000;
-            `,
-            sql<RecentWorkoutRow>`
-                SELECT id, start_time, end_time, sport_name, strain, timezone_offset
+        const [recentWorkoutsResult, strainDataResult, morningResult] = await Promise.allSettled([
+            sql<LoggedWorkout>`
+                SELECT start_time, end_time, sport_name, timezone_offset
                 FROM whoop_workouts
                 WHERE sport_name IN ('running', 'cycling', 'boxing', 'weightlifting', 'weightlifting_msk')
                 ORDER BY start_time DESC
@@ -139,8 +71,6 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
             loadCycleMornings(),
         ]);
 
-        const recentCycles = settledRows(recentCyclesResult);
-        const recentRecovery = settledRows(recentRecoveryResult);
         const recentWorkouts = settledRows(recentWorkoutsResult);
         const strainRows = settledRows(strainDataResult);
 
@@ -149,81 +79,12 @@ async function getFitnessDashboardData(): Promise<FitnessDashboardData> {
             strain: toNumber(row.strain),
         }));
 
-        const recoveryByCycleId = new Map<number, number>();
-        recentRecovery.forEach((row) => {
-            recoveryByCycleId.set(row.cycle_id, toNumber(row.recovery_percentage));
-        });
-
-        const sortedCycles = [...recentCycles]
-            .filter((cycle) => cycle.strain !== null)
-            .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
-
-        const strainRecoveryData: DashboardStrainRecoveryData[] = [];
-        for (let index = 1; index < sortedCycles.length; index += 1) {
-            const currentCycle = sortedCycles[index];
-            const previousCycle = sortedCycles[index - 1];
-
-            if (!currentCycle || !previousCycle) {
-                continue;
-            }
-
-            const recoveryScore = recoveryByCycleId.get(currentCycle.id) ?? 0;
-            const previousStrain = toNumber(previousCycle.strain);
-
-            if (recoveryScore > 0 && previousStrain > 0) {
-                strainRecoveryData.push({
-                    strain_date: currentCycle.formatted_date,
-                    strain: previousStrain,
-                    recovery_score: recoveryScore,
-                });
-            }
-        }
-
-        const workoutData: DashboardWorkoutData[] = recentWorkouts.map((workout) => ({
-            id: workout.id,
-            sport_name: workout.sport_name ?? 'Workout',
-            start_time: workout.start_time,
-            end_time: workout.end_time,
-        }));
-
-        const monthlyTrainingMap = new Map<string, Set<string>>();
-        recentWorkouts.forEach((workout) => {
-            const localDateKey = getLocalDateKey(workout.start_time, workout.timezone_offset);
-            if (!localDateKey) {
-                return;
-            }
-
-            const monthKey = localDateKey.slice(0, 7);
-            const trainingDays = monthlyTrainingMap.get(monthKey) ?? new Set<string>();
-            trainingDays.add(localDateKey);
-            monthlyTrainingMap.set(monthKey, trainingDays);
-        });
-
-        const monthlyTrainingDays: DashboardMonthlyTrainingDays[] = Array.from(monthlyTrainingMap.entries())
-            .map(([month, days]) => {
-                const [yearPart, monthPart] = month.split('-');
-                const year = Number.parseInt(yearPart ?? '', 10);
-                const monthNumber = Number.parseInt(monthPart ?? '', 10);
-                const daysInMonth = Number.isFinite(year) && Number.isFinite(monthNumber)
-                    ? new Date(year, monthNumber, 0).getDate()
-                    : 0;
-
-                return {
-                    month,
-                    trainingDays: days.size,
-                    daysInMonth,
-                };
-            })
-            .sort((a, b) => a.month.localeCompare(b.month));
-
-        const { overnightHrv, nextMorningSleep } = cleanMorningHistory(settledRows(morningResult));
         return {
-            overnightHrv,
-            nextMorningSleep,
+            // Recovery, HRV, sleep, the weekly pace and the written findings leave the server only when the switch is on.
+            privateSeries: privateDashboardDataAllowed() ? privateSeries(strainData, settledRows(morningResult), studyFindings()) : undefined,
             strainData,
-            strainRecoveryData,
-            workoutData,
-            monthlyTrainingDays,
+            // The charts need monthly totals only, so the workouts themselves stay on the server.
+            trainingMonths: trainingMonths(recentWorkouts),
         };
     } catch (error) {
         if (!isMissingDatabaseConfig(error)) {

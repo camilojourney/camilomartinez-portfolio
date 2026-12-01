@@ -11,6 +11,7 @@
   --hb-wake: 154 90 8;          /* Warm morning ochre */
   --hb-workout: 17 98 54;       /* Forest emerald */
   --hb-sleep: 15 118 110;       /* Nocturnal teal */
+  --hb-delta-pos: 17 98 54;     /* Tighter timing or more activity than before */
   --hb-series: var(--accent);
 }
 
@@ -20,6 +21,7 @@ html[data-theme='dark'] {
   --hb-wake: 245 181 68;
   --hb-workout: 104 206 148;
   --hb-sleep: 94 212 200;
+  --hb-delta-pos: 104 206 148;
 }
 
 [data-habit='training'] { --hb-series: var(--hb-training); }
@@ -500,7 +502,7 @@ html[data-theme='dark'] .hb-pop-body {
 }
 
 .hb-delta-pos {
-  color: rgb(var(--live));
+  color: rgb(var(--hb-delta-pos));
 }
 
 .hb-delta-neg {

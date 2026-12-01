@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import AccountabilityPartnerPage from './page';
+import AccountabilityPartnerPage, { metadata } from './page';
 
 // Synthetic only. No connection string or real health records are used in this test.
 const { sql } = vi.hoisted(() => ({ sql: vi.fn() }));
@@ -30,4 +30,8 @@ it('renders the empty board without logging when the database is not configured'
 
     await expect(AccountabilityPartnerPage()).resolves.toBeTruthy();
     expect(error).not.toHaveBeenCalled();
+});
+
+it('names the browser tab after the page, with the site name', () => {
+    expect(metadata.title).toEqual({ absolute: 'Accountability Partner | Camilo Martinez' });
 });
