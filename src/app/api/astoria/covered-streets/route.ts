@@ -3,13 +3,11 @@ import { promises as fs } from 'fs';
 import path from 'path';
 
 /**
- * API Route: Serve Astoria covered streets GeoJSON
+ * Serves the covered streets of the Astoria Conquest experiment.
  *
- * This endpoint serves the streets you've covered in your Astoria conquest.
- * Updated weekly when new Strava runs are processed.
- *
- * By serving via API instead of bundling, we keep the bundle size small
- * while still providing fresh data on each page visit.
+ * The experiment ended in December 2025, so the file is final and nothing updates it.
+ * The Astoria page reads the same file when the site is built and does not call this route.
+ * The route stays because the owner's route review of 2026-11-30 marked it to keep.
  */
 export async function GET() {
     try {
@@ -27,7 +25,6 @@ export async function GET() {
         return NextResponse.json(geoJsonData, {
             headers: {
                 'Content-Type': 'application/json',
-                // Cache for 1 hour, revalidate in background for 24 hours
                 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
             },
         });

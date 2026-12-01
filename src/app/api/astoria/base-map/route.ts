@@ -3,13 +3,11 @@ import { promises as fs } from 'fs';
 import path from 'path';
 
 /**
- * API Route: Serve Astoria base map GeoJSON
+ * Serves the street network of the Astoria Conquest experiment.
  *
- * This endpoint serves the complete Astoria street network that acts as the
- * background layer for the conquest map. By serving via API instead of bundling,
- * we reduce the JavaScript bundle size by ~1 MB.
- *
- * The file is generated weekly by the backend Python script and committed to git.
+ * The experiment ended in December 2025, so the file is final and nothing updates it.
+ * The Astoria page reads the same file when the site is built and does not call this route.
+ * The route stays because the owner's route review of 2026-11-30 marked it to keep.
  */
 export async function GET() {
     try {
@@ -27,7 +25,6 @@ export async function GET() {
         return NextResponse.json(geoJsonData, {
             headers: {
                 'Content-Type': 'application/json',
-                // Cache for 1 hour, revalidate in background for 24 hours
                 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
             },
         });

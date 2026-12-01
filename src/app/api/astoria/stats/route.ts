@@ -3,15 +3,11 @@ import { promises as fs } from 'fs';
 import path from 'path';
 
 /**
- * API Route: Serve Astoria progress statistics
+ * Serves the final numbers and the list of runs of the Astoria Conquest experiment.
  *
- * This endpoint serves your Astoria Conquest progress stats including:
- * - Total miles covered vs total miles
- * - Number of segments covered
- * - List of all runs with details
- * - Last update timestamp
- *
- * Updated weekly along with the map data.
+ * The experiment ended in December 2025, so the file is final and nothing updates it.
+ * The Astoria page reads the same file when the site is built and does not call this route.
+ * The route stays because the owner's route review of 2026-11-30 marked it to keep.
  */
 export async function GET() {
     try {
@@ -29,7 +25,6 @@ export async function GET() {
         return NextResponse.json(statsData, {
             headers: {
                 'Content-Type': 'application/json',
-                // Cache for 1 hour, revalidate in background for 24 hours
                 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
             },
         });

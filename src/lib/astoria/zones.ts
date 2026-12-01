@@ -74,57 +74,25 @@ export const HEART_RATE_ZONE_DEFINITIONS: HeartRateZoneDefinition[] = [
   },
 ]
 
-const ZONE_ALIASES: Record<HeartRateZoneKey, string[]> = {
-  zone0: ['zone0_seconds', 'rest_seconds', 'zone0', 'rest'],
-  zone1: ['zone1_seconds', 'light_seconds', 'zone1', 'light'],
-  zone2: ['zone2_seconds', 'moderate_seconds', 'zone2', 'moderate'],
-  zone3: ['zone3_seconds', 'hard_seconds', 'zone3', 'hard'],
-  zone4: ['zone4_seconds', 'peak_seconds', 'zone4', 'peak'],
-  zone5: ['zone5_seconds', 'max_seconds', 'zone5', 'max'],
+// The data file names the zones by effort and gives minutes in each.
+const NAMES_IN_THE_FILE: Record<HeartRateZoneKey, keyof HeartRateZonesData> = {
+  zone0: 'rest',
+  zone1: 'light',
+  zone2: 'moderate',
+  zone3: 'hard',
+  zone4: 'peak',
+  zone5: 'max',
 }
 
-const NORMALISE_VALUE = (value: number, key: string) => {
-  if (Number.isNaN(value) || value <= 0) return 0
-  // Values with `_seconds` are already expressed in seconds. Everything else is minutes.
-  return key.endsWith('_seconds') ? value : value * 60
-}
-
+/** Seconds in each zone, from the minutes the data file gives. A missing zone counts as none. */
 export function extractZoneDurations(zones?: HeartRateZonesData | null): HeartRateZonesDisplay {
-  const result = HEART_RATE_ZONE_DEFINITIONS.reduce((acc, zone) => {
-    acc[zone.key] = 0
-    return acc
-  }, {} as HeartRateZonesDisplay)
-
-  if (!zones) {
-    return result
+  const seconds = (key: HeartRateZoneKey) => Math.max(0, zones?.[NAMES_IN_THE_FILE[key]] ?? 0) * 60
+  return {
+    zone0: seconds('zone0'),
+    zone1: seconds('zone1'),
+    zone2: seconds('zone2'),
+    zone3: seconds('zone3'),
+    zone4: seconds('zone4'),
+    zone5: seconds('zone5'),
   }
-
-  for (const zone of HEART_RATE_ZONE_DEFINITIONS) {
-    const aliases = ZONE_ALIASES[zone.key]
-    let total = 0
-    for (const alias of aliases) {
-      const raw = (zones as Record<string, number | undefined>)[alias]
-      if (raw == null) continue
-      total += NORMALISE_VALUE(raw, alias)
-    }
-    result[zone.key] = total
-  }
-
-  return result
-}
-
-export function aggregateZoneDurations(runs: { heart_rate_zones?: HeartRateZonesData | null }[]): HeartRateZonesDisplay {
-  const aggregate = HEART_RATE_ZONE_DEFINITIONS.reduce((acc, zone) => {
-    acc[zone.key] = 0
-    return acc
-  }, {} as HeartRateZonesDisplay)
-
-  for (const run of runs) {
-    const durations = extractZoneDurations(run.heart_rate_zones)
-    for (const zone of HEART_RATE_ZONE_DEFINITIONS) {
-      aggregate[zone.key] += durations[zone.key]
-    }
-  }
-
-  return aggregate
 }

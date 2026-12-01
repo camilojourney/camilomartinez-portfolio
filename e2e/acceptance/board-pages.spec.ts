@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // Pages the owner approved on the design board, with the wording he approved.
 
@@ -113,4 +113,116 @@ test('the terms describe the site as a personal portfolio', async ({ page }) => 
   await expect(main).toContainText('They are not medical or training advice.');
   await expect(main).toContainText('juancamilomabe@gmail.com');
   await expect(main).not.toContainText('User Data Rights');
+});
+
+const astoriaMap = (page: Page) => page.getByRole('img', { name: /^Map of Astoria/ });
+const astoriaRuns = (page: Page) => page.getByRole('group', { name: 'The eight runs' }).getByRole('button');
+const runCards = (page: Page) => page.getByRole('heading', { level: 3, name: /^Run #\d+$/ });
+
+for (const width of [390, 1200]) {
+  test(`Astoria reads as a finished experiment with its final numbers, at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const asked: string[] = [];
+    page.on('request', (request) => asked.push(request.url()));
+    await page.goto('/apps/astoria-conquest');
+    const main = page.locator('main');
+    await expect(main).toContainText('Finished experiment · Sep to Dec 2025');
+    await expect(page.getByRole('heading', { level: 1, name: 'Astoria Conquest' })).toBeVisible();
+    await expect(main).toContainText(
+      'Can my run tracks show which streets of a neighborhood I have covered? I tested it on Astoria, Queens: eight runs, matched street by street against the map.',
+    );
+    for (const [term, value, note] of [
+      ['Street covered', '24.25 mi', 'of 172.05 miles in Astoria'],
+      ['Share of the neighborhood', '14.09%', '686 of 2,104 street segments'],
+      ['Runs', '8', '21 Sep to 14 Dec 2025'],
+      ['Distance run', '53.2 mi', '10.1 hours on foot'],
+    ]) {
+      const fact = page.locator('dl > div').filter({ has: page.getByText(term!, { exact: true }) });
+      await expect(fact).toContainText(value!);
+      await expect(fact).toContainText(note!);
+    }
+    // Nothing counts up or promises more, and the score that was empty in the data is gone.
+    for (const gone of ['Live, updated weekly', 'Last updated', 'Suffer', 'Follow my journey']) await expect(main).not.toContainText(gone);
+
+    // The map is drawn from the site's own street file: no map service, no tiles, nothing to load.
+    await expect(astoriaMap(page)).toBeVisible();
+    await expect(main).toContainText('Every street in Astoria in grey. The streets I ran in blue. This is the final map.');
+    await expect(page.locator('.leaflet-container')).toHaveCount(0);
+    await expect(astoriaRuns(page)).toHaveCount(8);
+    await expect(astoriaRuns(page).first()).toContainText('Run 1');
+    await expect(astoriaRuns(page).first()).toContainText('21 Sep · 8 mi · 87 min');
+
+    // Every graph the page had is still here.
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+      'The eight runs',
+      'The training data',
+      'What the experiment showed',
+      'How it was built',
+    ]);
+    for (const graph of ['Weekly Miles Progress', 'Pace History', 'Heart Rate Zones Distribution']) {
+      await expect(page.getByRole('heading', { name: graph, exact: true })).toBeVisible();
+    }
+    await expect(page.locator('.recharts-line')).toHaveCount(2);
+    await expect(runCards(page)).toHaveCount(8);
+
+    await expect(page.getByRole('list', { name: 'What the experiment showed' }).getByRole('listitem')).toHaveText([
+      /^The matching works\s*Eight GPS tracks from Strava were enough to mark 686 single street segments as covered\.$/,
+      /^Coverage costs more than distance\s*I ran 53\.2 miles to cover 24\.25 miles of street\. Reaching new streets means running old ones again, so the route plan matters more than the mileage\.$/,
+      /^Effort comes along for free\s*Each run carries its heart rate and WHOOP strain, so the same pipeline shows how hard a route was, not only where it went\.$/,
+    ]);
+    await expect(page.getByRole('list', { name: 'How it was built' }).getByRole('listitem')).toHaveText([
+      /^01\s*Download every street in Astoria from OpenStreetMap\.$/,
+      /^02\s*Pull each run's GPS track from Strava\.$/,
+      /^03\s*Match the track to street segments and mark them covered\.$/,
+      /^04\s*Add up the miles and draw the map\.$/,
+    ]);
+    await expect(main).toContainText('This experiment is complete. The map and the numbers are final.');
+    await expect(page.getByRole('link', { name: 'Read how I built this' })).toHaveAttribute('href', '/projects/astoria-conquest');
+
+    await page.waitForLoadState('networkidle');
+    expect(asked.filter((url) => /cartocdn|unpkg|\/api\/astoria/.test(url))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test('pressing a run lights up its route on the Astoria map, and pressing it again shows all eight', async ({ page }) => {
+  await page.goto('/apps/astoria-conquest');
+  const route = astoriaMap(page).locator('[data-layer="route"]');
+  const total = page.getByRole('heading', { name: 'Total Runs', exact: true }).locator('..');
+  await expect(route).toHaveCount(0);
+  await expect(total).toContainText('8');
+
+  const third = astoriaRuns(page).nth(2);
+  await third.click();
+  await expect(third).toHaveAttribute('aria-pressed', 'true');
+  await expect(route).toHaveCount(1);
+  await expect(runCards(page)).toHaveText(['Run #3']);
+  await expect(total).toContainText('1');
+
+  // The card of a run presses the same way as its small map.
+  await page.getByRole('button', { name: /^Run #3/ }).click();
+  await expect(third).toHaveAttribute('aria-pressed', 'false');
+  await expect(route).toHaveCount(0);
+  await expect(runCards(page)).toHaveCount(8);
+
+  await page.getByRole('button', { name: /^Run #8/ }).press('Enter');
+  await expect(astoriaRuns(page).nth(7)).toHaveAttribute('aria-pressed', 'true');
+  await expect(runCards(page)).toHaveText(['Run #8']);
+});
+
+test.describe('read from another time zone', () => {
+  test.use({ timezoneId: 'Asia/Tokyo' });
+
+  test('the Astoria runs keep their New York times', async ({ page }) => {
+    const problems: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(message.text());
+    });
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.goto('/apps/astoria-conquest');
+    await expect(runCards(page)).toHaveCount(8);
+    await expect(page.locator('main')).toContainText('Sep 21, 2025 at 11:29 AM');
+    await page.waitForLoadState('networkidle');
+    expect(problems.filter((text) => /hydrat/i.test(text))).toEqual([]);
+  });
 });

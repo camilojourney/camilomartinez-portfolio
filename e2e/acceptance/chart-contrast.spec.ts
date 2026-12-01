@@ -1,5 +1,4 @@
 import { test, expect, type Locator } from '@playwright/test';
-import polyline from '@mapbox/polyline';
 import { startChartFixture } from '../fixtures/charts/server';
 
 async function paintedContrast(elements: Locator, property: 'fill' | 'stroke' | 'backgroundColor' | 'color' | 'borderTopColor') {
@@ -125,19 +124,10 @@ test.describe('Rendered chart palette', () => {
     });
 
     test(`${theme} map coverage and tooltip retain contrast through run selection`, async ({ page }) => {
-      const streets = {
-        type: 'FeatureCollection',
-        features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[-73.918, 40.769], [-73.910, 40.774]] } }],
-      };
-      await page.route('**/api/astoria/**', (route) => route.fulfill({ json: route.request().url().endsWith('/stats') ? {
-        summary: { covered_miles: 1, total_miles: 10, covered_segments: 1, total_segments: 10, percent_complete: 10, last_updated: '2026-01-15', total_runs: 2 },
-        runs: [1, 2].map((id) => ({ id, run_number: id, name: `Test run ${id}`, date: `2026-01-0${id}T12:00:00Z`, distance_meters: 5000, duration_seconds: 1800 + id * 60, heart_rate_zones: { rest: 300, light: 300, moderate: 300, hard: 300, peak: 300, max: 300 }, polyline: polyline.encode([[40.769, -73.918], [40.774, -73.910]]) })),
-      } : streets }));
       await page.goto('/apps/astoria-conquest');
       await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
-      const covered = page.locator('.leaflet-overlay-pane path[stroke-width="3"]');
-      await expect(covered).toBeVisible();
-      const colors = [await covered.evaluate((node) => getComputedStyle(node).stroke)];
+      const map = page.getByRole('img', { name: /^Map of Astoria/ });
+      await expectGraphicalContrast(map.locator('[data-layer="covered"]'), 'stroke');
       const card = page.getByRole('heading', { name: /^Run #\d+$/ }).first().locator('../../..');
       const zones = page.getByRole('heading', { name: 'Heart Rate Zones Distribution', exact: true }).locator('../..');
       const checkZonePalette = async () => {
@@ -155,22 +145,9 @@ test.describe('Rendered chart palette', () => {
         expect(palettes[0]).toEqual(palettes[1]);
       };
       await checkZonePalette();
-      await page.getByRole('button', { name: 'Run #1', exact: true }).click();
+      await page.getByRole('group', { name: 'The eight runs' }).getByRole('button').first().click();
       await checkZonePalette();
-      const selected = page.locator('.leaflet-overlay-pane path[stroke-width="4"]');
-      await expect(selected).toBeAttached();
-      colors.push(await selected.evaluate((node) => getComputedStyle(node).stroke));
-      for (const color of colors) {
-        const ratio = await page.evaluate((color) => {
-          const luminance = (rgb: number[]) => rgb.reduce((sum, value, index) => {
-            const channel = value / 255;
-            return sum + (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][index]!;
-          }, 0);
-          const foreground = luminance(color.match(/[\d.]+/g)!.slice(0, 3).map(Number));
-          return (foreground + 0.05) / (luminance([68, 68, 68]) + 0.05);
-        }, color);
-        expect(ratio).toBeGreaterThanOrEqual(3);
-      }
+      await expectGraphicalContrast(map.locator('[data-layer="route"]'), 'stroke');
       const pace = page.getByText('Pace History', { exact: true }).locator('..');
       const dot = pace.locator('.recharts-line-dot').first();
       await pace.locator('.recharts-wrapper').hover();
