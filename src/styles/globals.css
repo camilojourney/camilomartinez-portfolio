@@ -39,7 +39,9 @@
   color-scheme: light;
 }
 
-html[data-theme='dark'] {
+/* .theme-dark gives one part of a page the dark tokens whatever the site theme is. */
+html[data-theme='dark'],
+.theme-dark {
   --page: 20 20 18;
   --surface: 28 28 25;
   --surface-2: 38 38 31;
@@ -357,7 +359,7 @@ html[data-theme='dark'] {
 
   /* Popup (Contact: Save my contact). The dialog fills the screen so a click beside the card closes it. */
   .contact-popup {
-    @apply m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-transparent p-4 text-ink;
+    @apply m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-transparent p-3 text-ink sm:p-4;
   }
 
   .contact-popup[open] {
@@ -374,11 +376,16 @@ html[data-theme='dark'] {
 
   /* Auto margins centre the card and, unlike centring the grid, keep its top reachable on a short screen. */
   .contact-popup-body {
-    @apply m-auto w-full max-w-md rounded-xl border border-line bg-page p-5 pb-6 md:p-6;
+    @apply m-auto w-full max-w-md rounded-xl border border-line bg-page p-3 pb-5 sm:p-4 md:p-6;
   }
 
   html:has(.contact-popup[open]) {
     overflow: hidden;
+  }
+
+  /* The contact card's stage: dark, with the linked points drawn behind the card. */
+  .connect-stage {
+    @apply relative isolate overflow-hidden bg-page text-ink;
   }
 
   /* Skip link */

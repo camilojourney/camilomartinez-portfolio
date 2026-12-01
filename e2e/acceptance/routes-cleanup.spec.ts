@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 
 // The owner's route review of 2026-11-30: what was deleted, and what the kept pages now connect to.
 
@@ -53,6 +53,23 @@ test('About shows the bookshelf', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Bookshelf' })).toBeVisible();
 });
 
+// Every row of the contact card and where a press on it leads.
+const rows: Array<[RegExp, string]> = [
+  [/Save my contact/, '/juan-camilo-martinez-contact.vcf'],
+  [/Call or text/, 'tel:+19173599960'],
+  [/Email me/, 'mailto:juancamilomabe@gmail.com'],
+  [/Connect on LinkedIn/, 'https://www.linkedin.com/in/camilomartinez-ai/'],
+  [/Follow on Instagram/, 'https://www.instagram.com/camiloexperience/'],
+];
+/** Whether the card's background has drawn anything. */
+const painted = (canvas: Locator) =>
+  canvas.evaluate((node) => {
+    const el = node as HTMLCanvasElement;
+    if (!el.width || !el.height) return false;
+    return el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data.some((value) => value > 0);
+  });
+const picture = (canvas: Locator) => canvas.evaluate((node) => (node as HTMLCanvasElement).toDataURL());
+
 for (const width of [390, 1200]) {
   test(`Contact ends with "Save my contact", which opens the Connect card as a popup at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -71,9 +88,10 @@ for (const width of [390, 1200]) {
 
     await open.click();
     await expect(card).toBeVisible();
-    await expect(card.getByRole('link', { name: /Add to Contacts/ })).toHaveAttribute('href', '/juan-camilo-martinez-contact.vcf');
-    await expect(card.getByRole('link', { name: /Connect on LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/camilomartinez-ai/');
-    await expect(card.getByRole('link', { name: /Follow on Instagram/ })).toHaveAttribute('href', 'https://www.instagram.com/camiloexperience/');
+    for (const [name, href] of rows) await expect(card.getByRole('link', { name }), String(name)).toHaveAttribute('href', href);
+    // The popup is the same moving card as the standalone one. It is already on Contact, so it does not link there.
+    await expect.poll(() => painted(card.locator('canvas'))).toBe(true);
+    await expect(card.getByRole('link', { name: 'Open my contact page' })).toHaveCount(0);
     const box = (await card.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width);
@@ -108,9 +126,36 @@ test('on a short screen the whole contact popup can be reached', async ({ page }
 test('the standalone Connect card still stands alone behind its QR code', async ({ page }) => {
   await page.goto('/connect');
   await expect(page.getByRole('heading', { level: 1, name: 'Camilo Martinez' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Add to Contacts/ })).toHaveAttribute('href', '/juan-camilo-martinez-contact.vcf');
+  for (const [name, href] of rows) await expect(page.getByRole('link', { name }), String(name)).toHaveAttribute('href', href);
+  await expect(page.getByRole('link', { name: 'Open my contact page' })).toHaveAttribute('href', '/contact');
   await expect(page.getByRole('contentinfo')).toBeHidden();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`the Connect card is dark with a moving background of linked points, in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+    await page.goto('/connect');
+    const stage = page.locator('[data-connect-page]');
+    expect(await stage.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(20, 20, 18)');
+    const canvas = stage.locator('canvas');
+    await expect.poll(() => painted(canvas)).toBe(true);
+    const first = await picture(canvas);
+    await expect.poll(() => picture(canvas)).not.toBe(first);
+    // The background is decoration: a press goes through it to the rows.
+    await expect(canvas).toHaveAttribute('aria-hidden', 'true');
+    expect(await canvas.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+  });
+}
+
+test('the Connect card background holds still for a visitor who turned motion off', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/connect');
+  const canvas = page.locator('[data-connect-page] canvas');
+  await expect.poll(() => painted(canvas)).toBe(true);
+  const first = await picture(canvas);
+  await page.waitForTimeout(600);
+  expect(await picture(canvas)).toBe(first);
 });
 
 test('the legal pages give the one contact address', async ({ page }) => {

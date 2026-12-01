@@ -6,6 +6,9 @@ export const baseUrl =
 
 /** Public contact and profile links. One owner for every page, footer and the chat fallback. */
 export const EMAIL = 'juancamilomabe@gmail.com';
+/** The owner's mobile number, as dialed and as printed. The contact file in public/ saves the same one. */
+export const PHONE = '+19173599960';
+export const PHONE_SHOWN = '+1 917 359 9960';
 export const MAILTO = `mailto:${EMAIL}?subject=AI%20Engineer%20Opportunity`;
 export const LINKEDIN = 'https://www.linkedin.com/in/camilomartinez-ai/';
 export const GITHUB = 'https://github.com/camilojourney';

@@ -2,9 +2,10 @@
 
 import { useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+import LinkedPoints from './LinkedPoints'
 
 /**
- * A button that opens its children in a popup. The browser's own dialog does the work:
+ * A button that opens the contact card in a popup, on the same dark, moving stage as the card that stands alone. The browser's own dialog does the work:
  * Escape closes it, the page behind cannot be used while it is open, and focus returns to the button.
  */
 export default function ContactPopup({ label, titleId, children }: { label: string; titleId: string; children: ReactNode }) {
@@ -24,13 +25,14 @@ export default function ContactPopup({ label, titleId, children }: { label: stri
           if (event.target === dialog.current) dialog.current.close()
         }}
       >
-        <div className="contact-popup-body">
-          <form method="dialog" className="flex justify-end">
+        <div className="contact-popup-body connect-stage theme-dark">
+          <LinkedPoints />
+          <form method="dialog" className="relative flex justify-end">
             <button type="submit" className="btn-icon" aria-label="Close">
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </form>
-          {children}
+          <div className="relative">{children}</div>
         </div>
       </dialog>
     </>

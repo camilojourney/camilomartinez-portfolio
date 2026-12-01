@@ -82,7 +82,7 @@ export default function ContactPage() {
       </section>
 
       <section className="border-t border-line py-12 md:py-16" aria-label="Save my contact">
-        <p className="body-muted max-w-xl">Take my details with you: a contact card for your phone, LinkedIn and Instagram.</p>
+        <p className="body-muted max-w-xl">Take my details with you: a contact card for your phone, my number, email, LinkedIn and Instagram.</p>
         <div className="mt-6">
           <ContactPopup label="Save my contact" titleId="contact-card-name">
             <ConnectCard heading="h2" headingId="contact-card-name" />
