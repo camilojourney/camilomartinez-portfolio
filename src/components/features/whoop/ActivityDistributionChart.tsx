@@ -1,28 +1,24 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { SPORT_COLORS } from './chart-colors';
-import { MonthlyTrainingDays } from './MonthlyTrainingDays';
-import type { DashboardMonthlyTrainingDays, DashboardWorkoutData } from '@/types/whoop';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { ChartYearPicker } from './ChartYearPicker';
+import { MONTH_NAMES, SPORT_COLORS } from './chart-colors';
+import { MonthlyTrainingDays } from './MonthlyTrainingDays';
+import { SPORTS as sports, type Sport, type TrainingMonth } from './training-months';
 
-interface ActivityDistributionProps {
-    data: DashboardWorkoutData[];
-    monthlyTrainingDays?: DashboardMonthlyTrainingDays[];
-}
-
-const sports = ['Weightlifting', 'Running', 'Boxing'] as const;
-type Sport = typeof sports[number];
 type YearlyTotals = Record<Sport | `${Sport}Sessions`, number>;
 type MonthlyData = YearlyTotals & { name: string };
 
-export function ActivityDistributionChart({ data: workoutData, monthlyTrainingDays }: ActivityDistributionProps) {
-    const availableYears = useMemo(() => {
-        const years = workoutData.map(workout => new Date(workout.start_time).getFullYear()).filter(Number.isFinite);
-        return Array.from(new Set(years)).sort((a, b) => b - a);
-    }, [workoutData]);
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const noTotals = (): YearlyTotals => ({ Weightlifting: 0, Running: 0, Boxing: 0, WeightliftingSessions: 0, RunningSessions: 0, BoxingSessions: 0 });
+
+/** Training hours by sport and month, the year's split, and the training days of each month. */
+export function ActivityDistributionChart({ months }: { months: TrainingMonth[] }) {
+    const availableYears = useMemo(
+        () => [...new Set(months.map(month => Number(month.month.slice(0, 4))))].sort((a, b) => b - a),
+        [months],
+    );
     const [selectedYear, setSelectedYear] = useState(() => availableYears[0] ?? 2026);
-    const [isMounted, setIsMounted] = useState(false);
     const [hoveredBar, setHoveredBar] = useState<{
         sport: string;
         month: string;
@@ -34,68 +30,22 @@ export function ActivityDistributionChart({ data: workoutData, monthlyTrainingDa
     const containerRef = useRef<HTMLDivElement>(null);
     const monthlyChartScrollRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
-
-    // Process workout data by selected year
+    // The twelve months of the selected year, and the year's totals
     const processedData = useMemo(() => {
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-        const monthlyData: MonthlyData[] = months.map(month => ({
-            name: month,
-            Weightlifting: 0,
-            Running: 0,
-            Boxing: 0,
-            WeightliftingSessions: 0,
-            RunningSessions: 0,
-            BoxingSessions: 0
-        }));
-
-        const yearlyTotals: YearlyTotals = {
-            Weightlifting: 0,
-            Running: 0,
-            Boxing: 0,
-            WeightliftingSessions: 0,
-            RunningSessions: 0,
-            BoxingSessions: 0
-        };
-
-        const yearData = workoutData.filter(workout => {
-            const workoutYear = new Date(workout.start_time).getFullYear();
-            return workoutYear === selectedYear;
-        });
-
-        yearData.forEach(workout => {
-            const start = new Date(workout.start_time);
-            const end = new Date(workout.end_time);
-            const durationHours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
-            const monthIndex = start.getMonth();
-
-            const sportName = workout.sport_name.toLowerCase();
-            let sportCategory: Sport | undefined;
-
-            if (sportName === 'weightlifting' || sportName === 'weightlifting_msk') {
-                sportCategory = 'Weightlifting';
-            } else if (sportName === 'running') {
-                sportCategory = 'Running';
-            } else if (sportName === 'boxing') {
-                sportCategory = 'Boxing';
+        const monthlyData: MonthlyData[] = MONTH_LABELS.map(name => ({ name, ...noTotals() }));
+        const yearlyTotals = noTotals();
+        for (const month of months) {
+            const monthData = monthlyData[Number(month.month.slice(5, 7)) - 1];
+            if (Number(month.month.slice(0, 4)) !== selectedYear || !monthData) continue;
+            for (const sport of sports) {
+                monthData[sport] = month.hours[sport];
+                monthData[`${sport}Sessions`] = month.sessions[sport];
+                yearlyTotals[sport] += month.hours[sport];
+                yearlyTotals[`${sport}Sessions`] += month.sessions[sport];
             }
-
-            if (!sportCategory) return;
-
-            const monthData = monthlyData[monthIndex];
-            if (!monthData) return;
-
-            monthData[sportCategory] += durationHours;
-            monthData[`${sportCategory}Sessions`] += 1;
-            yearlyTotals[sportCategory] += durationHours;
-            yearlyTotals[`${sportCategory}Sessions`] += 1;
-        });
-
+        }
         return { monthlyData, yearlyTotals };
-    }, [workoutData, selectedYear]);
+    }, [months, selectedYear]);
 
     const visibleMonthlyData = useMemo(() => {
         if (!processedData.monthlyData.length) return processedData.monthlyData;
@@ -155,6 +105,7 @@ export function ActivityDistributionChart({ data: workoutData, monthlyTrainingDa
     }, [processedData.yearlyTotals, totalHoursYear]);
 
     const formatHours = (hours: number) => hours.toFixed(1);
+    const firstMonth = MONTH_NAMES[visibleMonthlyData[0]?.name ?? ''], lastMonth = MONTH_NAMES[visibleMonthlyData[visibleMonthlyData.length - 1]?.name ?? ''];
 
     useEffect(() => {
         if (!monthlyChartScrollRef.current) return;
@@ -165,72 +116,48 @@ export function ActivityDistributionChart({ data: workoutData, monthlyTrainingDa
         }
     }, [visibleMonthlyData.length]);
 
-    if (!workoutData || workoutData.length === 0) {
+    if (months.length === 0) {
         return (
-            <div className="panel bg-surface-2 border border-line rounded-xl p-8 text-center">
-                <div className="text-muted">
-                    <svg className="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    <h3 className="text-xl font-light mb-3 text-ink">No Activity Data Yet</h3>
-                    <p className="text-muted font-light text-base leading-relaxed mb-6 max-w-2xl mx-auto">
-                        Your workout distribution will appear here once you have some weightlifting, running, or boxing activities recorded.
-                    </p>
-                </div>
+            <div className="panel fd-card fd-section-body text-center">
+                <h3 className="title-sm fd-card-title">No Activity Data Yet</h3>
+                <p className="fd-card-takeaway">
+                    Your workout distribution will appear here once you have some weightlifting, running, or boxing activities recorded.
+                </p>
             </div>
         );
     }
 
     return (
-        <div ref={containerRef} className="panel bg-surface-2 border border-line rounded-xl p-3 sm:p-8 relative">
-            <ChartYearPicker years={availableYears} selectedYear={selectedYear} onSelect={setSelectedYear} />
+        <div ref={containerRef} className="panel fd-card fd-section-body relative">
+            <div className="fd-training-topbar">
+                <ChartYearPicker label="Training analytics year" options={availableYears.map(year => [year, year] as const)} selected={selectedYear} onSelect={setSelectedYear} />
+            </div>
 
-            <style jsx>{`
-                @keyframes grow {
-                    from { transform: scaleY(0); }
-                    to { transform: scaleY(1); }
-                }
-                @keyframes fadeIn {
-                    from { opacity: 0; }
-                    to { opacity: 1; }
-                }
-                @keyframes scaleIn {
-                    from { transform: scale(0.8); opacity: 0; }
-                    to { transform: scale(1); opacity: 1; }
-                }
-                .bar-anim {
-                    transform-origin: bottom;
-                    animation: grow 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-                }
-                .animate-fadeIn {
-                    animation: fadeIn 0.5s ease-out forwards;
-                }
-                .animate-scaleIn {
-                    animation: scaleIn 0.5s ease-out forwards 0.3s;
-                    opacity: 0;
-                }
-            `}</style>
+            <div className="fd-training-layout">
+                <div className="fd-training-pane">
+                    <div className="fd-card-head">
+                        <p className="fd-method-label">Descriptive summary</p>
+                        <h3 className="title-sm fd-card-title">Monthly Training Hours</h3>
+                    </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Monthly Bar Chart */}
-                <div className="min-w-0 lg:col-span-2">
-                    <h3 className="text-lg font-light text-ink mb-4 text-center">Monthly Training Hours</h3>
-
-                    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 mb-4">
-                        {Object.entries(SPORT_COLORS).map(([sport, color]) => (
+                    <div className="flex flex-wrap items-center gap-4 mb-3">
+                        {sports.map(sport => (
                             <div key={sport} className="flex items-center gap-2">
-                                <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: color }}></div>
+                                <span className="fd-sport-dot" style={{ backgroundColor: SPORT_COLORS[sport] }} aria-hidden="true" />
                                 <span className="text-ink text-sm">{sport}</span>
                             </div>
                         ))}
                     </div>
 
-                    <div ref={monthlyChartScrollRef} className="overflow-x-auto">
-                        <svg
-                            viewBox={`0 0 ${barChartWidth} ${barChartHeight}`}
-                            className="w-full h-auto min-w-[600px]"
-                            preserveAspectRatio="xMidYMid meet"
-                        >
+                    <div ref={monthlyChartScrollRef} className="overflow-x-auto fd-focus-scroll" tabIndex={0} role="region" aria-label="Monthly training hours by sport">
+                        <svg role="img" aria-label={`Monthly training hours grouped by Weightlifting, Running, and Boxing from ${firstMonth} to ${lastMonth}`}
+                            viewBox={`0 0 ${barChartWidth} ${barChartHeight}`} preserveAspectRatio="xMidYMid meet" className="w-full h-auto fd-bar-svg">
+                            <g aria-hidden="true">
+                                {[maxHours / 4, maxHours / 2, maxHours * 3 / 4, maxHours].map(hours => (
+                                    <line key={hours} x1={padding.left} y1={padding.top + yScale(hours)} x2={barChartWidth - padding.right} y2={padding.top + yScale(hours)}
+                                        stroke="rgb(var(--line))" strokeWidth="1" strokeDasharray="3,3" />
+                                ))}
+                            </g>
                             <line x1={padding.left} y1={barChartHeight - padding.bottom} x2={barChartWidth - padding.right} y2={barChartHeight - padding.bottom} stroke="rgb(var(--muted))" strokeWidth="2" />
                             <line x1={padding.left} y1={padding.top} x2={padding.left} y2={barChartHeight - padding.bottom} stroke="rgb(var(--muted))" strokeWidth="2" />
 
@@ -283,72 +210,40 @@ export function ActivityDistributionChart({ data: workoutData, monthlyTrainingDa
                     </div>
                 </div>
 
-                {/* Yearly Donut Chart */}
-                <div className="min-w-0 border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 flex flex-col items-center justify-center gap-4">
-                    <h3 className="text-lg font-light text-ink mb-2 text-center">Yearly Distribution</h3>
+                <div className="fd-training-pane fd-training-donut-pane">
+                    <div className="fd-card-head">
+                        <p className="fd-method-label">Descriptive summary</p>
+                        <h3 className="title-sm fd-card-title">Yearly Distribution</h3>
+                    </div>
 
                     <div className="flex flex-col items-center">
-                        {!isMounted ? (
-                            <div className="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
-                                <div className="w-[85%] h-[85%] rounded-full relative bg-surface-2 animate-pulse">
-                                    <div className="absolute inset-0 m-auto w-[50%] h-[50%] bg-surface-2 rounded-full flex items-center justify-center flex-col">
-                                        <span className="text-ink text-base font-medium">LOADING</span>
-                                    </div>
+                        <div className="fd-donut-wrap">
+                            <div className="fd-donut-stage">
+                                <div className="fd-donut-ring" role="img"
+                                    aria-label={`Yearly distribution of ${formatHours(totalHoursYear)} logged hours: ${sports.map(sport => `${sport} ${formatHours(processedData.yearlyTotals[sport])} hours`).join(', ')}`}
+                                    style={{ background: `conic-gradient(from 0deg, ${donutStops})` }} />
+                                <div className="fd-donut-hole" />
+                                <div className="fd-donut-center">
+                                    <span className="fd-donut-kicker">TOTAL</span>
+                                    <span className="fd-donut-val">{formatHours(totalHoursYear)}</span>
+                                    <span className="fd-donut-kicker">HOURS</span>
                                 </div>
                             </div>
-                        ) : (
-                            <div className="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
-                                <div className="relative w-[85%] h-[85%] animate-fadeIn">
-                                    <div
-                                        className="absolute inset-0 rounded-full"
-                                        style={{
-                                            background: `conic-gradient(from 0deg, ${donutStops})`,
-                                        }}
-                                    />
-                                    <div className="absolute inset-0 m-auto w-[58%] h-[58%] rounded-full bg-surface" />
-                                    <div className="absolute inset-0 m-auto w-[50%] h-[50%] rounded-full flex items-center justify-center flex-col animate-scaleIn">
-                                        <span className="text-ink text-base font-medium mb-[-2px]">TOTAL</span>
-                                        <span className="text-ink text-4xl font-bold mt-1">{formatHours(totalHoursYear)}</span>
-                                        <span className="text-ink text-base font-medium mt-1">HOURS</span>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+                        </div>
 
-                        <div className="mt-6 space-y-3 w-full max-w-[300px]">
-                            {sports.map(sport => {
-                                    const hours = processedData.yearlyTotals[sport];
-                                    const sessions = processedData.yearlyTotals[`${sport}Sessions`];
-                                    return (
-                                        <div key={sport} className="flex items-center justify-between gap-8">
-                                            <div className="flex items-center gap-2 flex-1">
-                                                <div
-                                                    className="w-4 h-4 rounded-full flex-shrink-0"
-                                                    style={{
-                                                        backgroundColor: SPORT_COLORS[sport]
-                                                    }}
-                                                ></div>
-                                                <span
-                                                    className="text-ink text-sm md:text-base"
-                                                >
-                                                    {sport}
-                                                </span>
-                                            </div>
-                                            <div className="flex flex-col items-end flex-shrink-0">
-                                                <span
-                                                    className="text-ink text-sm md:text-base"
-                                                >
-                                                    {formatHours(hours)}h
-                                                </span>
-                                                <span
-                                                    className="text-muted text-xs"
-                                                >
-                                                    {sessions} sessions
-                                                </span>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                        <div className="fd-sport-list">
+                            {sports.map(sport => (
+                                <div key={sport} className="fd-sport-row">
+                                    <div className="flex items-center gap-2.5 flex-1">
+                                        <span className="fd-sport-dot" style={{ backgroundColor: SPORT_COLORS[sport] }} aria-hidden="true" />
+                                        <span className="text-ink text-sm">{sport}</span>
+                                    </div>
+                                    <div className="fd-sport-num">
+                                        <span className="text-ink text-sm font-medium">{formatHours(processedData.yearlyTotals[sport])}h</span>
+                                        <span className="text-muted text-xs">{processedData.yearlyTotals[`${sport}Sessions`]} sessions</span>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
@@ -394,8 +289,7 @@ export function ActivityDistributionChart({ data: workoutData, monthlyTrainingDa
                 </div>
             )}
 
-            {/* Monthly Training Days Chart Below */}
-            {monthlyTrainingDays && <MonthlyTrainingDays data={monthlyTrainingDays} selectedYear={selectedYear} />}
+            <MonthlyTrainingDays data={months} selectedYear={selectedYear} />
         </div>
     );
 }

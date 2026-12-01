@@ -66,24 +66,27 @@ test.describe('Rendered chart palette', () => {
       for (const strain of [1, 3, 6, 8, 10, 12, 14, 16, 18, 20]) {
         const date = `2026-01-${String(strain + 1).padStart(2, '0')}`;
         const cell = heatmap.getByTitle(`${date}: strain ${strain}`, { exact: true });
-        const marks = await expectGraphicalContrast(cell, 'backgroundColor');
-        if (previous !== undefined) {
-          if (theme === 'light') expect(marks[0]!.luminance).toBeLessThan(previous);
-          else expect(marks[0]!.luminance).toBeGreaterThan(previous);
-        }
+        // One scale in both themes: a harder day is a lighter square. The end of the scale nearest the
+        // card's own lightness (the lightest squares on the light page, the darkest on the dark one) is
+        // told from the card by the outline every square carries, not by 3:1 of fill.
+        const marks = await paintedContrast(cell, 'backgroundColor');
+        if (previous !== undefined) expect(marks[0]!.luminance).toBeGreaterThan(previous);
+        expect(await cell.evaluate(node => getComputedStyle(node).boxShadow)).toContain('inset');
         previous = marks[0]!.luminance;
         const legend = heatmap.locator('[title]').filter({ hasText: new RegExp(`^${strain}(?:-|:)`) }).last();
         expect((await paintedContrast(legend, 'backgroundColor'))[0]!.color).toEqual(marks[0]!.color);
       }
-      await expectGraphicalContrast(heatmap.getByTitle('2026-01-01: strain 0', { exact: true }), 'borderTopColor');
+      // A day with no strain is a quiet outlined square, not a tone of the scale.
+      const rest = heatmap.getByTitle('2026-01-01: strain 0', { exact: true });
+      expect(await rest.evaluate(node => [getComputedStyle(node).borderTopWidth, node.hasAttribute('data-fd-heat-tone')])).toEqual(['1px', false]);
 
-      for (const label of ['Training', 'Distribution']) {
-        const chart = page.getByRole('region', { name: label, exact: true });
+      {
+        const chart = page.getByRole('region', { name: 'Training', exact: true });
         await expect(chart.getByText('TOTAL', { exact: true })).toBeVisible();
         const bars = await expectGraphicalContrast(chart.locator('rect.bar-anim'), 'fill');
         expect(new Set(bars.map(({ color }) => color.join(','))).size).toBe(3);
         for (const sport of ['Weightlifting', 'Running', 'Boxing']) {
-          const key = chart.getByText(sport, { exact: true }).first().locator('..').locator('div').first();
+          const key = chart.getByText(sport, { exact: true }).first().locator('..').locator('span[aria-hidden]');
           const mark = (await expectGraphicalContrast(key, 'backgroundColor'))[0]!;
           expect(bars.some(({ color }) => color.join(',') === mark.color.join(','))).toBe(true);
         }
@@ -105,10 +108,8 @@ test.describe('Rendered chart palette', () => {
           });
         }, donut.toString('base64'));
         expect(pixels).toEqual(bars.map(({ color }) => color));
-        if (label === 'Training') {
-          const monthly = chart.getByRole('heading', { name: 'Monthly Training Days', exact: true }).locator('..');
-          await expectGraphicalContrast(monthly.locator('svg rect'), 'fill');
-        }
+        await expect(chart.getByRole('heading', { name: 'Monthly Training Days', exact: true })).toBeVisible();
+        await expectGraphicalContrast(chart.getByRole('region', { name: 'Monthly training days chart', exact: true }).locator('svg rect'), 'fill');
       }
 
       await expectGraphicalContrast(page.getByRole('region', { name: 'Correlation', exact: true }).locator('svg circle'), 'fill');
@@ -215,33 +216,6 @@ test.describe('Rendered chart palette', () => {
       await card.screenshot({ path: `test-results/zone-palette-${theme}-mobile.png`, animations: 'disabled' });
     });
   }
-
-  test('comparison defaults to weekly means, switches to days, and distinguishes missing data from zero', async ({ page }) => {
-    await page.goto(fixtureUrl);
-    const charts = page.getByRole('region', { name: 'Weekly comparison fixture' });
-    for (const [title, outcome] of [['Recovery', '60.0%'], ['Overnight HRV', '72.5 ms'], ['Next-morning sleep score', '80.0%']] as const) {
-      const chart = charts.getByRole('figure', { name: title, exact: true });
-      await expect(chart.getByRole('img')).toBeVisible();
-      await expect(chart.locator('circle')).toHaveCount(1);
-      await chart.getByText('View weekly values').click();
-      const row = chart.getByRole('row').filter({ hasText: '2025-01-06' });
-      await expect(row.getByRole('cell', { name: '8.0', exact: true })).toBeVisible();
-      await expect(row.getByRole('cell', { name: outcome, exact: true })).toBeVisible();
-    }
-    await charts.getByLabel('Weekly strain measure').selectOption('sum');
-    for (const chart of await charts.getByRole('figure').all()) {
-      await expect(chart.getByRole('cell', { name: '40.0', exact: true })).toBeVisible();
-      await expect(chart.getByRole('img', { name: /total strain/i })).toBeVisible();
-    }
-    await charts.getByLabel('Group points by').selectOption('day');
-    await expect(charts.getByLabel('Weekly strain measure')).toHaveCount(0);
-    const daily = charts.getByRole('figure', { name: 'Recovery', exact: true });
-    await expect(daily.getByRole('img', { name: /daily strain/i })).toBeVisible();
-    await expect(daily.getByRole('cell', { name: '8.0', exact: true })).toBeVisible();
-    const empty = page.getByRole('region', { name: 'Weekly comparison without HRV' });
-    await expect(empty.getByRole('figure', { name: 'Overnight HRV' }).getByText('Not enough data.')).toBeVisible();
-    await expect(empty.locator('circle')).toHaveCount(0);
-  });
 
   test('weekly signals compare like weekdays and flag only measured patterns', async ({ page }) => {
     await page.goto(fixtureUrl);

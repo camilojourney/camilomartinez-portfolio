@@ -1,17 +1,18 @@
-interface ChartYearPickerProps {
-    years: number[];
-    selectedYear: number;
-    onSelect: (year: number) => void;
+interface ChartYearPickerProps<T extends string | number> {
+    /** What the group of buttons chooses, for assistive technology. */
+    label: string;
+    options: ReadonlyArray<readonly [value: T, name: string | number]>;
+    selected: T;
+    onSelect: (value: T) => void;
 }
 
-export function ChartYearPicker({ years, selectedYear, onSelect }: ChartYearPickerProps) {
+/** A short row of buttons that picks the year a chart shows. */
+export function ChartYearPicker<T extends string | number>({ label, options, selected, onSelect }: ChartYearPickerProps<T>) {
     return (
-        <div role="group" aria-label="Year" className="mx-auto mb-6 flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-lg border border-line bg-surface p-1">
-            {years.map(year => (
-                <button key={year} type="button" aria-pressed={year === selectedYear}
-                    onClick={() => onSelect(year)}
-                    className="min-h-11 rounded-md px-4 text-sm font-medium tabular-nums text-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-page">
-                    {year}
+        <div className="fd-year-track" role="group" aria-label={label}>
+            {options.map(([value, name]) => (
+                <button key={value} type="button" className="fd-year-btn" aria-pressed={value === selected} onClick={() => onSelect(value)}>
+                    {name}
                 </button>
             ))}
         </div>

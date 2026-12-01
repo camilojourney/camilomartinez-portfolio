@@ -227,6 +227,6 @@ knowledge-base content.
 
 1. **Token refresh logic** — `src/lib/services/strava-token-service.ts` and `/api/auth/whoop/refresh`. Breakage means silent data gaps.
 2. **Alembic migration chain** — Never edit applied migrations. Always add new revisions.
-3. **`ALLOW_PUBLIC_DASHBOARD_DATA`** — Defaults to `false`. Health data is personal. Changing this exposes real fitness data publicly.
+3. **`ALLOW_PUBLIC_DASHBOARD_DATA`** - Defaults to `false`. Health data is personal. Changing this exposes real fitness data publicly. The written study findings shown with the private fitness charts are private too: they come from the server-side `DASHBOARD_STUDY_FINDINGS` setting, never from the repository.
 4. **Cron secret validation** — `src/lib/security/route-auth.ts` protects all cron routes. Removing it exposes endpoints to public triggering.
 5. **`src/app/layout.tsx`** — Root layout wraps everything. Changes here affect all pages.

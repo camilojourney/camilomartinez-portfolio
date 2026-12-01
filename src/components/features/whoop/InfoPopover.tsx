@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useDismissibleDetails } from './use-dismissible-details';
 
 interface InfoPopoverProps {
     /** What the toggle says; `iconOnly` shows just the plus and keeps this as its name. */
@@ -17,22 +18,7 @@ interface InfoPopoverProps {
 export function InfoPopover({ label, iconOnly = false, className = '', children }: InfoPopoverProps) {
     const details = useRef<HTMLDetailsElement>(null);
 
-    useEffect(() => {
-        const close = (event: PointerEvent | KeyboardEvent) => {
-            const box = details.current;
-            if (!box?.open) return;
-            const dismissed = event instanceof KeyboardEvent
-                ? event.key === 'Escape'
-                : !(event.target instanceof Node && box.contains(event.target));
-            if (dismissed) box.open = false;
-        };
-        document.addEventListener('pointerdown', close);
-        document.addEventListener('keydown', close);
-        return () => {
-            document.removeEventListener('pointerdown', close);
-            document.removeEventListener('keydown', close);
-        };
-    }, []);
+    useDismissibleDetails(details);
 
     return (
         <details ref={details} name="habits-info" className={`hb-pop ${className}`}>

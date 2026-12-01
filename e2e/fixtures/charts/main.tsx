@@ -10,10 +10,16 @@ import { RecoveryChart } from '../../../src/components/features/whoop/RecoveryCh
 import WorkoutTimeChart from '../../../src/components/features/whoop/WorkoutTimeChart';
 import { WeeklySignals } from '../../../src/components/features/whoop/WeeklySignals';
 import { weeklySignals } from '../../../src/components/features/whoop/weekly-signals';
-import { WeeklyComparison } from '../../../src/components/features/whoop/WeeklyComparison';
-import { weeklyRecovery } from '../../../src/components/features/whoop/weekly-recovery';
+import { WeeklyPaceChart } from '../../../src/components/features/whoop/WeeklyPaceChart';
+import { StrainOutcomes } from '../../../src/components/features/whoop/StrainOutcomes';
+import { sampleStudyFindings } from '../../../src/components/features/whoop/study-findings-fixture';
+import { StrainBandsChart } from '../../../src/components/features/whoop/StrainBandsChart';
+import { HardDaySpacingChart } from '../../../src/components/features/whoop/HardDaySpacingChart';
+import { trainingMonths } from '../../../src/components/features/whoop/training-months';
+import { fixtureBands, fixtureOutcomes, fixturePace, fixtureSpacing } from './fitness';
 import '../../../src/styles/globals.css';
 import '../../../src/styles/habits.css';
+import '../../../src/styles/fitness-dashboard.css';
 
 const workouts = ['Weightlifting', 'Running', 'Boxing'].map((sport_name, index) => ({
   id: String(index),
@@ -21,19 +27,13 @@ const workouts = ['Weightlifting', 'Running', 'Boxing'].map((sport_name, index) 
   start_time: `2026-01-0${index + 1}T12:00:00Z`,
   end_time: `2026-01-0${index + 1}T13:00:00Z`,
 }));
-const monthlyTrainingDays = [{ month: '2026-01', trainingDays: 3, daysInMonth: 31 }];
+// One hour of each sport on the first three days of January 2026.
+const months = trainingMonths(workouts.map(workout => ({ ...workout, timezone_offset: '+00:00' })));
 const recoveries = [20, 50, 80].map((recovery_score, index) => ({
   created_at: `2026-01-0${index + 1}T12:00:00Z`,
   updated_at: `2026-01-0${index + 1}T12:00:00Z`,
   score: { recovery_score, user_calibrating: false, resting_heart_rate: 50, hrv_rmssd_ms: 60 },
 }));
-
-// Five recorded days; a second reading on Monday must not give Monday twice the weight.
-const dates = ['06', '06', '07', '08', '09', '10', '13', '14', '15'].map(day => `2025-01-${day}`);
-const weeks = weeklyRecovery(
-  dates.map((date, i) => ({ formatted_date: date, strain: [3, 5, 6, 8, 10, 12, 0, 21, 21][i]! })),
-  dates.map((date, i) => ({ strain_date: date, strain: 15, recovery_score: [39, 41, 50, 60, 70, 80, 99, 0, 5][i]! })),
-);
 
 const mornings = Array.from({ length: 56 }, (_, i) => ({
   date: new Date(Date.UTC(2025, 0, 6 + i)).toISOString().slice(0, 10),
@@ -58,23 +58,19 @@ const boardWeeks = [
 
 createRoot(document.getElementById('charts')!).render(
   <div className="mx-auto max-w-6xl space-y-16 p-6">
-    <section aria-label="Weekly comparison fixture">
-      <WeeklyComparison recovery={{ week: weeks, day: [{ week: '2025-01-06', days: 1, strainSum: 8, value: 60 }] }}
-        hrv={{ day: [], week: [{ week: '2025-01-06', days: 5, strainSum: 40, value: 72.5 }] }}
-        sleep={{ day: [], week: [{ week: '2025-01-06', days: 5, strainSum: 40, value: 80 }] }} />
-    </section>
-    <section aria-label="Weekly comparison without HRV"><WeeklyComparison recovery={{ day: [], week: [] }} /></section>
     <section aria-label="Measured weekly signals"><WeeklySignals data={weeklySignals(observed, training, mornings)} /></section>
     <section aria-label="Signals without morning history"><WeeklySignals data={weeklySignals(observed, training)} /></section>
-    <section aria-label="Heatmap">
+    {/* The fitness dashboard's charts, inside the page's own style scope. */}
+    <section aria-label="Heatmap" className="fd-page">
       <ActivityHeatmap data={Array.from({ length: 22 }, (_, strain) => ({
         formatted_date: `2026-01-${String(strain + 1).padStart(2, '0')}`, strain,
       }))} />
     </section>
-    <section aria-label="Training">
-      <ActivityDistributionChart data={workouts} monthlyTrainingDays={monthlyTrainingDays} />
-    </section>
-    <section aria-label="Distribution"><ActivityDistributionChart data={workouts} /></section>
+    <section aria-label="Weekly pace" className="fd-page"><div className="panel fd-card"><WeeklyPaceChart pace={fixturePace} /></div></section>
+    <section aria-label="Strain outcomes" className="fd-page"><StrainOutcomes analysis={fixtureOutcomes} findings={sampleStudyFindings.outcomes} /></section>
+    <section aria-label="Strain bands" className="fd-page"><div className="panel fd-card"><StrainBandsChart {...fixtureBands} /></div></section>
+    <section aria-label="Hard-day spacing" className="fd-page"><div className="conn-card panel fd-card"><HardDaySpacingChart {...fixtureSpacing} /></div></section>
+    <section aria-label="Training" className="fd-page"><ActivityDistributionChart months={months} /></section>
     <section aria-label="Correlation">
       <StrainVsRecoveryChart data={recoveries.map((record, index) => ({
         strain_date: record.created_at, strain: 5 + index * 5, recovery_score: record.score.recovery_score,
