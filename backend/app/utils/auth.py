@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import secrets
 
-from fastapi import HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 from app.config.settings import settings
 
@@ -34,6 +35,11 @@ def _get_expected_admin_tokens() -> list[str]:
     return [value.strip() for value in values if value and value.strip()]
 
 
+def is_admin_token(candidate: str) -> bool:
+    """Whether `candidate` is one of the configured admin keys."""
+    return any(secrets.compare_digest(candidate, expected) for expected in _get_expected_admin_tokens())
+
+
 async def verify_admin_request(request: Request) -> str:
     """
     FastAPI dependency for admin-only routes.
@@ -58,11 +64,38 @@ async def verify_admin_request(request: Request) -> str:
             detail="Missing admin authentication token."
         )
 
-    for expected in expected_tokens:
-        if secrets.compare_digest(candidate, expected):
-            return "admin_user"
+    if is_admin_token(candidate):
+        return "admin_user"
 
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid admin authentication token."
     )
+
+
+_docs_login = HTTPBasic(auto_error=False)
+
+
+async def verify_docs_request(
+    request: Request,
+    credentials: HTTPBasicCredentials | None = Depends(_docs_login),
+) -> str:
+    """
+    FastAPI dependency for the API docs, which are opened in a browser.
+
+    Accepts a browser login with any user name and the admin key as the password,
+    or the same headers as `verify_admin_request`.
+    """
+    if credentials and is_admin_token(credentials.password):
+        return "admin_user"
+
+    try:
+        return await verify_admin_request(request)
+    except HTTPException as exc:
+        if exc.status_code != status.HTTP_401_UNAUTHORIZED:
+            raise
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail=exc.detail,
+            headers={"WWW-Authenticate": "Basic"},
+        ) from exc

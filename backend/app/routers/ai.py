@@ -24,15 +24,16 @@ from app.config.settings import settings
 from app.services.ai.openai_client import OpenAIError, openai_service
 from app.services.ai.query_processor import QueryProcessingError, query_processor
 from app.services.ai.rag_service import RAGError, rag_service
-from app.utils.auth import verify_admin_request
+from app.utils.auth import is_admin_token, verify_admin_request
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 security = HTTPBearer(auto_error=False)
 
-# Every endpoint that calls a paid model or runs model-written SQL is for the owner alone.
+# Every endpoint that calls a paid model, runs model-written SQL or reads stored data is for the owner alone.
 # A visitor's questions go to the site assistant, which has its own spend cap.
-# Send the owner key in X-Admin-Token: Authorization stays the optional user identity below.
+# Send the owner key in X-Admin-Token, or as the bearer token: a bearer that is the owner key
+# carries no user identity.
 OWNER_ONLY = [Depends(verify_admin_request)]
 
 
@@ -100,6 +101,10 @@ async def get_user_id(credentials: HTTPAuthorizationCredentials | None = Depends
 
     if credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="Invalid authentication scheme")
+
+    # The admin key opens the endpoint. It is not a user token and names no user.
+    if is_admin_token(credentials.credentials):
+        return None
 
     if not settings.SECRET_KEY:
         raise HTTPException(
@@ -240,7 +245,7 @@ async def ai_query_with_sql(
         raise handle_ai_service_error(e, "AI SQL query processing") from e
 
 
-@router.get("/chat/history", response_model=APIResponse)
+@router.get("/chat/history", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def get_query_history(
     user_id: str | None = Depends(get_user_id),
     limit: int = Query(20, ge=1, le=100),
@@ -371,7 +376,7 @@ async def similarity_search(
         raise handle_ai_service_error(e, "similarity search") from e
 
 
-@router.get("/embeddings/stats", response_model=APIResponse)
+@router.get("/embeddings/stats", response_model=APIResponse, dependencies=OWNER_ONLY)
 async def get_embedding_stats(
     user_id: str | None = Depends(get_user_id)
 ):
@@ -432,39 +437,3 @@ async def ai_health_check():
             message=f"Health check failed: {str(e)}",
             data={"overall_status": "unhealthy"}
         )
-
-
-@router.get("/", response_model=APIResponse)
-async def ai_service_info():
-    """AI services information and available endpoints."""
-    return APIResponse(
-        status="success",
-        data={
-            "service": "AI Services API",
-            "version": "1.0.0",
-            "description": "AI services with GPT-4 and RAG capabilities",
-            "endpoints": {
-                "chat": [
-                    "POST /chat/completion - GPT-4 chat completions",
-                    "POST /chat/query - AI query with context",
-                    "GET /chat/history - Query history"
-                ],
-                "embeddings": [
-                    "POST /embeddings/create - Create text embeddings",
-                    "POST /embeddings/documents - Embed document chunks",
-                    "POST /embeddings/search - Similarity search",
-                    "GET /embeddings/stats - Embedding statistics"
-                ],
-                "system": [
-                    "GET /health - Service health check",
-                    "GET / - Service information"
-                ]
-            },
-            "features": [
-                "GPT-4 chat completions with context",
-                "Vector similarity search with pgvector",
-                "RAG-enhanced query processing",
-                "Comprehensive fitness data integration"
-            ]
-        }
-    )
