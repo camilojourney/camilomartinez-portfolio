@@ -22,7 +22,7 @@ export default function CurrentProjectStudy({ project }: { project: ProjectMeta 
           </div>
           {project.previewImage && <figure className="min-w-0">
             <div className="thumb thumb-contain aspect-[3/2]">
-              <Image src={project.previewImage} alt={project.caption || `${project.title} preview`} fill priority sizes="(min-width: 768px) 50vw, 100vw" />
+              <Image src={project.previewImage} alt={project.previewAlt} fill priority sizes="(min-width: 768px) 50vw, 100vw" />
             </div>
             {project.caption && <figcaption className="caption mt-3">{project.caption}</figcaption>}
           </figure>}

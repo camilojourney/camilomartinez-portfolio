@@ -61,6 +61,15 @@ describe('project case study assets', () => {
     expect((await generateStaticParams()).map(({ slug }) => slug)).toContain('uber-nyc-dashboard');
   });
 
+  it('links every project on the two Work shelves to its own page', async () => {
+    const html = renderToStaticMarkup(<Shelf />);
+    const pages = (await generateStaticParams()).map(({ slug }) => slug);
+    const linked = [...html.matchAll(/href="\/projects\/([^"]+)"/g)].map((match) => match[1]);
+    expect(linked).toHaveLength(14);
+    for (const slug of linked) expect(pages, slug).toContain(slug);
+    expect(html).toContain('Other projects');
+  });
+
   it('renders all six board pictures in the public shelf', () => {
     const html = renderToStaticMarkup(<Shelf />);
     for (const id of ['invoz', 'syncloom', 'pilaster', 'fitness', 'job-tracker', 'elucy']) {

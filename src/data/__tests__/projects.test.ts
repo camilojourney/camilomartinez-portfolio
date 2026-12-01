@@ -1,0 +1,52 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { otherProjects, projectStories, selectedProjects } from '@/data/projects'
+
+const slugs = (stories: { slug: string }[]) => stories.map((story) => story.slug)
+
+describe('the Work page shelves', () => {
+  it('opens with the six board projects, then the analytics portfolio as proof of visualizations', () => {
+    expect(slugs(selectedProjects)).toEqual([
+      'invoz-ai',
+      'syncloom',
+      'pilaster',
+      'fitness-dashboard',
+      'job-tracker',
+      'elucy',
+      'data-analytics-portfolio',
+    ])
+  })
+
+  it('lists the other kept projects on a second shelf', () => {
+    expect(slugs(otherProjects)).toEqual([
+      'uber-nyc-dashboard',
+      'nlp-data-science',
+      'interactive-chatbot',
+      'genpeli',
+      'ai-advisor-board',
+      'focus-time',
+      'astoria-conquest',
+    ])
+  })
+
+  it('shows no project on both shelves', () => {
+    const shown = slugs([...selectedProjects, ...otherProjects])
+    expect(new Set(shown).size).toBe(shown.length)
+  })
+
+  it('gives every shelf project a page and a picture that exists', () => {
+    for (const story of [...selectedProjects, ...otherProjects]) {
+      expect(slugs(projectStories), story.slug).toContain(story.slug)
+      expect(existsSync(join(process.cwd(), 'public', story.previewImage)), story.previewImage).toBe(true)
+    }
+  })
+})
+
+describe('deleted projects', () => {
+  it('have no project page', () => {
+    for (const deleted of ['trading-bot', 'ai-content-creator', 'social-media-pipeline', 'rag-system']) {
+      expect(slugs(projectStories)).not.toContain(deleted)
+    }
+  })
+})

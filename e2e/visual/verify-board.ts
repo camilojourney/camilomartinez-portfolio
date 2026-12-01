@@ -41,14 +41,15 @@ export async function verifyBoardView(slug: string, theme: string, axi: (args: s
     return;
   }
   const expected=id?[id]:c.order;
-  const scope=id?'.project-study':'.board-shelf';
+  // The board owns its six projects, which open the first shelf. The Work page lists other stories after them.
+  const scope=id?'.project-study':'.board-shelf [data-board-project]';
   const images=evaluate(`async()=>Promise.all([...document.querySelectorAll('${scope} img')].map(async i=>{await i.decode();return [new URL(i.currentSrc).pathname,i.alt,i.naturalWidth]}))`) as [string,string,number][];
   expect(images).toHaveLength(expected.length);
   for (const [index,k] of expected.entries()) {
     const md=source('projects/'+k+'.md'); const repo=md.match(/^repo: (.+)$/m)![1];
     const src='/images/board/'+k+'.webp'; const alt=context.window.PORTFOLIO_ART[ids[k]].match(/alt="([^"]+)"/)![1];
     expect(images[index].slice(0,2)).toEqual([src,alt]);expect(images[index][2]).toBeGreaterThan(0);expect(existsSync(resolve('public','.'+src))).toBe(true);
-    const select=id?'.project-study .repo':`.board-shelf article:nth-child(${index+1}) .repo`;
+    const select=id?'.project-study .repo':`.board-shelf [data-board-project]:nth-child(${index+1}) .repo`;
     expect(evaluate(`()=>[...document.querySelectorAll('${select}')].map(a=>a.href)`)).toEqual(repo==='private'?[]:[repo]);
     const p=c.projects[k]; checkText(text(),[p.title,p.promise,p.years]);
     if(id){
@@ -58,5 +59,5 @@ export async function verifyBoardView(slug: string, theme: string, axi: (args: s
       else checkText(text(),[c.seeLabel,p.link]);
     }
   }
-  if(!id){checkText(text(),[c.shelfLede,c.shelfTitle,c.shelfKicker,c.openLabel,c.githubLabel]);expect(evaluate(`()=>[...document.querySelectorAll('.board-shelf h2')].map(n=>n.textContent)`)).toEqual(c.order.map(k=>c.projects[k].title));}
+  if(!id){checkText(text(),[c.shelfLede,c.shelfTitle,c.shelfKicker,c.openLabel,c.githubLabel]);expect(evaluate(`()=>[...document.querySelectorAll('.board-shelf [data-board-project] h2')].map(n=>n.textContent)`)).toEqual(c.order.map(k=>c.projects[k].title));}
 }

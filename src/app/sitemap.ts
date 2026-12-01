@@ -1,6 +1,6 @@
 import { getBlogPosts } from '@/app/(main)/blog/utils'
 import { blogTopics } from '@/components/features/blog/blog-index'
-import { projects } from '@/data/projects'
+import { otherProjects, selectedProjects } from '@/data/projects'
 import { baseUrl } from '@/lib/site'
 
 export default async function sitemap() {
@@ -11,12 +11,11 @@ export default async function sitemap() {
 
   const today = new Date().toISOString().split('T')[0]
 
-  const projectRoutes = projects
-    .filter((p) => !p.caseStudyHref.startsWith('http'))
-    .map((p) => ({
-      url: `${baseUrl}${p.caseStudyHref}`,
-      lastModified: today,
-    }))
+  // The projects the Work page shows. A project page that opens by address only is not listed.
+  const projectRoutes = [...selectedProjects, ...otherProjects].map((p) => ({
+    url: `${baseUrl}${p.caseStudyHref}`,
+    lastModified: today,
+  }))
 
   const staticRoutes = [
     '',
@@ -25,10 +24,9 @@ export default async function sitemap() {
     '/bookshelf',
     '/connect',
     '/contact',
-    '/live-data',
     '/projects',
-    '/tools',
     '/privacy-policy',
+    '/terms-of-service',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: today,
