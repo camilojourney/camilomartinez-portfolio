@@ -34,13 +34,9 @@ test.describe('Case Study Pages', () => {
     }
   });
 
-  test('AC-016: Social Media Pipeline case study loads', async ({ page }) => {
-    const response = await page.goto('/projects/social-media-pipeline');
-    expect(response?.status()).toBeLessThan(400);
-    await expect(page.getByRole('heading', { name: 'Social Media Pipeline' })).toBeVisible();
-    const technicalStory = page.getByRole('link', { name: 'Read the source', exact: true });
-    await expect(technicalStory).toHaveAttribute('target', '_blank');
-    await expect(technicalStory).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(page.getByRole('region', { name: 'Built with', exact: true })).toBeVisible();
+  test('AC-016: the deleted project write-ups are gone', async ({ request }) => {
+    for (const deleted of ['social-media-pipeline', 'trading-bot', 'ai-content-creator', 'rag-system']) {
+      expect((await request.get('/projects/' + deleted)).status()).toBe(404);
+    }
   });
 });

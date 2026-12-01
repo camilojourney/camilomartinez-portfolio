@@ -11,8 +11,6 @@ export type NavPage =
   | 'about'
   | 'contact'
   | 'bookshelf'
-  | 'tools'
-  | 'my-data'
 
 interface SiteHeaderProps {
   currentPage?: NavPage
@@ -27,7 +25,7 @@ const navItems = [
 
 function activeKey(page: NavPage | undefined) {
   if (!page) return undefined
-  if (page === 'home' || page === 'apps' || page === 'tools' || page === 'my-data' || page === 'bookshelf') {
+  if (page === 'home' || page === 'apps' || page === 'bookshelf') {
     return 'projects'
   }
   return page

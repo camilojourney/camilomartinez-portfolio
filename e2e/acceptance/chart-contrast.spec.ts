@@ -124,31 +124,6 @@ test.describe('Rendered chart palette', () => {
       await page.screenshot({ path: `test-results/chart-palette-${theme}.png`, fullPage: true });
     });
 
-    test(`${theme} trainer charts retain visible categories`, async ({ page }) => {
-      // The client calls the FastAPI route when NEXT_PUBLIC_FASTAPI_URL is set and the
-      // Next.js fallback route otherwise, so the mock must cover both shapes.
-      await page.route(/\/api\/ai[/-]trainer\/history/, (route) => route.fulfill({
-        headers: { 'access-control-allow-origin': '*' },
-        json: {
-          status: 'success',
-          data: { evaluations: [1, 2].map((id) => ({
-            id, created_at: `2026-01-0${id}T12:00:00Z`, updated_at: `2026-01-0${id}T12:00:00Z`,
-            confidence_score: 80 + id,
-            evaluation_data: { total_questions: 10, successful_queries: 8, failed_queries: 2, avg_response_time: 150 },
-          })) },
-        },
-      }));
-      await page.goto('/ai-trainer');
-      await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
-      const status = page.getByText('Cycle Status Distribution', { exact: true }).locator('..');
-      await expect(status.locator('.recharts-sector').first()).toBeVisible();
-      await expectGraphicalContrast(status.locator('.recharts-sector'), 'fill');
-      await page.getByRole('button', { name: 'insights', exact: true }).click();
-      const comparison = page.getByText('Response Time vs Success Rate', { exact: true }).locator('..');
-      await expect(comparison.locator('.recharts-bar-rectangle path').first()).toBeVisible();
-      await expectGraphicalContrast(comparison.locator('.recharts-bar-rectangle path'), 'fill');
-    });
-
     test(`${theme} map coverage and tooltip retain contrast through run selection`, async ({ page }) => {
       const streets = {
         type: 'FeatureCollection',

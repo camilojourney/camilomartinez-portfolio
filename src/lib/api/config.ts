@@ -47,15 +47,8 @@ export const API_ENDPOINTS = {
     SIMILARITY_SEARCH: '/api/ai/embeddings/search',   // new FastAPI endpoint
     EMBEDDING_STATS: '/api/ai/embeddings/stats',      // new FastAPI endpoint
     
-    // AI Trainer endpoints
-    TRAINER_EVALUATE: '/api/ai/trainer/evaluate',     // was: /api/ai-trainer/run-cycle
-    TRAINER_HISTORY: '/api/ai/trainer/history',       // was: /api/ai-trainer/history
-    
     // Health check
     AI_HEALTH: '/api/ai/health',                      // new FastAPI endpoint
-    
-    // Creative tooling
-    SOCIAL_MEDIA_PIPELINE: '/api/ai/tools/social-media-pipeline',
   },
 
   // System endpoints (migrated to FastAPI)
@@ -293,45 +286,11 @@ export const aiService = {
   },
 
   /**
-   * Trigger AI trainer evaluation
-   */
-  async evaluateAthlete(analysisPeriod = 90, userGoals?: string) {
-    return ApiClient.post(API_ENDPOINTS.AI.TRAINER_EVALUATE, {
-      analysis_period: analysisPeriod,
-      user_goals: userGoals,
-      save_evaluation: true,
-    }, {
-      fallback: '/api/ai-trainer/run-cycle'
-    });
-  },
-
-  /**
-   * Get trainer evaluation history
-   */
-  async getTrainerHistory(limit = 10) {
-    return ApiClient.get(`${API_ENDPOINTS.AI.TRAINER_HISTORY}?limit=${limit}`, {
-      fallback: `/api/ai-trainer/history?limit=${limit}`
-    });
-  },
-
-  /**
    * Health check for AI services
    */
   async healthCheck() {
     return ApiClient.get(API_ENDPOINTS.AI.AI_HEALTH, {
       fallback: '/api/health'
-    });
-  },
-
-  /**
-   * Generate multi-format social media content
-   */
-  async generateSocialMediaContent(text: string, language: 'en' | 'es' | 'both' = 'en') {
-    return ApiClient.post(API_ENDPOINTS.AI.SOCIAL_MEDIA_PIPELINE, {
-      text,
-      language,
-    }, {
-      fallback: '/api/social-media-pipeline'
     });
   },
 };

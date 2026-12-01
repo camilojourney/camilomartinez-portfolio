@@ -11,7 +11,7 @@ import { verifyBoardView } from './verify-board';
 // The CLI owns one isolated Chrome tab for this serial, local-only suite.
 // No Argos reporter, credentials, network comparison or automatic re-baselining.
 test.describe.configure({ mode: 'default' });
-const routes = ['home', 'projects', ...new Set([...projectStories.map(p => p.slug), 'social-media-pipeline'])];
+const routes = ['home', 'projects', ...projectStories.map(p => p.slug)];
 const goldens = join(__dirname, 'board-baselines');
 
 // Separate profile names don't guarantee different bridge ports. Let the OS

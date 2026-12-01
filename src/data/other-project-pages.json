@@ -1,49 +1,5 @@
 [
   {
-    "slug": "rag-system",
-    "title": "Learning from failed queries",
-    "bullets": [
-      "This portfolio backend records failed queries and proposes corrections for review.",
-      "It classifies the failure, selects a matching strategy and stores a learned pattern. Low-confidence proposals go to a reviewer."
-    ],
-    "tags": [
-      "Python",
-      "Query history"
-    ],
-    "previewImage": "/images/projects/rag-system.svg",
-    "caption": "Diagram of the backend’s failure review process.",
-    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
-  },
-  {
-    "slug": "trading-bot",
-    "title": "Pythia: paper trading",
-    "bullets": [
-      "Pythia tests trading strategies with paper trades.",
-      "Its strategy arena compares variants. A strategy must pass statistical gates before it can graduate."
-    ],
-    "tags": [
-      "Python",
-      "Paper trading",
-      "SQLite"
-    ],
-    "previewImage": "/images/projects/trading-bot.svg",
-    "caption": "Diagram of the paper-trading workflow. No live trades or account data."
-  },
-  {
-    "slug": "ai-content-creator",
-    "title": "AI Content Creator",
-    "bullets": [
-      "A concept for adapting a written draft to a brand voice and publication format.",
-      "This page describes the idea, not a released application."
-    ],
-    "tags": [
-      "Concept",
-      "Writing tools"
-    ],
-    "previewImage": "/images/projects/content-concept.svg",
-    "caption": "Concept diagram, not a product screen."
-  },
-  {
     "slug": "data-analytics-portfolio",
     "title": "Data Analytics Portfolio",
     "bullets": [
