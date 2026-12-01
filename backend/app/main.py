@@ -134,7 +134,6 @@ def create_app() -> FastAPI:
         tags=["System Operations"]
     )
 
-
     # Root endpoint
     @app.get("/", include_in_schema=False)
     async def root():

@@ -41,7 +41,6 @@
 
 ### 5. Admin & Tools
 - `/api/ai-admin`: Human-in-loop.
-- `/api/tools`: Utilities (e.g., map generation).
 - Health: `/health`, `/`.
 
 ### 6. Geo-Spatial (Astoria Conquest)
