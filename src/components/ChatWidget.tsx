@@ -88,7 +88,10 @@ export default function ChatWidget() {
     });
   }, []);
 
+  // A quota read that started before a newer read or reply must not restore spent questions.
+  const quotaRevision = useRef(0);
   const loadStatus = useCallback(async (signal?: AbortSignal) => {
+    const revision = ++quotaRevision.current;
     let status: ReturnType<typeof parseStatus> = null;
     try {
       const res = await fetch('/api/chat', { signal });
@@ -96,7 +99,7 @@ export default function ChatWidget() {
     } catch {
       // Unknown is shown as unknown: the footer falls back to the general limits.
     }
-    if (signal?.aborted) return;
+    if (signal?.aborted || revision !== quotaRevision.current) return;
     setQuota(status?.quota ?? null);
     if (status?.limit) showLimit(status.limit);
     else setLimit(null);
@@ -174,6 +177,7 @@ export default function ChatWidget() {
   /** Shows one reply from the chat route: a refusal, or the answer as it streams in. Throws when the reply is neither. */
   async function showReply(res: Response, question: string) {
     const serverQuota = quotaFromHeader(res);
+    if (serverQuota || res.status === 429) quotaRevision.current++;
     if (serverQuota) setQuota(serverQuota);
     if (res.status === 429) {
       showLimit(await limitFrom(res, Date.now()));

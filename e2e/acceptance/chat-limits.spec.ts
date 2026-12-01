@@ -70,6 +70,27 @@ test.describe('The assistant\'s question limits', () => {
     expect(asked).toEqual(['What did you build?']);
   });
 
+  test('a late opening status cannot give back the last question already spent', async ({ page }) => {
+    let releaseStatus!: () => void;
+    const openingStatus = new Promise<void>(resolve => { releaseStatus = resolve; });
+    await page.route('**/api/chat', async route => {
+      if (route.request().method() === 'POST') return route.fulfill(answer('Yes.', quota(0, 19)));
+      await openingStatus;
+      return route.fulfill(json(200, { quota: quota(1, 20), limit: null }));
+    });
+    const { footer, input } = await open(page);
+    await ask(input, 'Are you available?');
+    await expect(input).toBeDisabled();
+    await expect(footer).toContainText('0 of 10 questions left today');
+
+    const delivered = page.waitForResponse(res => res.url().endsWith('/api/chat') && res.request().method() === 'GET');
+    releaseStatus();
+    await (await delivered).finished();
+    await page.waitForLoadState('networkidle');
+    await expect(footer).toContainText('0 of 10 questions left today');
+    await expect(input).toBeDisabled();
+  });
+
   test('after the last question of the day, locks the input and says when to come back', async ({ page }) => {
     const asked = await serve(page, json(200, { quota: quota(1, 20), limit: null }), [answer('Yes, immediately.', quota(0, 19))]);
     const { widget, footer, input } = await open(page);
