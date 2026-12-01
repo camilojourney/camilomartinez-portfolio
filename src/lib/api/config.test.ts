@@ -53,13 +53,14 @@ describe('API migration configuration', () => {
     });
   });
 
-  describe('API_ENDPOINTS migration map', () => {
-    it('keeps legacy Next.js routes mapped beside FastAPI endpoints', async () => {
+  describe('API_ENDPOINTS', () => {
+    it('lists only the backend endpoints the site still calls', async () => {
       const { API_ENDPOINTS } = await loadConfigModule();
 
-      expect(API_ENDPOINTS.LEGACY.WHOOP_COLLECTOR_V2).toBe('/api/whoop-collector-v2');
-      expect(API_ENDPOINTS.INTEGRATIONS.WHOOP_COLLECT).toBe('/api/integrations/whoop/collect');
-      expect(API_ENDPOINTS.AI.CHAT_QUERY).toBe('/api/ai/chat/query');
+      expect(API_ENDPOINTS).toEqual({
+        AI: { CHAT_QUERY: '/api/ai/chat/query' },
+        SYSTEM: { HEALTH: '/api/system/health' },
+      });
     });
   });
 });
@@ -212,11 +213,11 @@ describe('ApiClient migration helpers', () => {
 
     const ApiClient = await loadApiClient();
     await expect(
-      ApiClient.put('/api/system/status', { ok: true }, { fallback: '/api/sync-status' }),
+      ApiClient.put('/api/system/status', { ok: true }, { fallback: '/api/health' }),
     ).resolves.toEqual({ via: 'nextauth' });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://portfolio.example/api/sync-status',
+      'https://portfolio.example/api/health',
       expect.objectContaining({ method: 'PUT' }),
     );
   });

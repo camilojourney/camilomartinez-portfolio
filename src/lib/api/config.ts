@@ -34,68 +34,12 @@ type RequestConfig = {
  * Maps old Next.js API routes to new FastAPI endpoints
  */
 export const API_ENDPOINTS = {
-  // AI Services (migrated to FastAPI)
   AI: {
-    // Chat endpoints
-    CHAT_COMPLETION: '/api/ai/chat/completion',      // was: /api/chatbot or /api/ai-query
-    CHAT_QUERY: '/api/ai/chat/query',                // was: /api/ai-query
-    CHAT_HISTORY: '/api/ai/chat/history',            // was: /api/ai-query/history
-    
-    // Embedding endpoints  
-    CREATE_EMBEDDING: '/api/ai/embeddings/create',    // new FastAPI endpoint
-    EMBED_DOCUMENT: '/api/ai/embeddings/documents',   // new FastAPI endpoint
-    SIMILARITY_SEARCH: '/api/ai/embeddings/search',   // new FastAPI endpoint
-    EMBEDDING_STATS: '/api/ai/embeddings/stats',      // new FastAPI endpoint
-    
-    // Health check
-    AI_HEALTH: '/api/ai/health',                      // new FastAPI endpoint
+    CHAT_QUERY: '/api/ai/chat/query',
   },
-
-  // System endpoints (migrated to FastAPI)
   SYSTEM: {
-    HEALTH: '/api/system/health',                     // was: /health
-    DETAILED_HEALTH: '/api/system/health/detailed',   // new FastAPI endpoint
-    STATUS: '/api/system/status',                     // new FastAPI endpoint
-    RATE_LIMIT_DEBUG: '/api/system/debug/rate-limit', // new FastAPI endpoint
+    HEALTH: '/api/system/health',
   },
-
-  // Integration endpoints (to be implemented in Phases 6-7)
-  INTEGRATIONS: {
-    // Strava (Phase 6)
-    STRAVA_SYNC_STATUS: '/api/integrations/strava/sync/status',
-    STRAVA_SYNC_WEEKLY: '/api/integrations/strava/sync/weekly',
-    STRAVA_SYNC_HISTORICAL: '/api/integrations/strava/sync/historical', 
-    STRAVA_AUTH_CALLBACK: '/api/integrations/strava/auth/callback',
-    
-    // WHOOP (Phase 7)
-    WHOOP_COLLECT: '/api/integrations/whoop/collect',
-    WHOOP_AUTH_CALLBACK: '/api/integrations/whoop/auth/callback',
-    WHOOP_SYNC_DAILY: '/api/integrations/whoop/sync/daily',
-  },
-
-  // Analytics endpoints (implemented in Phase 5)
-  ANALYTICS: {
-    // Dashboard data endpoints
-    STRAIN_DATA: '/api/analytics/strain-data',         // Daily strain data
-    MONTHLY_STRAIN: '/api/analytics/monthly-strain',   // Monthly strain averages
-    STRAIN_RECOVERY: '/api/analytics/strain-recovery', // Strain vs recovery correlation
-    WORKOUT_DATA: '/api/analytics/workout-data',       // Workout activities
-    WORKOUT_TIMES: '/api/analytics/workout-times',     // Workout time patterns
-    
-    // Legacy endpoints (to be deprecated)
-    VIEW_DATA: '/api/view-data',                      // Original working endpoint
-    USER_STATS: '/api/analytics/user-stats',          // new FastAPI endpoint
-    PERFORMANCE_TRENDS: '/api/analytics/trends',      // new FastAPI endpoint
-  },
-
-  // Legacy Next.js routes (to be migrated or deprecated)
-  LEGACY: {
-    // These will be gradually migrated to FastAPI
-    WHOOP_COLLECTOR_V2: '/api/whoop-collector-v2',   // → /api/integrations/whoop/collect
-    DAILY_DATA_FETCH: '/api/cron/daily-data-fetch',  // → /api/integrations/whoop/sync/daily
-    SYNC_STATUS: '/api/sync-status',                  // → /api/integrations/sync/status
-    UPDATE_TOKEN: '/api/update-token',                // → /api/integrations/auth/refresh
-  }
 } as const;
 
 /**
@@ -276,23 +220,6 @@ export const aiService = {
     });
   },
 
-  /**
-   * Get chat history
-   */
-  async getHistory(limit = 20, days = 30) {
-    return ApiClient.get(`${API_ENDPOINTS.AI.CHAT_HISTORY}?limit=${limit}&days=${days}`, {
-      fallback: `/api/ai-query/history?limit=${limit}&days=${days}`
-    });
-  },
-
-  /**
-   * Health check for AI services
-   */
-  async healthCheck() {
-    return ApiClient.get(API_ENDPOINTS.AI.AI_HEALTH, {
-      fallback: '/api/health'
-    });
-  },
 };
 
 /**
@@ -325,119 +252,6 @@ export const systemService = {
     });
   },
 
-  /**
-   * Detailed health check with database status
-   */
-  async detailedHealthCheck() {
-    return ApiClient.get(API_ENDPOINTS.SYSTEM.DETAILED_HEALTH, {
-      fallback: '/api/health',
-    });
-  },
-
-  /**
-   * Get system status
-   */
-  async getStatus() {
-    return ApiClient.get(API_ENDPOINTS.SYSTEM.STATUS, {
-      fallback: '/api/sync-status',
-    });
-  },
-};
-
-/**
- * Integration service functions (Strava, WHOOP, Cron)
- */
-export const integrationService = {
-  async getStravaSyncStatus() {
-    return ApiClient.get(API_ENDPOINTS.INTEGRATIONS.STRAVA_SYNC_STATUS, {
-      fallback: '/api/strava/sync-status',
-    });
-  },
-
-  async runStravaWeeklySync(payload?: Record<string, unknown>) {
-    return ApiClient.post(API_ENDPOINTS.INTEGRATIONS.STRAVA_SYNC_WEEKLY, payload, {
-      fallback: '/api/strava/sync/weekly',
-    });
-  },
-
-  async runStravaHistoricalSync(payload?: Record<string, unknown>) {
-    return ApiClient.post(API_ENDPOINTS.INTEGRATIONS.STRAVA_SYNC_HISTORICAL, payload, {
-      fallback: '/api/strava/sync/historical',
-    });
-  },
-
-  async triggerWhoopCollector(payload?: Record<string, unknown>) {
-    return ApiClient.post(API_ENDPOINTS.INTEGRATIONS.WHOOP_COLLECT, payload, {
-      fallback: '/api/whoop-collector-v2',
-    });
-  },
-
-  async triggerWhoopDailySync(payload?: Record<string, unknown>) {
-    return ApiClient.post(API_ENDPOINTS.INTEGRATIONS.WHOOP_SYNC_DAILY, payload, {
-      fallback: '/api/actions/daily-fetch',
-    });
-  },
-
-  async whoopAuthCallback(payload?: Record<string, unknown>) {
-    return ApiClient.post(API_ENDPOINTS.INTEGRATIONS.WHOOP_AUTH_CALLBACK, payload, {
-      fallback: '/api/auth/whoop/refresh',
-    });
-  },
-
-  async getSyncStatus() {
-    return ApiClient.get(API_ENDPOINTS.LEGACY.SYNC_STATUS, {
-      fallback: '/api/sync-status',
-    });
-  },
-};
-
-/**
- * Analytics service helpers
- */
-export const analyticsService = {
-  // Dashboard data functions for /my-data page
-  async getStrainData() {
-    return ApiClient.get(API_ENDPOINTS.ANALYTICS.VIEW_DATA, {
-      fallback: '/api/view-data'
-    });
-  },
-
-  async getMonthlyStrainData() {
-    return ApiClient.get(API_ENDPOINTS.ANALYTICS.VIEW_DATA, {
-      fallback: '/api/view-data'
-    });
-  },
-
-  async getStrainRecoveryData() {
-    return ApiClient.get(API_ENDPOINTS.ANALYTICS.VIEW_DATA, {
-      fallback: '/api/view-data'
-    });
-  },
-
-  async getWorkoutData() {
-    return ApiClient.get(API_ENDPOINTS.ANALYTICS.VIEW_DATA, {
-      fallback: '/api/view-data'
-    });
-  },
-
-  async getWorkoutTimes() {
-    return ApiClient.get(API_ENDPOINTS.ANALYTICS.VIEW_DATA, {
-      fallback: '/api/view-data'
-    });
-  },
-
-  // Legacy endpoints (to be deprecated)
-  async getWhoopViewData() {
-    return ApiClient.get(API_ENDPOINTS.ANALYTICS.VIEW_DATA, {
-      fallback: '/api/view-data'
-    });
-  },
-
-  async getUserStats() {
-    return ApiClient.get(API_ENDPOINTS.ANALYTICS.USER_STATS, {
-      fallback: '/api/sync-status',
-    });
-  },
 };
 
 // Export for backward compatibility and gradual migration
@@ -447,6 +261,4 @@ export default {
   ApiClient,
   aiService,
   systemService,
-  integrationService,
-  analyticsService,
 };
