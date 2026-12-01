@@ -1,398 +1,149 @@
-import { KNOWLEDGE_BASE } from '@/data/knowledge';
-import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK, RECRUITER_FACTS } from '@/data/recruiter';
-import { createChatClient, resolveChatProvider } from '@/lib/openai';
-import { SITE_NAME } from '@/lib/site';
-import type OpenAI from 'openai';
+import { after } from 'next/server';
 
-type AllowedRole = 'user' | 'assistant';
+import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/profile';
+import { askAssistant, assistantStatus } from '@/lib/chat/assistant';
+import { VISITOR_LIMITS } from '@/lib/chat/policy';
+import { HISTORY_MAX_MESSAGES, MESSAGE_MAX_CHARS } from '@/lib/chat/prompt';
+import { QUOTA_HEADER } from '@/lib/chat/quota';
+import { EMAIL } from '@/lib/site';
+import type { ChatLimitNotice, ChatLimitReason, ChatQuota, ChatStatus, ChatTurn } from '@/types/chat';
 
-interface SanitizedChatRequest {
-  message: string;
-  conversationHistory: Array<{ role: AllowedRole; content: string }>;
+/**
+ * The site assistant over HTTP. POST asks one question and streams the answer as server-sent
+ * events; GET reports what the visitor has left. Anyone may call it, so the body is all a visitor
+ * controls: the model, its rules, its tools and the data it reads are fixed on the server.
+ */
+
+export const dynamic = 'force-dynamic';
+
+/** A question and ten earlier messages fit well inside this. A larger body is refused. */
+const MAX_BODY_BYTES = 32_000;
+
+const CONTACT = `email me at [${EMAIL}](mailto:${EMAIL})`;
+
+const LIMIT_MESSAGES: Record<ChatLimitReason, string> = {
+  weekly_budget: `I have used up this week's budget for answers. You can still read [my projects](/projects) or ${CONTACT}.`,
+  daily_limit: `You have asked today's ${VISITOR_LIMITS.perDay} questions. You can ask again when the count resets, or ${CONTACT}.`,
+  weekly_limit: `You have asked this week's ${VISITOR_LIMITS.perWeek} questions. You can ask again when the count resets, or ${CONTACT}.`,
+  minute_limit: 'That is a lot of questions in one minute. Wait a moment, then ask again.',
+  address_limit: `Too many questions have come from your network. You can ask again when the count resets, or ${CONTACT}.`,
+};
+
+const limitNotice = (reason: ChatLimitReason, resetAt: string): ChatLimitNotice => ({ error: reason, message: LIMIT_MESSAGES[reason], resetAt });
+
+function headers(quota?: ChatQuota, cookie?: string): Headers {
+  const result = new Headers({ 'Cache-Control': 'no-store' });
+  if (quota) result.set(QUOTA_HEADER, JSON.stringify(quota));
+  if (cookie) result.set('Set-Cookie', cookie);
+  return result;
 }
 
-interface RateLimitEntry {
-  count: number;
-  resetAt: number;
+const frame = (event: object | '[DONE]') => `data: ${typeof event === 'string' ? event : JSON.stringify(event)}\n\n`;
+const UNAVAILABLE = frame({ error: 'assistant_unavailable', content: CHAT_UNAVAILABLE_RECRUITER_FALLBACK });
+const DONE = frame('[DONE]');
+
+function eventStream(body: BodyInit, status: number, quota?: ChatQuota, cookie?: string): Response {
+  const result = headers(quota, cookie);
+  result.set('Content-Type', 'text/event-stream');
+  return new Response(body, { status, headers: result });
 }
 
-const MESSAGE_MAX_CHARS = 2_000;
-const HISTORY_MAX_MESSAGES = 10;
-const CHAT_TIMEOUT_MS = 20_000;
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 12;
-const RATE_LIMIT_MAX_KEYS = 500;
-const TRANSIENT_ERROR_CODES = new Set(['ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'UND_ERR_CONNECT_TIMEOUT']);
-const CHAT_FALLBACK_MESSAGE = CHAT_UNAVAILABLE_RECRUITER_FALLBACK;
+/** What every failure looks like to a visitor: the facts a recruiter came for and a way to reach the owner. Nothing about the cause. */
+const unavailable = (quota?: ChatQuota, cookie?: string) => eventStream(UNAVAILABLE + DONE, 503, quota, cookie);
 
-const rateLimitStore = new Map<string, RateLimitEntry>();
-
-const RECRUITER_EMAIL_LINK =
-  `[${RECRUITER_FACTS.email}](mailto:${RECRUITER_FACTS.email})`;
-
-const SYSTEM_PROMPT = [
-  `You are a sharp assistant on ${SITE_NAME}'s portfolio. Answer like a human, not a brochure.`,
-  '',
-  'CURRENT RECRUITER FACTS - these are authoritative over the knowledge base if there is a conflict:',
-  `- Availability: Camilo is open to ${RECRUITER_FACTS.targetRoles} in ${RECRUITER_FACTS.location}, including ${RECRUITER_FACTS.workModes}.`,
-  `- Contact: ${RECRUITER_EMAIL_LINK}`,
-  '',
-  'RULES - follow strictly:',
-  '1. MAX 2 sentences for any single-topic answer. No exceptions.',
-  '2. Lists (projects, skills, etc.) → bullets only, one line each. No intro sentence before the list.',
-  '3. Never explain what something is unless asked. Just state the fact.',
-  '4. No filler: no "Want to learn more?", no "Feel free to ask", no "Visit the contact page" unless it is the ONLY relevant answer.',
-  '5. Never mention age. Never say "I am not familiar."',
-  '6. Include links inline when relevant:',
-  '   - For projects, use only the links listed with that project in the knowledge base. Never invent a repository or deployment URL.',
-  `   - Contact / email → ${RECRUITER_EMAIL_LINK}`,
-  '   - Portfolio → [camilomartinez.co](https://camilomartinez.co)',
-  '',
-  'BAD: "You can contact Camilo through the contact page."',
-  `GOOD: "Reach him at ${RECRUITER_EMAIL_LINK}"`,
-  '',
-  'If asked about fitness numbers → share the LIVE DATA below, then link to [Fitness Dashboard](/apps/fitness-dashboard) for full charts.',
-  '',
-  'KNOWLEDGE BASE:',
-  KNOWLEDGE_BASE,
-].join('\n');
-
-async function getLiveContext(baseUrl: string, signal?: AbortSignal): Promise<string> {
-  try {
-    const res = await fetch(`${baseUrl}/api/chatbot/context`, {
-      next: { revalidate: 300 },
-      ...(signal ? { signal } : {}),
-    });
-    const data = await res.json() as { ok: boolean; snapshot: string };
-    if (data.ok && data.snapshot) return `\n\nLIVE FITNESS DATA (as of now):\n${data.snapshot}`;
-  } catch { /* silently fail - chatbot still works without live data */ }
-  return '';
-}
-
-function jsonResponse(body: unknown, status: number, headers?: HeadersInit): Response {
-  const responseHeaders = new Headers(headers);
-  responseHeaders.set('Content-Type', 'application/json');
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: responseHeaders,
+/** The answer as server-sent events. If the provider fails part-way, the fallback follows what was already sent. */
+function answerEvents(text: ReadableStream<string>): ReadableStream<Uint8Array> {
+  const reader = text.getReader();
+  const encoder = new TextEncoder();
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read();
+        if (!done) {
+          controller.enqueue(encoder.encode(frame({ content: value })));
+          return;
+        }
+      } catch {
+        controller.enqueue(encoder.encode(UNAVAILABLE));
+      }
+      controller.enqueue(encoder.encode(DONE));
+      controller.close();
+    },
+    cancel: () => reader.cancel(),
   });
 }
 
-function fallbackSseResponse(status = 503): Response {
-  const encoder = new TextEncoder();
-  return new Response(
-    new ReadableStream({
-      start(controller) {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: 'assistant_unavailable', content: CHAT_FALLBACK_MESSAGE })}\n\n`));
-        controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-        controller.close();
-      },
-    }),
-    {
-      status,
-      headers: {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        Connection: 'keep-alive',
-      },
-    },
-  );
+const messageText = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, MESSAGE_MAX_CHARS) : null);
+
+/**
+ * The question and the recent conversation from a request body, or null when there is no question.
+ * Only the two roles a visitor's conversation has are kept, so a body cannot add a system message.
+ */
+function readTurn(body: unknown): { message: string; history: ChatTurn[] } | null {
+  if (!body || typeof body !== 'object') return null;
+  const { message: rawMessage, conversationHistory } = body as Record<string, unknown>;
+  const message = messageText(rawMessage);
+  if (!message) return null;
+  const history = (Array.isArray(conversationHistory) ? conversationHistory : []).flatMap((entry: unknown): ChatTurn[] => {
+    if (!entry || typeof entry !== 'object') return [];
+    const { role, content: rawContent } = entry as Record<string, unknown>;
+    const content = messageText(rawContent);
+    return content && (role === 'user' || role === 'assistant') ? [{ role, content }] : [];
+  });
+  return { message, history: history.slice(-HISTORY_MAX_MESSAGES) };
 }
 
-function normalizeContent(content: unknown): string | null {
-  if (typeof content !== 'string') {
-    return null;
-  }
+/** Our own error codes are safe to log. Anything else may quote a connection string, so it is not. */
+const errorCode = (error: unknown) => (error instanceof Error && /^[a-z_]+$/.test(error.message) ? error.message : 'unexpected');
 
-  const trimmed = content.trim();
-  if (!trimmed) {
-    return null;
-  }
-
-  return trimmed.slice(0, MESSAGE_MAX_CHARS);
-}
-
-function sanitizeChatRequest(body: unknown): SanitizedChatRequest | { error: string } {
-  if (!body || typeof body !== 'object') {
-    return { error: 'invalid_request' };
-  }
-
-  const record = body as Record<string, unknown>;
-  const message = normalizeContent(record.message);
-  if (!message) {
-    return { error: 'message_required' };
-  }
-
-  const rawHistory = Array.isArray(record.conversationHistory) ? record.conversationHistory : [];
-  const conversationHistory = rawHistory
-    .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
-    .map((entry) => {
-      const role = entry.role;
-      const content = normalizeContent(entry.content);
-      if ((role === 'user' || role === 'assistant') && content) {
-        return { role, content };
-      }
-      return null;
-    })
-    .filter((entry): entry is { role: AllowedRole; content: string } => entry !== null)
-    .slice(-HISTORY_MAX_MESSAGES);
-
-  return { message, conversationHistory };
-}
-
-function normalizeIpCandidate(candidate: string | null): string | null {
-  if (!candidate) {
-    return null;
-  }
-
-  for (const rawPart of candidate.split(',')) {
-    const cleaned = rawPart.trim().replace(/^\[/, '').replace(/\]$/, '');
-    const portParts = cleaned.split(':');
-    const withoutPort = cleaned.includes(':') && portParts.length === 2 && portParts[0]
-      ? portParts[0]
-      : cleaned;
-
-    if (/^[a-f0-9:.]{3,45}$/i.test(withoutPort)) {
-      return withoutPort.toLowerCase();
-    }
-  }
-
-  return null;
-}
-
-function clientIp(request: Request): string {
-  return (
-    normalizeIpCandidate(request.headers.get('x-real-ip'))
-    ?? normalizeIpCandidate(request.headers.get('cf-connecting-ip'))
-    ?? normalizeIpCandidate(request.headers.get('x-vercel-forwarded-for'))
-    ?? normalizeIpCandidate(request.headers.get('x-forwarded-for'))
-    ?? '127.0.0.1'
-  );
-}
-
-function checkRateLimit(request: Request): Response | null {
-  const now = Date.now();
-  pruneRateLimitStore(now);
-  const key = clientIp(request);
-  const current = rateLimitStore.get(key);
-
-  if (!current || current.resetAt <= now) {
-    rateLimitStore.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return null;
-  }
-
-  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
-    const retryAfterSeconds = Math.max(1, Math.ceil((current.resetAt - now) / 1_000));
-    return jsonResponse(
-      { error: 'rate_limited', message: 'Too many chat requests. Please try again in a minute.' },
-      429,
-      { 'Retry-After': String(retryAfterSeconds) },
-    );
-  }
-
-  current.count += 1;
-  rateLimitStore.set(key, current);
-  return null;
-}
-
-function pruneRateLimitStore(now: number) {
-  for (const [key, entry] of rateLimitStore) {
-    if (entry.resetAt <= now) {
-      rateLimitStore.delete(key);
-    }
-  }
-
-  while (rateLimitStore.size > RATE_LIMIT_MAX_KEYS) {
-    const oldestKey = rateLimitStore.keys().next().value as string | undefined;
-    if (!oldestKey) {
-      break;
-    }
-    rateLimitStore.delete(oldestKey);
-  }
-}
-
-function createLinkedAbortSignal(request: Request): {
-  signal: AbortSignal;
-  abort: (reason?: unknown) => void;
-  cleanup: () => void;
-  isClientAbort: () => boolean;
-} {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(new Error('chat_timeout')), CHAT_TIMEOUT_MS);
-  let clientAborted = request.signal.aborted;
-  const abortFromRequest = () => {
-    clientAborted = true;
-    controller.abort(request.signal.reason);
-  };
-
-  if (request.signal.aborted) {
-    abortFromRequest();
-  } else {
-    request.signal.addEventListener('abort', abortFromRequest, { once: true });
-  }
-
-  return {
-    signal: controller.signal,
-    abort: (reason?: unknown) => {
-      if (!controller.signal.aborted) {
-        controller.abort(reason);
-      }
-    },
-    cleanup: () => {
-      clearTimeout(timeout);
-      request.signal.removeEventListener('abort', abortFromRequest);
-    },
-    isClientAbort: () => clientAborted,
-  };
-}
-
-function getErrorCode(error: unknown): string | undefined {
-  if (error && typeof error === 'object') {
-    const record = error as { code?: unknown; status?: unknown };
-    if (typeof record.code === 'string') return record.code;
-    if (typeof record.status === 'number') return String(record.status);
-  }
-  return undefined;
-}
-
-function isAuthenticationError(error: unknown): boolean {
-  const code = getErrorCode(error);
-  const message = error instanceof Error ? error.message.toLowerCase() : '';
-  return code === '401' || code === '403' || message.includes('invalid api key') || message.includes('authentication');
-}
-
-function isTransientProviderError(error: unknown): boolean {
-  const code = getErrorCode(error);
-  const message = error instanceof Error ? error.message.toLowerCase() : '';
-  return Boolean(code && TRANSIENT_ERROR_CODES.has(code)) || message.includes('timeout') || message.includes('temporarily');
-}
-
-async function createProviderStream(
-  client: OpenAI,
-  provider: ReturnType<typeof resolveChatProvider>,
-  messages: OpenAI.ChatCompletionMessageParam[],
-  signal: AbortSignal,
-) {
-  if (!provider) {
-    throw new Error('missing_provider');
-  }
-
-  const requestBody = {
-    model: provider.model,
-    messages,
-    stream: true,
-    temperature: 0.4,
-    max_tokens: 500,
-  } as const;
-
+export async function GET(request: Request) {
   try {
-    return await client.chat.completions.create(requestBody, { signal });
-  } catch (error) {
-    if (!isAuthenticationError(error) && isTransientProviderError(error) && !signal.aborted) {
-      return await client.chat.completions.create(requestBody, { signal });
+    const status = await assistantStatus(request);
+    if (status) {
+      const { quota, budgetSpent, weekReset, cookie } = status;
+      const limit = budgetSpent ? limitNotice('weekly_budget', weekReset)
+        : quota.remainingWeek === 0 ? limitNotice('weekly_limit', quota.weekReset)
+          : quota.remainingDay === 0 ? limitNotice('daily_limit', quota.dayReset)
+            : null;
+      return Response.json({ quota, limit } satisfies ChatStatus, { headers: headers(quota, cookie) });
     }
-    throw error;
+  } catch (error) {
+    console.error('[chat] status_failed', errorCode(error));
   }
+  return Response.json({ error: 'assistant_unavailable' }, { status: 503, headers: headers() });
 }
 
 export async function POST(request: Request) {
-  let abort: ReturnType<typeof createLinkedAbortSignal> | null = null;
+  // The header lets an oversized body be refused early; the bytes are counted as well because the
+  // header can be absent or wrong.
+  const tooLarge = () => Response.json({ error: 'request_too_large' }, { status: 413 });
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return tooLarge();
+  const raw = await request.text();
+  if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return tooLarge();
+
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return Response.json({ error: 'invalid_json' }, { status: 400 });
+  }
+  const turn = readTurn(body);
+  if (!turn) return Response.json({ error: 'Message is required' }, { status: 400 });
 
   try {
-    const rateLimited = checkRateLimit(request);
-    if (rateLimited) {
-      return rateLimited;
+    const reply = await askAssistant(request, turn);
+    if (reply.status === 'unavailable') return unavailable(reply.quota, reply.cookie);
+    if (reply.status === 'limited') {
+      const result = headers(reply.quota, reply.cookie);
+      result.set('Retry-After', String(Math.max(1, Math.ceil((Date.parse(reply.resetAt) - Date.now()) / 1_000))));
+      return Response.json(limitNotice(reply.reason, reply.resetAt), { status: 429, headers: result });
     }
-
-    const parsed = sanitizeChatRequest(await request.json());
-    if ('error' in parsed) {
-      if (parsed.error === 'message_required') {
-        return jsonResponse({ error: 'Message is required' }, 400);
-      }
-      return jsonResponse({ error: 'Invalid chat request' }, 400);
-    }
-    const { message, conversationHistory } = parsed;
-
-    const provider = resolveChatProvider();
-    if (!provider) {
-      return fallbackSseResponse();
-    }
-
-    const requestAbort = createLinkedAbortSignal(request);
-    abort = requestAbort;
-    const host = request.headers.get('host') ?? 'camilomartinez.co';
-    const proto = host.includes('localhost') ? 'http' : 'https';
-    const liveContext = await getLiveContext(`${proto}://${host}`, requestAbort.signal);
-    requestAbort.signal.throwIfAborted();
-
-    const client = createChatClient(provider);
-    const messages: OpenAI.ChatCompletionMessageParam[] = [
-      { role: 'system', content: SYSTEM_PROMPT + liveContext },
-      ...conversationHistory.map((m) => ({
-        role: m.role,
-        content: m.content,
-      })),
-      { role: 'user', content: message },
-    ];
-
-    const stream = await createProviderStream(client, provider, messages, requestAbort.signal);
-    const encoder = new TextEncoder();
-    let streamCancelled = false;
-    const readable = new ReadableStream({
-      async start(controller) {
-        try {
-          for await (const chunk of stream) {
-            if (requestAbort.signal.aborted) {
-              if (requestAbort.isClientAbort() || streamCancelled) {
-                return;
-              }
-              throw new Error('chat_timeout');
-            }
-            const content = chunk.choices[0]?.delta?.content;
-            if (content) {
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content })}\n\n`));
-            }
-          }
-          if (requestAbort.signal.aborted) {
-            if (requestAbort.isClientAbort() || streamCancelled) {
-              return;
-            }
-            throw new Error('chat_timeout');
-          }
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-          controller.close();
-        } catch (err) {
-          if (requestAbort.isClientAbort() || streamCancelled) {
-            return;
-          }
-          console.error('[chat] stream_error', { errorClass: getErrorCode(err) ?? 'stream_error' });
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: 'assistant_unavailable', content: CHAT_FALLBACK_MESSAGE })}\n\n`));
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-          controller.close();
-        } finally {
-          requestAbort.cleanup();
-        }
-      },
-      cancel() {
-        streamCancelled = true;
-        requestAbort.abort(new Error('chat_stream_cancelled'));
-        requestAbort.cleanup();
-      },
-    });
-
-    return new Response(readable, {
-      headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' },
-    });
+    // The call is settled when the provider's stream ends, which can be after the visitor has gone.
+    after(reply.finished);
+    return eventStream(answerEvents(reply.text), 200, reply.quota, reply.cookie);
   } catch (error) {
-    abort?.cleanup();
-    if (error instanceof SyntaxError) {
-      return jsonResponse({ error: 'invalid_json' }, 400);
-    }
-    if (isAuthenticationError(error)) {
-      console.error('[chat] provider_auth_error');
-      return fallbackSseResponse();
-    }
-    console.error('[chat] request_error', { errorClass: getErrorCode(error) ?? 'unknown' });
-    return fallbackSseResponse();
+    // The ledger failed, so no call was made.
+    console.error('[chat] ledger_failed', errorCode(error));
+    return unavailable();
   }
 }

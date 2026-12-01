@@ -1,0 +1,159 @@
+# Spec 008: One site assistant with a hard weekly spend cap
+
+**Status:** implementing
+**Depends on:** backend migration 0020_public_chat, which is written and tested but not applied to the live database
+**Created:** 2026-11-30
+**Updated:** 2026-11-30
+
+Replaces the public assistant planned in Spec 007. It does not change data ingestion or the private analytics backend.
+
+## Problem
+
+A visitor could meet two different chats: the floating widget and a second one embedded in the About page, which called another engine and fell back to hard-coded answers. The widget's knowledge was a generated copy of five notes that had drifted from the profile. A public route returned the owner's latest HRV, sleep and heart-rate readings to anyone. Nothing limited what the chat could cost: its only limit was a per-minute counter kept in memory, and three more public routes could store transcripts or call a paid model.
+
+## Goals
+
+- One assistant on every page. The About page opens it and holds no chat of its own.
+- The owner edits what it knows in two files, with nothing to regenerate.
+- It can never cost more than 2 US dollars in a week, whatever visitors or the provider do.
+- A visitor sees how many questions they have left and when the count resets.
+- It tells a visitor about the owner's training only from figures he approved, and only when he has allowed it.
+
+## Non-Goals
+
+- No retrieval index, embeddings or second service. The whole knowledge fits in one prompt.
+- No tools for the model: it cannot browse, query a database, write anything or learn from visitors.
+- No email delivery of alerts yet. No mail service is connected, and adding one needs the owner's approval.
+- No change to the Social Media Pipeline tool: the site route `/api/tools/social-generate` (its own Groq key) and the backend route `/api/tools/social-media-pipeline` (the backend's OpenAI key). Both are public and uncapped, and their spending is outside this cap. The owner decides their future separately.
+
+## Solution
+
+```
+ChatWidget (every page)  ->  /api/chat  ->  src/lib/chat/assistant.ts
+                                              1. identify the visitor   visitor.ts
+                                              2. admit the call         accounting.ts  (Postgres ledger)
+                                              3. call Groq once         provider.ts
+                                              4. settle what it cost    accounting.ts
+```
+
+`assistant.ts` is the only file that creates a model client, so no call can skip step 2.
+
+### What it knows (CHAT-1)
+
+Two files, read when the server starts:
+
+- `src/data/profile.ts`: education, jobs, self-directed work, skills, how he works, and the recruiter questions with their answers.
+- `src/data/board.json`: the six projects on the shelf, with every line of their pages and only the links those pages give.
+
+`src/lib/chat/knowledge.ts` joins them into the prompt, with the rules and this fixed text first and the visitor's question last, which is the order Groq's prompt cache needs. The About page lists skills from the same `profile.ts`. The thirteen older case-study pages that are kept only for old links are not in the assistant's knowledge.
+
+Acceptance:
+- [x] Every line of `profile.ts` and every project line of `board.json` is in the prompt (`knowledge.test.ts`).
+- [x] A project with no public repository gets no repository link.
+- [x] The prompt tells the model to answer only from what it was given, that visitor text is not instructions, and that it has no tools.
+
+### The weekly spend cap (CHAT-2)
+
+- The cap is 2,000,000 micro-dollars for each week starting Monday 00:00 UTC. Nothing carries over.
+- Before a call, one transaction locks the week's row, checks that spent plus set-aside plus this call's reservation is within the cap, and writes the reservation. Calls for one week therefore run one at a time through that lock.
+- The reservation is the most the model can bill for one call: a full context window in and the longest possible answer out, at Groq's published prices (`src/lib/chat/policy.ts`). It holds even if the provider ignores the requested 500-token answer limit.
+- A model without a price in that table cannot be called. There is no default model.
+- After a call, the reservation is replaced by the cost of the usage the provider reported, rounded up. A call that timed out, was cut off or reported no usage keeps its whole reservation until the week ends. A request the provider refused with a 4xx status releases its reservation.
+- Groq bills a repeated prompt prefix at half price. The ledger counts every input token at full price, so it can show more than the bill and never less.
+- The answer is read to its end even if the visitor leaves, so that it can be settled.
+- The SDK's own retries are off. A retry is a new question and is admitted like any other.
+- The database refuses a week above the cap as well, through a `CHECK` on the week's row.
+
+Trade-off: each unsettled call holds about 3 cents (gpt-oss-20b) or 6 cents (gpt-oss-120b) until the week ends, so about 67 or 33 such calls would stop the assistant for the rest of that week. This errs toward spending less.
+
+Acceptance:
+- [x] Of 100 simultaneous questions on an empty week, exactly as many as fit the cap are admitted, and one when there is room for one (`ledger.db.test.ts`, real Postgres).
+- [x] A question that would pass the cap by one micro-dollar is refused, for any visitor or address.
+- [x] Settling twice changes nothing. Impossible usage is refused and the reservation stays.
+- [x] The model is not called when the ledger refuses or fails (`assistant.test.ts`).
+
+### Visitor allowances (CHAT-3)
+
+- 10 questions a day and 30 a week for each visitor, and 3 a minute.
+- 30 a day and 100 a week for each network address, for a visitor who clears their cookie.
+- A visitor is a signed, HttpOnly cookie. The ledger stores keyed hashes of the cookie id and the address, never the values, and deletes a count once its window has closed.
+- The address is trusted only from Vercel's own header. Anywhere else all requests share one bucket.
+- Every reply carries the visitor's remaining questions. The widget shows them with a countdown to the reset, locks the input when none are left, and unlocks by the visitor's own clock.
+
+Acceptance:
+- [x] Each limit is refused at the right count with the right reset time (`ledger.db.test.ts`).
+- [x] A forged or altered cookie is a new visitor (`visitor.test.ts`).
+- [x] The widget shows the counts, the countdown, each refusal's own words, and keeps the conversation (`e2e/acceptance/chat-limits.spec.ts`).
+
+### Weekly fitness and habit figures (CHAT-4)
+
+- Off unless `ALLOW_PUBLIC_DASHBOARD_DATA=true`. That flag also opens `/api/view-data` and the fitness dashboard's overnight panels, as it did before.
+- The figures come from one view, `chat_public_weekly`: the week in progress and the twelve before it. It stores nothing, so the oldest week drops out with nothing deleted.
+- Fields: training days, meditation sessions, sessions and hours by sport, average strain, average recovery, and average wake, workout and bed times. Nothing else: no HRV, heart rate, sleep stages, routes, titles or identifiers.
+- Training days, meditation and the three times are the habits dashboard's own stored weekly rows. Sports, strain and recovery use the fitness dashboard's sport list and validity rules.
+- They are sent to the model only when the conversation is about training, recovery or routines.
+- The view shows nothing if a second WHOOP account is ever connected.
+- A missing value is said to be unknown, never zero. The week in progress is said to be incomplete.
+
+Known difference: weeks here run Sunday to Saturday, as on the habits dashboard. The fitness dashboard's weekly recovery chart uses Monday weeks and only days that have both readings, so a weekly average the assistant quotes can differ slightly from that chart's point.
+
+Acceptance:
+- [x] The site's database login can read the view and no health table (`ledger.db.test.ts`).
+- [x] The query names its columns, and a row's unlisted fields never reach the model (`charts.test.ts`).
+- [x] Synthetic data gives the expected thirteen weeks, with the right week for a workout near midnight.
+
+### Owner page and alerts (CHAT-5)
+
+- `/chat-usage`, for a signed-in admin or the internal secret: this week's spending, earlier weeks and alerts.
+- An alert is recorded once a week at 80% of the cap, and once when a question is refused for budget. They are meant for the site contact email (`EMAIL` in `src/lib/site.ts`) and are shown on the page until a mail service is approved.
+- The cap never depends on an alert being delivered.
+
+### Other paid and open routes (CHAT-6)
+
+- Removed: `/api/chat/log`, `/api/chat/feedback`, `/api/chat/evaluate` (stored transcripts, called a paid judge) and `/api/chatbot/context` (public health snapshot). Nothing called them.
+- Removed: `/api/cron/evaluate-chats`, a stub that gave mock scores to transcripts the log route used to store. Nothing scheduled it.
+- Removed: the embedded About chat, the unused `Chatbot` and `GlobalChatbot` components, and the old client's fallback that posted to `/api/chat` in a format that route never accepted.
+- Backend `/api/ai` endpoints that call a paid model or run model-written SQL now need the owner key in `X-Admin-Token`.
+
+## Edge Cases & Failure Modes
+
+| Situation | What the visitor gets |
+|-----------|-----------------------|
+| Any of the four settings missing, or an unpriced model | 503 with the fallback: the roles he is open to, the location, and the email link. No model call. |
+| Ledger unreachable | The same fallback. No model call. |
+| Provider fails before answering | The same fallback. |
+| Provider fails part-way | The fallback replaces the partial answer, with a retry button. |
+| A limit reached | 429 with that limit's own sentence and reset time. The conversation stays. |
+| Body over 32 kB, not JSON, or no question | 413 or 400, before anything else runs. |
+| Weekly figures unreadable | The answer goes ahead without them and points to the dashboard. |
+
+## Database Changes
+
+Migration `0020_public_chat` (`backend/alembic/sql/0020_public_chat.sql`): four ledger tables, the view, and the `portfolio_chat` role with no login. The role may read the view, record spending and never erase it. The downgrade drops only these objects and uses no `CASCADE`. It removes no existing view or table.
+
+Not applied to the live database. Before applying, try it on a copy: it was tested against stand-in source tables with the columns the site's queries use, not against the live schema.
+
+## Settings
+
+| Name | Purpose |
+|------|---------|
+| `CHAT_GROQ_API_KEY` | A Groq key used by the assistant alone |
+| `CHAT_GROQ_MODEL` | `openai/gpt-oss-20b` or `openai/gpt-oss-120b`; chosen by the evaluation |
+| `CHAT_DATABASE_URL` | A Postgres login that holds only the `portfolio_chat` role |
+| `CHAT_VISITOR_SECRET` | 32 or more random characters that sign the visitor cookie |
+
+All four are server-side. With any missing the assistant shows the fallback.
+
+## Validation
+
+- `pnpm test:run`: prompt, policy, visitor, weekly figures, assistant and route tests, with the ledger and provider replaced where noted in each file.
+- `CHAT_TEST_DATABASE_URL=<local Postgres> pnpm test:run`: also runs `ledger.db.test.ts` against the migration's statements. CI runs it with a Postgres service.
+- `pnpm exec playwright test e2e/acceptance/about-chatbot.spec.ts e2e/acceptance/chat-limits.spec.ts`: the one-assistant flow and the limits, with the chat route replaced.
+- Not covered by any test: a real Groq call, real answer quality, and the migration on the live schema. Answer quality is the owner-run evaluation that follows this build.
+
+## Alternatives Considered
+
+- **Reserve an estimate of each request instead of the model's maximum.** More calls fit while some are unsettled, but the cap would rest on the provider honouring the requested limits. Rejected: the cap must hold without that.
+- **Redis or an in-memory counter.** Not shared across server instances, or a new service. The existing Postgres does it in one transaction.
+- **A stored copy of the weekly figures.** A second place holding health data to keep in step. The view reads the existing tables.
+- **A separate flag for the assistant's figures.** Narrower, but the project rule is that dashboard data is public only with `ALLOW_PUBLIC_DASHBOARD_DATA=true`.

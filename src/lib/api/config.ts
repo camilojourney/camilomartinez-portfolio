@@ -272,35 +272,15 @@ static async request<T>(
  */
 export const aiService = {
   /**
-   * Send a chat query to the AI service
+   * Send a question to the backend analytics engine. The backend answers only the owner key;
+   * the site assistant is a separate thing and is never used as a fallback here.
    */
   async query(query: string, includeContext = true, contextDays = 30) {
-    try {
-      return await ApiClient.post(API_ENDPOINTS.AI.CHAT_QUERY, {
-        query,
-        include_context: includeContext,
-        context_days: contextDays,
-      });
-    } catch (error) {
-      // Fallback to Next.js chat API with format conversion
-      console.log('FastAPI unavailable, using Next.js chat API fallback');
-      const chatResponse = await ApiClient.post('/api/chat', {
-        messages: [{ role: 'user', content: query }]
-      }) as any;
-      
-      // Convert Next.js chat response to FastAPI format
-      return {
-        success: true,
-        data: {
-          response: chatResponse.content || 'No response received',
-          answer: chatResponse.content || 'No response received',
-          history_id: `fallback-${Date.now()}`,
-          processing_time_ms: 0,
-          result_count: 1,
-        },
-        timestamp: new Date().toISOString(),
-      };
-    }
+    return ApiClient.post(API_ENDPOINTS.AI.CHAT_QUERY, {
+      query,
+      include_context: includeContext,
+      context_days: contextDays,
+    });
   },
 
   /**

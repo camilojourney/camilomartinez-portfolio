@@ -1,6 +1,6 @@
 # Spec 007: Consulting Chatbot — RAG-Powered Lead Generation
 
-**Status:** planned
+**Status:** superseded by [Spec 008](008-public-chat.md)
 **Phase:** Phase 2
 **Author:** Camilo Martinez
 **Created:** 2026-03-01

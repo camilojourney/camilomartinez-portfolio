@@ -7,7 +7,8 @@ Feature specifications for the consulting site (formerly portfolio).
 |---|------|--------|
 | 000 | [Template](000-template.md) | - |
 | 001 | [Project Overview — Consulting Site](001-project-overview.md) | in-progress |
-| 007 | [Consulting Chatbot — RAG Lead Gen](007-consulting-chatbot.md) | planned |
+| 007 | [Consulting Chatbot - RAG Lead Gen](007-consulting-chatbot.md) | superseded by 008 |
+| 008 | [One site assistant with a hard weekly spend cap](008-public-chat.md) | implementing |
 
 ## Reference Docs (Legacy)
 | File | Content |

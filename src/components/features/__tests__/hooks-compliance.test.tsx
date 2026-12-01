@@ -14,7 +14,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ActivityDistributionChart } from '../whoop/ActivityDistributionChart';
 import { ActivityHeatmap } from '../whoop/ActivityHeatmap';
 import { trainingMonths } from '../whoop/training-months';
-import { GlobalChatbot } from '../GlobalChatbot';
 
 const oneWorkout = trainingMonths([
   {
@@ -67,9 +66,5 @@ describe('hooks compliance - rules-of-hooks', () => {
     expect(() =>
       renderToStaticMarkup(<ActivityHeatmap data={oneDay} />),
     ).not.toThrow();
-  });
-
-  it('GlobalChatbot renders without hooks violations', () => {
-    expect(() => renderToStaticMarkup(<GlobalChatbot />)).not.toThrow();
   });
 });

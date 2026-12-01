@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react';
 
-export const CHAT_CONTACT_EMAIL = 'juancamilomabe@gmail.com';
-export const CHAT_FALLBACK_MESSAGE =
-  `The assistant is temporarily unavailable. Email Camilo at [${CHAT_CONTACT_EMAIL}](mailto:${CHAT_CONTACT_EMAIL}) or use the contact page.`;
-
 export interface ParsedSseEvent {
   content?: string;
   error?: string;
@@ -55,6 +51,36 @@ export function parseSseChunk(buffer: string, chunk: string): SseParseResult {
   }
 
   return { events, buffer: nextBuffer };
+}
+
+/**
+ * Reads a streamed reply to its end, handing over each event as it arrives. Throws unless the
+ * stream closed with its done frame and nothing after it, so a cut-off answer is never taken as
+ * a whole one.
+ */
+export async function readSse(response: Response, onEvent: (event: ParsedSseEvent) => void): Promise<void> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('no_body');
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let finished = false;
+  const take = (chunk: string) => {
+    const parsed = parseSseChunk(buffer, chunk);
+    buffer = parsed.buffer;
+    for (const event of parsed.events) {
+      if (finished) return;
+      if (event.done) finished = true;
+      else onEvent(event);
+    }
+  };
+
+  while (!finished) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    take(decoder.decode(value, { stream: true }));
+  }
+  take(decoder.decode());
+  if (!finished || buffer.length > 0) throw new Error('incomplete_stream');
 }
 
 function pushText(nodes: ReactNode[], text: string, keyPrefix: string) {
