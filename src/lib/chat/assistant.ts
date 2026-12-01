@@ -60,6 +60,15 @@ function reportedUsage(chunk: unknown): Usage | null {
     : null;
 }
 
+/**
+ * The provider's own short name for why it refused, such as "invalid_api_key". Only a plain
+ * identifier is passed on: a provider's message can echo a key or a prompt, and must not be logged.
+ */
+function refusalCode(error: unknown): string | null {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === 'string' && /^[a-z0-9_]{1,64}$/.test(code) ? code : null;
+}
+
 async function settleQuietly(database: ChatDatabase, reservationId: string, usage: Usage): Promise<void> {
   try {
     await settle(database, reservationId, usage);
@@ -152,7 +161,7 @@ export async function askAssistant(
     // A 4xx is the provider refusing the request: nothing was generated, so nothing is owed. Any
     // other failure may have been billed, and keeps its reservation.
     if (typeof status === 'number' && status >= 400 && status < 500) await settleQuietly(database, reservationId, { promptTokens: 0, completionTokens: 0 });
-    console.error('[chat] provider_error', { status: typeof status === 'number' ? status : null });
+    console.error('[chat] provider_error', { status: typeof status === 'number' ? status : null, code: refusalCode(error) });
     return { status: 'unavailable', quota, cookie };
   }
 }

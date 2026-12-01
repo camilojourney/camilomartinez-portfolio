@@ -227,6 +227,23 @@ describe('what is released after a call', () => {
     expect(ledger.settle).toHaveBeenCalledWith(expect.anything(), 'reservation-1', { promptTokens: 0, completionTokens: 0 });
   });
 
+  it('logs why the provider refused by its short code only, never its message', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      create.mockRejectedValue(Object.assign(new Error('Incorrect API key provided: gsk_secret'), { status: 401, code: 'invalid_api_key' }));
+      await askAssistant(request(), turn);
+      expect(logged).toHaveBeenCalledWith('[chat] provider_error', { status: 401, code: 'invalid_api_key' });
+
+      // A code that is not a plain identifier could carry anything, so it is dropped.
+      create.mockRejectedValue(Object.assign(new Error('refused'), { status: 400, code: 'key gsk_secret was refused' }));
+      await askAssistant(request(), turn);
+      expect(logged).toHaveBeenLastCalledWith('[chat] provider_error', { status: 400, code: null });
+      expect(JSON.stringify(logged.mock.calls)).not.toContain('gsk_secret');
+    } finally {
+      logged.mockRestore();
+    }
+  });
+
   it.each([
     ['a server error', Object.assign(new Error('bad gateway'), { status: 502 })],
     ['a dropped connection', new Error('fetch failed')],
