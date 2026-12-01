@@ -70,8 +70,16 @@ const METERS_PER_MILE = 1609.34
 const MAP_WIDTH = 1000
 const MAP_MARGIN = 12
 
-const read = <T>(file: string): T =>
-  JSON.parse(readFileSync(join(process.cwd(), 'public', 'data', 'astoria-conquest', file), 'utf8')) as T
+/** The three final files, in public/data/astoria-conquest. */
+const FILES = {
+  stats: 'astoria-progress-stats.json',
+  streets: 'astoria-base-map.geojson',
+  covered: 'astoria-covered-streets.geojson',
+} as const
+export type ExperimentFile = keyof typeof FILES
+
+export const readExperimentFile = <T = unknown>(file: ExperimentFile): T =>
+  JSON.parse(readFileSync(join(process.cwd(), 'public', 'data', 'astoria-conquest', FILES[file]), 'utf8')) as T
 
 /** The lines of a street file, each a list of [longitude, latitude]. */
 function linesOf(collection: FeatureCollection): Position[][] {
@@ -100,9 +108,9 @@ let loaded: Experiment | undefined
 export function loadExperiment(): Experiment {
   if (loaded) return loaded
 
-  const stats = read<RawStats>('astoria-progress-stats.json')
-  const streets = linesOf(read<FeatureCollection>('astoria-base-map.geojson'))
-  const covered = linesOf(read<FeatureCollection>('astoria-covered-streets.geojson'))
+  const stats = readExperimentFile<RawStats>('stats')
+  const streets = linesOf(readExperimentFile<FeatureCollection>('streets'))
+  const covered = linesOf(readExperimentFile<FeatureCollection>('covered'))
   const raw = [...stats.runs].sort((a, b) => a.run_number - b.run_number)
   const routes = raw.map((run) => polyline.decode(run.polyline).map(([latitude, longitude]) => [longitude, latitude]))
 

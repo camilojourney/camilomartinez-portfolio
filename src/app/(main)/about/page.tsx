@@ -54,6 +54,18 @@ const values = [
     { title: 'Honest about gaps', desc: 'I do not perform expertise I do not have. If I do not know something, I say so, then I go learn it.' },
 ]
 
+/** A ruled section of the page: its heading, then whatever it holds. */
+function Band({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+    return (
+        <ScrollReveal>
+            <section className="border-t border-line py-12 md:py-16" aria-labelledby={`${id}-heading`}>
+                <h2 id={`${id}-heading`} className="title-lg">{title}</h2>
+                {children}
+            </section>
+        </ScrollReveal>
+    )
+}
+
 export default function AboutPage() {
     return (
         <PageShell currentPage="about" maxWidth="wide">
@@ -131,47 +143,38 @@ export default function AboutPage() {
             </div>
 
             {/* Skills */}
-            <ScrollReveal>
-                <section className="border-t border-line py-12 md:py-16" aria-labelledby="skills-heading">
-                    <h2 id="skills-heading" className="title-lg">What I build with</h2>
-                    <dl className="row-list mt-6">
-                        {SKILLS.map((skill) => (
-                            <div key={skill.title} className="grid gap-2 py-5 md:grid-cols-12 md:gap-8">
-                                <dt className="title-sm md:col-span-4">{skill.title}</dt>
-                                <dd className="body-muted md:col-span-8">{skill.description}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                </section>
-            </ScrollReveal>
+            <Band id="skills" title="What I build with">
+                <dl className="row-list mt-6">
+                    {SKILLS.map((skill) => (
+                        <div key={skill.title} className="grid gap-2 py-5 md:grid-cols-12 md:gap-8">
+                            <dt className="title-sm md:col-span-4">{skill.title}</dt>
+                            <dd className="body-muted md:col-span-8">{skill.description}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </Band>
 
             {/* Values */}
-            <ScrollReveal>
-                <section className="border-t border-line py-12 md:py-16" aria-labelledby="values-heading">
-                    <h2 id="values-heading" className="title-lg">How I work</h2>
-                    <div className="mt-6 grid gap-x-12 gap-y-8 sm:grid-cols-2">
-                        {values.map((v) => (
-                            <div key={v.title}>
-                                <h3 className="title-sm">{v.title}</h3>
-                                <p className="body-muted mt-2 text-[0.9375rem]">{v.desc}</p>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            </ScrollReveal>
+            <Band id="values" title="How I work">
+                <div className="mt-6 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+                    {values.map((v) => (
+                        <div key={v.title}>
+                            <h3 className="title-sm">{v.title}</h3>
+                            <p className="body-muted mt-2 text-[0.9375rem]">{v.desc}</p>
+                        </div>
+                    ))}
+                </div>
+            </Band>
 
             {/* Bookshelf */}
-            <ScrollReveal>
-                <section className="border-t border-line py-12 md:py-16" aria-labelledby="bookshelf-heading">
-                    <h2 id="bookshelf-heading" className="title-lg">Bookshelf</h2>
-                    <p className="body-muted mt-3 max-w-xl">Books that shaped my thinking on AI, data science, systems thinking, and personal growth.</p>
-                    <div className="mt-6">
-                        <Link href="/bookshelf" className="btn-secondary">
-                            Open my bookshelf
-                        </Link>
-                    </div>
-                </section>
-            </ScrollReveal>
+            <Band id="bookshelf" title="Bookshelf">
+                <p className="body-muted mt-3 max-w-xl">Books that shaped my thinking on AI, data science, systems thinking, and personal growth.</p>
+                <div className="mt-6">
+                    <Link href="/bookshelf" className="btn-secondary">
+                        Open my bookshelf
+                    </Link>
+                </div>
+            </Band>
 
             {/* Chat */}
             <ScrollReveal>
@@ -187,20 +190,17 @@ export default function AboutPage() {
             </ScrollReveal>
 
             {/* CTA */}
-            <ScrollReveal>
-                <section className="border-t border-line py-12 md:py-16" aria-labelledby="cta-heading">
-                    <h2 id="cta-heading" className="title-lg">{OPEN_TO}</h2>
-                    <p className="body-muted mt-3 max-w-xl">Available now. {PLACE}.</p>
-                    <div className="mt-6 flex flex-wrap gap-3">
-                        <a href={MAILTO} className="btn-primary">
-                            Send email
-                        </a>
-                        <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="btn-secondary">
-                            Connect on LinkedIn
-                        </a>
-                    </div>
-                </section>
-            </ScrollReveal>
+            <Band id="cta" title={OPEN_TO}>
+                <p className="body-muted mt-3 max-w-xl">Available now. {PLACE}.</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                    <a href={MAILTO} className="btn-primary">
+                        Send email
+                    </a>
+                    <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                        Connect on LinkedIn
+                    </a>
+                </div>
+            </Band>
         </PageShell>
     )
 }

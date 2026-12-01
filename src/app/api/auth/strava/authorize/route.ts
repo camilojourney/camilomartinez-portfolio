@@ -6,25 +6,15 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
-import { hasOwnerSession } from '@/lib/security/route-auth';
-
-function resolveBaseUrl(request: NextRequest): string {
-  const configured = process.env.NEXTAUTH_URL || process.env.VERCEL_URL;
-  if (configured) {
-    return configured.startsWith('http') ? configured : `https://${configured}`;
-  }
-  return request.nextUrl.origin;
-}
+import { refuseUnlessOwner, siteUrl } from '@/lib/security/strava-connect';
 
 export async function GET(request: NextRequest) {
   try {
     const clientId = process.env.STRAVA_CLIENT_ID;
-    const baseUrl = resolveBaseUrl(request);
+    const baseUrl = siteUrl(request);
 
-    // Only the signed-in owner may connect a Strava account.
-    if (!(await hasOwnerSession())) {
-      return NextResponse.redirect(`${baseUrl}/auth/error?error=AccessDenied`);
-    }
+    const refused = await refuseUnlessOwner(baseUrl);
+    if (refused) return refused;
 
     if (!clientId) {
       return NextResponse.json(
