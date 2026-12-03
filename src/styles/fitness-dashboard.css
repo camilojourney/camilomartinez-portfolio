@@ -9,10 +9,6 @@
    Page Rhythm, Section Headers (5/7 Desktop), & Editorial Ledger Cards
    ============================================================ */
 
-.shell.fd-shell {
-  padding-bottom: 2rem;
-}
-
 .fd-page .fd-body {
   padding-top: 1.5rem;
 }
@@ -41,10 +37,6 @@
 }
 
 @media (min-width: 768px) {
-  .shell.fd-shell {
-    padding-bottom: 2.5rem;
-  }
-
   .fd-page .fd-body {
     padding-top: 1.75rem;
   }

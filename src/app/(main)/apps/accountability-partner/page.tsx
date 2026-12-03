@@ -37,7 +37,7 @@ export default async function AccountabilityPartnerPage() {
     const today = new Date().toISOString().slice(0, 10);
 
     return (
-        <PageShell currentPage="apps" maxWidth="full">
+        <PageShell currentPage="apps" maxWidth="full" endSpace="tight">
             <header className="rise-in grid gap-8 border-b border-line pb-10 md:grid-cols-12 md:gap-12">
                 <div className="md:col-span-7">
                     <span className="status status-live">Public commitment tracker</span>

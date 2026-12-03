@@ -124,7 +124,7 @@ export default function FitnessDashboardClient({ strainData, trainingMonths, pri
     const hasAnyDashboardData = strainData.length > 0 || trainingMonths.length > 0;
 
     return (
-        <PageShell currentPage="apps" maxWidth="full" className="fd-shell">
+        <PageShell currentPage="apps" maxWidth="full" endSpace="tight">
             <div className="fd-page">
                 <Hero />
                 <div className="fd-body">
