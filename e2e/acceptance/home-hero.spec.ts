@@ -6,6 +6,18 @@ for(const width of [1200,390])test('stage path, selection and idle recovery at '
   for(const [i,names] of [['Invoz'],['Personal Fitness Analytics System'],['Job Tracker'],['Syncloom','Pilaster'],['Elucy']].entries()){
     const button=buttons.nth(i);if(await button.getAttribute('aria-pressed')!=='true')await button.click();
     await expect(home.locator('.stage-cards strong')).toHaveText(names);await expect(button).toHaveAttribute('aria-pressed','true');
+    for (const card of await home.locator('.stage-cards li').all()) {
+      const image = card.getByRole('img');
+      const originalRatio = await image.evaluate(async (el: HTMLImageElement) => {
+        await el.decode();
+        return el.naturalWidth / el.naturalHeight;
+      });
+      const picture = (await image.boundingBox())!;
+      const title = (await card.locator('strong').boundingBox())!;
+      expect(picture.width).toBeGreaterThan(300);
+      expect(picture.y + picture.height).toBeLessThanOrEqual(title.y);
+      expect(picture.width / picture.height).toBeCloseTo(originalRatio, 1);
+    }
   }
   await buttons.last().click();await expect(home.getByText('Pick a stuck point for a practical next step.')).toBeVisible();
   const wave=home.locator('path.signal');await expect(wave).toHaveAttribute('d',/^M/);
