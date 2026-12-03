@@ -85,7 +85,7 @@ export default function SocialMediaPipelineProjectPage() {
   return (
     <CaseStudy>
       <CaseStudyHeader
-        status="Live"
+        status="Public demo unavailable"
         title="Social Media Pipeline"
         lede="AI-powered content transformation that preserves your authentic voice while maximizing engagement."
         facts={[
@@ -96,7 +96,7 @@ export default function SocialMediaPipelineProjectPage() {
         actions={
           <>
             <Link href="/apps/social-media-pipeline" className="btn-primary">
-              View live app
+              View demo status
             </Link>
             <a
               href="https://github.com/camilojourney/camilomartinez-portfolio"
@@ -243,7 +243,7 @@ export default function SocialMediaPipelineProjectPage() {
         title="Ready to amplify your authentic voice?"
         body="Transform your thoughts into engaging content while preserving what makes you unique. Want to see how this was built? The technical story covers implementation details with code examples."
         href="/apps/social-media-pipeline"
-        label="View live app"
+        label="View demo status"
         secondary={{ href: '/docs/social-media-pipeline-implementation.html', label: 'Read the technical story' }}
       />
     </CaseStudy>

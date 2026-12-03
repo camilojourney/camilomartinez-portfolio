@@ -9,12 +9,15 @@ const mocks = vi.hoisted(() => ({
   resolveChatProvider: vi.fn(),
   createChatClient: vi.fn(),
   completionCreate: vi.fn(),
+  sql: vi.fn(),
 }));
 
 vi.mock('@/lib/openai', () => ({
   resolveChatProvider: mocks.resolveChatProvider,
   createChatClient: mocks.createChatClient,
 }));
+
+vi.mock('@/lib/db/db', () => ({ sql: mocks.sql }));
 
 import { POST } from '../route';
 
@@ -49,9 +52,8 @@ describe('Chat API Route', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
-      Response.json({ ok: true, snapshot: 'HRV 72 ms, recovery 88%' }),
-    ));
+    vi.stubEnv('ALLOW_PUBLIC_DASHBOARD_DATA', undefined);
+    mocks.sql.mockReset().mockResolvedValue({ rows: [] });
     mocks.resolveChatProvider.mockReturnValue(groqProvider);
     mocks.completionCreate.mockResolvedValue(streamContent(['Hello ', 'from Groq']));
     mocks.createChatClient.mockReturnValue({
@@ -62,6 +64,7 @@ describe('Chat API Route', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it('streams chat responses through the configured OpenAI-compatible provider', async () => {
@@ -87,6 +90,10 @@ describe('Chat API Route', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('text/event-stream');
     expect(mocks.createChatClient).toHaveBeenCalledWith(groqProvider);
+    expect(mocks.sql).not.toHaveBeenCalled();
+    const systemContent = mocks.completionCreate.mock.calls[0]?.[0].messages[0].content;
+    expect(systemContent).toEqual(expect.any(String));
+    expect(systemContent).not.toContain('LIVE FITNESS DATA (as of now):');
     expect(mocks.completionCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         model: 'llama-3.3-70b-versatile',
@@ -251,13 +258,24 @@ describe('Chat API Route', () => {
     expect(body).not.toContain('ABORT_ERR');
   });
 
+  it('includes synthetic fitness context only after explicit public opt-in', async () => {
+    vi.stubEnv('ALLOW_PUBLIC_DASHBOARD_DATA', 'true');
+    mocks.sql.mockResolvedValueOnce({ rows: [{ recovery_percentage: 88, hrv_rmssd_ms: 72, resting_heart_rate_bpm: 55, date: 'Dec 01' }] });
+    const response = await POST(new Request('http://localhost:3005/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.38' },
+      body: JSON.stringify({ message: 'Hello' }),
+    }));
+    await responseText(response);
+    expect(response.status).toBe(200);
+    expect(mocks.sql).toHaveBeenCalledTimes(6);
+    expect(mocks.completionCreate.mock.calls[0]?.[0].messages[0].content).toContain('Recovery: 88% (Dec 01) | HRV: 72ms');
+  });
+
   it('bounds live context fetching with the chat timeout', async () => {
     vi.useFakeTimers();
-    vi.stubGlobal('fetch', vi.fn().mockImplementation((_url: string, options: { signal?: AbortSignal }) => (
-      new Promise<Response>((_resolve, reject) => {
-        options.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
-      })
-    )));
+    vi.stubEnv('ALLOW_PUBLIC_DASHBOARD_DATA', 'true');
+    mocks.sql.mockImplementation(() => new Promise(() => {}));
 
     const responsePromise = POST(new Request('http://localhost:3005/api/chat', {
       method: 'POST',

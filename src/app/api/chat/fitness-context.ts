@@ -1,9 +1,8 @@
-import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db/db';
 
-// Public endpoint — returns Juan's latest fitness snapshot for the chatbot
-// Queries aggregated views and fitness tables directly from Neon
-export async function GET() {
+// Only an explicit public-data opt-in permits this snapshot to reach chat.
+export async function getPublicFitnessSnapshot(): Promise<string> {
+  if (process.env.ALLOW_PUBLIC_DASHBOARD_DATA !== 'true') return '';
   try {
     // Latest recovery (correct column names from whoop_recovery)
     const recovery = await sql`
@@ -99,16 +98,12 @@ export async function GET() {
     if (avg?.avg_recovery) lines.push(`7-day avg recovery: ${avg.avg_recovery}%`);
     if (s) lines.push(`Sleep: ${s.sleep_performance_percentage}% performance, ${s.hours_in_bed}h in bed, ${s.sws_hours}h deep, ${s.rem_hours}h REM (${s.date})`);
     if (st) lines.push(`Strain: ${Number(st.strain).toFixed(1)} | Avg HR: ${st.avg_heart_rate_bpm}bpm | Max: ${st.max_heart_rate_bpm}bpm (${st.date})`);
-    if (ru) lines.push(`Last ${ru.sport_type}: ${ru.km}km in ${ru.minutes}min, ${ru.total_elevation_gain}m gain (${ru.date}) — ${ru.name}`);
+    if (ru) lines.push(`Last ${ru.sport_type}: ${ru.km}km in ${ru.minutes}min, ${ru.total_elevation_gain}m gain (${ru.date}) - ${ru.name}`);
     if (w) lines.push(`This week: ${w.workout_count} workouts, ${w.meditation_count} meditations | Avg wake: ${w.avg_wake_hour}h | Avg sleep: ${w.avg_sleep_start_hour}h (week of ${w.week_start})`);
 
-    return NextResponse.json({
-      ok: true,
-      snapshot: lines.join('\n'),
-      data: { recovery: r, sleep: s, strain: st, run: ru, weekly: w, avgRecovery: avg?.avg_recovery },
-    });
-  } catch (err) {
-    console.error('chatbot context error:', err);
-    return NextResponse.json({ ok: false, snapshot: '', data: {}, error: String(err) });
+    return lines.join('\n');
+  } catch {
+    console.error('[chat] fitness_context_unavailable');
+    return '';
   }
 }

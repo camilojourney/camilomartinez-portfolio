@@ -74,7 +74,7 @@ Next.js App Router. All public pages live under `src/app/(main)/`.
 | `auth/strava/` | Strava OAuth flow (authorize → callback) |
 | `strava/sync/` | Historical and weekly Strava sync triggers |
 | `cron/` | Scheduled jobs, see below for what calls them |
-| `chat/` | AI chatbot (streaming, feedback, evaluation) |
+| `chat/` | AI chatbot (streaming, feedback, logging) |
 | `astoria/` | Strava GPS data → map overlay computation |
 | `actions/` | Manual data fetch triggers |
 | `health/` | Health check endpoint |

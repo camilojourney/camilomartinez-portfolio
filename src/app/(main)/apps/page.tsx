@@ -30,9 +30,9 @@ const apps: AppEntry[] = [
     description:
       'AI-powered content generator for social media. Transform ideas into optimized tweets, threads, and multi-language content.',
     features: ['Tweet and thread optimization', 'English and Spanish support', 'Instant content generation'],
-    cta: 'Try the tool',
-    status: 'live',
-    statusLabel: 'Live',
+    cta: 'View details',
+    status: 'in-development',
+    statusLabel: 'Public demo unavailable',
   },
   {
     title: 'Trading Bot',
