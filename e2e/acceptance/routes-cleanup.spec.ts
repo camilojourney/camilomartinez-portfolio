@@ -71,20 +71,26 @@ const painted = (canvas: Locator) =>
 const picture = (canvas: Locator) => canvas.evaluate((node) => (node as HTMLCanvasElement).toDataURL());
 
 for (const width of [390, 1200]) {
-  test(`Contact ends with "Save my contact", which opens the Connect card as a popup at ${width}`, async ({ page }) => {
+  test(`Contact puts "Save my contact" beside Connect on LinkedIn, and it opens the Connect card as a popup at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/contact');
     const open = page.getByRole('button', { name: 'Save my contact', exact: true });
     const card = page.getByRole('dialog', { name: 'Camilo Martinez' });
     await expect(card).toBeHidden();
 
-    // At the bottom: below everything else the page says, above the site footer.
-    const below = await open.evaluate((button) => {
-      const top = button.getBoundingClientRect().top;
-      const bring = document.querySelector('#bring-heading')!.closest('section')!.getBoundingClientRect().bottom;
-      return { afterContent: top >= bring, beforeFooter: top < document.querySelector('footer')!.getBoundingClientRect().top };
-    });
-    expect(below).toEqual({ afterContent: true, beforeFooter: true });
+    // The owner's note of 2026-12-03: the button sits beside Connect on LinkedIn, in the page's opening actions.
+    const linkedin = page.locator('main header').getByRole('link', { name: 'Connect on LinkedIn', exact: true });
+    const [link, button] = [(await linkedin.boundingBox())!, (await open.boundingBox())!];
+    expect(Math.abs(link.y - button.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(link.height - button.height)).toBeLessThanOrEqual(1);
+    expect(button.x).toBeGreaterThanOrEqual(link.x + link.width);
+    expect(button.x - (link.x + link.width)).toBeLessThanOrEqual(16);
+    // It is told apart from the ink and outline buttons by its metal-blue face.
+    expect(await open.evaluate((node) => getComputedStyle(node).backgroundImage)).toContain('linear-gradient');
+    // The paragraph that used to introduce the card is gone, and nothing is left where it stood.
+    await expect(page.getByText(/Take my details with you/)).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Save my contact' })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
     await open.click();
     await expect(card).toBeVisible();

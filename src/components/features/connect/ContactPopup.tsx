@@ -13,7 +13,7 @@ export default function ContactPopup({ label, titleId, children }: { label: stri
 
   return (
     <>
-      <button type="button" className="btn-primary" onClick={() => dialog.current?.showModal()}>
+      <button type="button" className="btn-metal" onClick={() => dialog.current?.showModal()}>
         {label}
       </button>
       <dialog

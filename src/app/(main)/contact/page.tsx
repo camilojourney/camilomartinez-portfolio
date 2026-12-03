@@ -43,9 +43,15 @@ export default function ContactPage() {
             <a href={MAILTO} className="btn-primary">
               Email {EMAIL}
             </a>
-            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="btn-secondary">
-              Connect on LinkedIn
-            </a>
+            {/* LinkedIn and the contact card wrap as one pair, so the card's button always sits beside LinkedIn. */}
+            <span className="contact-pair">
+              <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                Connect on LinkedIn
+              </a>
+              <ContactPopup label="Save my contact" titleId="contact-card-name">
+                <ConnectCard heading="h2" headingId="contact-card-name" />
+              </ContactPopup>
+            </span>
           </div>
         </div>
         <dl className="facts self-end md:col-span-5">
@@ -79,15 +85,6 @@ export default function ContactPage() {
             </div>
           ))}
         </dl>
-      </section>
-
-      <section className="border-t border-line py-12 md:py-16" aria-label="Save my contact">
-        <p className="body-muted max-w-xl">Take my details with you: a contact card for your phone, my number, email, LinkedIn and Instagram.</p>
-        <div className="mt-6">
-          <ContactPopup label="Save my contact" titleId="contact-card-name">
-            <ConnectCard heading="h2" headingId="contact-card-name" />
-          </ContactPopup>
-        </div>
       </section>
     </PageShell>
   )
