@@ -27,3 +27,11 @@ The production build at `571fce00f43fd45fcd42987603c984aeefcb6f60` includes the 
 Re-recorded only `projects`, `uber-nyc-dashboard`, `nlp-data-science`, `interactive-chatbot`, `genpeli`, `ai-advisor-board`, `focus-time`, `astoria-conquest` and `hrv-research`. Each has four named-region captures: 390 and 1200 CSS pixels, light and dark. All 36 were inspected against the selected artwork before recording. The other 32 PNGs matched the previous baselines and were retained byte for byte. Chat mark 04 was checked separately at 44px on the launcher and 28px in the header; it is outside the project crops.
 
 Renderer: regular Google Chrome 158.0.8127.37 on macOS, fresh local profiles, device scale factor 1 and reduced motion, using `e2e/visual/projects.spec.ts` and `@argos-ci/iris` 1.1.0. Recording changes expected PNGs only. Acceptance uses the same suite with recording off and requires zero differing pixels; no remote comparison or upload.
+
+## Other Projects wording baseline provenance: 2026-12-03
+
+The production build at `cd6a33af06fbd9aae7e96b3f664dd86829adfa6f` carries the owner's board-approved round 5 wording for eight Other Projects stories: a headline under each title, a rewritten introduction and what-was-built list, and a closing part below both columns. The pictures, palette and layout of the six board projects, the Work shelf and Home are unchanged.
+
+Re-recorded only `uber-nyc-dashboard`, `nlp-data-science`, `interactive-chatbot`, `genpeli`, `ai-advisor-board`, `focus-time`, `astoria-conquest` and `hrv-research`, four captures each at 390 and 1200 CSS pixels, light and dark. Before recording, a comparison with recording off failed exactly these 32 and matched the other 36. Every failing capture was inspected against the approved text in the whole-site review board, and the rendered page text was checked line by line against it. The other 36 PNGs were retained byte for byte. The recorded files are pixel-identical to the reviewed captures by Iris; five differ only in PNG encoding.
+
+Renderer and suite are unchanged from the section above: regular Google Chrome 158.0.8127.37 on macOS, fresh local profiles, `e2e/visual/projects.spec.ts` and `@argos-ci/iris` 1.1.0. No remote comparison or upload.
