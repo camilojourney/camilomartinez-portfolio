@@ -5,10 +5,10 @@ import { Picture, Repo } from './parts'
 
 const { copy } = board
 
-/** One shelf card. A board project is filed under its stage; an earlier story under its tags. */
+/** One shelf card. A board project is filed under its stage; an earlier story under its tags. Neither shows a year. */
 function Card({ story, heading: Heading, priority = false }: { story: ProjectMeta; heading: 'h2' | 'h3'; priority?: boolean }) {
   const p = board.projects.find(x => x.slug === story.slug)
-  const kicker = p ? copy.stages.filter(s => s.projects.includes(p.id)).map(s => s.label).concat(p.dates) : [story.dates, ...story.tags].filter(Boolean)
+  const kicker = p ? copy.stages.filter(s => s.projects.includes(p.id)).map(s => s.label) : story.tags
   return <article data-board-project={p?.id}>
     <Picture src={story.previewImage} alt={story.previewAlt} size={story.previewSize} artwork={story.artwork} priority={priority} position={story.previewPosition}/><p className="board-kicker">{kicker.join(' · ')}</p>
     <Heading className="title-lg">{story.title}</Heading><p>{story.promise}</p>

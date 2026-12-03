@@ -39,6 +39,16 @@ test('in every row of both shelves the Open project buttons sit on one line alon
     expect(card.end-card.button).toBeLessThanOrEqual(1);
   }
 });
+// The owner asked for no years on the cards. A project's own page still shows its dates.
+for (const width of [390,1200]) test('no card on the Projects page shows a year in the small line above its title at '+width, async ({page}) => {
+  await page.setViewportSize({width,height:900});await page.goto('/projects');
+  const lines=await page.getByRole('region',{name:'Project catalogue'}).locator('.board-shelf article .board-kicker').allInnerTexts();
+  expect(lines).toHaveLength(16);
+  for (const line of lines) { expect(line.trim()).not.toBe('');expect(line).not.toMatch(/\b(19|20)\d\d\b/); }
+  expect(lines.slice(0,6).map(line=>line.toLowerCase())).toEqual(['where it fits','can\'t trust it','can\'t trust it','scattered data','stuck at the demo','can\'t show it helped']);
+  await page.goto('/projects/invoz-ai');
+  await expect(page.locator('[data-project-date]')).toHaveText(/20\d\d/);
+});
 test('the Accountability Partner card opens the habits board, which no longer points at a write-up', async ({page,request}) => {
   await page.goto('/projects');
   await page.getByRole('region',{name:'Other projects'}).locator('a[href="'+habits[1]+'"]').click();
