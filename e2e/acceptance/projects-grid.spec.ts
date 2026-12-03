@@ -60,6 +60,8 @@ test('the Accountability Partner card opens the habits board, which no longer po
   expect(new URL(old.headers().location,'http://portfolio.test').pathname).toBe(habits[1]);
 });
 test('each project on the second shelf opens its page and leads back to the shelves', async ({page}) => {
+  // The site scrolls smoothly; a click that scrolls a card into view would race that animation.
+  await page.emulateMedia({reducedMotion:'reduce'});
   for (const [title,slug] of [...others,overview]) {
     await page.goto('/projects');
     await page.getByRole('region',{name:'Other projects'}).locator('a[href="/projects/'+slug+'"]').click();
