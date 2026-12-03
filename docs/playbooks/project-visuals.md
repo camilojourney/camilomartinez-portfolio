@@ -35,3 +35,21 @@ The production build at `cd6a33af06fbd9aae7e96b3f664dd86829adfa6f` carries the o
 Re-recorded only `uber-nyc-dashboard`, `nlp-data-science`, `interactive-chatbot`, `genpeli`, `ai-advisor-board`, `focus-time`, `astoria-conquest` and `hrv-research`, four captures each at 390 and 1200 CSS pixels, light and dark. Before recording, a comparison with recording off failed exactly these 32 and matched the other 36. Every failing capture was inspected against the approved text in the whole-site review board, and the rendered page text was checked line by line against it. The other 36 PNGs were retained byte for byte. The recorded files are pixel-identical to the reviewed captures by Iris; five differ only in PNG encoding.
 
 Renderer and suite are unchanged from the section above: regular Google Chrome 158.0.8127.37 on macOS, fresh local profiles, `e2e/visual/projects.spec.ts` and `@argos-ci/iris` 1.1.0. No remote comparison or upload.
+
+## Home and Work shelf baseline provenance: 2026-12-03, review-board changes
+
+The production build at `e1fcdea` carries the changes the owner approved on the whole-site review board: serif project titles and no year on the Home cards; on the Work shelf, no year in the small line above each card title, the Open project buttons on one line along the bottom of each row, and Data Analytics Portfolio as the last card under Other projects.
+
+Re-recorded only `home` and `projects`, four captures each at 390 and 1200 CSS pixels, light and dark. Before recording, a comparison with recording off failed these eight. Every failing capture was inspected against the approved changes: Home differs only in the project title typeface and the missing year; the shelf differs only in the three changes above. The other 60 PNGs were retained byte for byte. After recording, the full suite ran twice with recording off and no edits in between: 68 of 68 passed both times with zero differing pixels. The Home captures were then rerun four more times and matched each time.
+
+The first comparison run, made right after a fresh production build, was noisier than every run after it, and three things in it have not been seen since:
+
+- `pilaster-390-dark` differed by 66 pixels: two glyphs were drawn broken in that one capture. It matched its baseline in three reruns and in both full runs, and its baseline is unchanged.
+- The pictures inside five of the eight failing captures were resampled slightly differently from the recorded files (largest channel difference 23 of 255, no visible change).
+- In `home-1200-dark` the edges of the sphere and wave strokes differed faintly (about 250 pixels, largest channel difference 44, no visible change). The superseded baseline differs from the recorded file in the same faint way, so for that one file the recording changes more than the approved title and year. `home-1200-light` matches its superseded baseline exactly outside the approved changes.
+
+If a run right after a build fails on a handful of faint pixels in these places, rerun it before changing anything, and never record to make it pass.
+
+About, Contact and the footer are not part of this suite: it crops the Home stage path, the project catalogue and each project story. Their approved changes are covered by the acceptance tests in `e2e/acceptance/`.
+
+Renderer: regular Google Chrome 158.0.8127.89 on macOS, fresh local profiles, device scale factor 1 and reduced motion, `e2e/visual/projects.spec.ts` and `@argos-ci/iris` 1.1.0. No remote comparison or upload.
