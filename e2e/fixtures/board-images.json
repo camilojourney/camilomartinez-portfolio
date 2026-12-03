@@ -63,7 +63,8 @@
     "file": "/images/board/ai-advisor-board.webp",
     "alt": "Three faceless clay figures around a cream roundtable connect one question bubble to a single cobalt recommendation card",
     "sourceSHA256": "a49efce4230fb85845f12d1c8bd87d3317f191db4ce167816a9fde8ffcb78d44",
-    "webSHA256": "5e54379b79f2d86de8b0e26653572b3b1123e3e0f8746340a0a1c0d852b5ded0"
+    "webSHA256": "5e54379b79f2d86de8b0e26653572b3b1123e3e0f8746340a0a1c0d852b5ded0",
+    "objectPosition": "50% 0%"
   },
   "focus-time": {
     "file": "/images/board/focus-time.webp",

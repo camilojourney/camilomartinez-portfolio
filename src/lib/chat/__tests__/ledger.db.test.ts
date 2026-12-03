@@ -438,7 +438,13 @@ describe.skipIf(!ADMIN_URL)('the ledger on a real Postgres', { timeout: 30_000 }
     });
 
     it('reports the latest recorded day', async () => {
-      expect(await weeklySummaries(site, question, now)).toContain(`The latest recorded day is ${day(0)}.`);
+      // The fixture's latest record is Sunday; freshness must not depend on today's weekday.
+      const fresh = new Date(`${day(0)}T12:00:00.000Z`);
+      const stale = new Date(`${day(4)}T12:00:00.000Z`);
+      expect(await weeklySummaries(site, question, fresh)).toContain(`The latest recorded day is ${day(0)}.`);
+      expect(await weeklySummaries(site, question, stale)).toContain(
+        `The latest recorded day is ${day(0)}, more than 2 days ago: say the figures may be out of date.`,
+      );
     });
 
     it('shows nothing once a second WHOOP account exists', async () => {

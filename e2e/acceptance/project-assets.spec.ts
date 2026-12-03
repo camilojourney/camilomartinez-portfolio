@@ -16,6 +16,9 @@ for (const [slug,picture] of Object.entries(pictures)) {
       await image.scrollIntoViewIfNeeded();
       const loaded=await image.evaluate(async node=>{const img=node as HTMLImageElement; await img.decode(); return {path:new URL(img.currentSrc).pathname,width:img.naturalWidth};});
       expect(loaded.path).toBe(picture.file); expect(loaded.width).toBeGreaterThan(0);
+      if ('objectPosition' in picture) {
+        expect(await image.evaluate(node => getComputedStyle(node).objectPosition)).toBe(picture.objectPosition);
+      }
       expect(createHash('sha256').update(readFileSync(resolve('public','.'+loaded.path))).digest('hex')).toBe(picture.webSHA256);
       const repositories=container.locator('a.repo');const source=projectSources[slug];
       if(source)await expect(repositories).toHaveAttribute('href',source);else await expect(container.locator('a[href*="github.com"]')).toHaveCount(0);

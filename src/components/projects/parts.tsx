@@ -1,8 +1,8 @@
 import Image from 'next/image'
 
 /** A project's picture, given its real size in pixels. Drawn artwork fills its frame; a screenshot is shown whole. */
-export function Picture({ src, alt, size = [1500, 844], artwork = true, priority = false }: { src: string; alt: string; size?: [number, number]; artwork?: boolean; priority?: boolean }) {
-  return <Image src={src} width={size[0]} height={size[1]} unoptimized priority={priority} alt={alt} className={artwork ? 'board-picture' : 'board-picture whole'} />
+export function Picture({ src, alt, size = [1500, 844], artwork = true, priority = false, position }: { src: string; alt: string; size?: [number, number]; artwork?: boolean; priority?: boolean; position?: 'top' }) {
+  return <Image src={src} width={size[0]} height={size[1]} unoptimized priority={priority} alt={alt} className={artwork ? 'board-picture' : 'board-picture whole'} style={position ? { objectPosition: position } : undefined} />
 }
 
 /** The link to a project's code, when it is public. */

@@ -31,6 +31,8 @@ interface Study {
   previewImage: string;
   /** Width and height of the picture file, in pixels. */
   previewSize?: [number, number];
+  /** Keep a subject near the top edge visible when a shelf crops the picture. */
+  previewPosition?: 'top';
   /** A drawn picture that fills its frame. Otherwise the picture is a screenshot, shown whole. */
   artwork?: boolean;
 }

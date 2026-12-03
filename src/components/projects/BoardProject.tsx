@@ -10,7 +10,7 @@ function Card({ story, heading: Heading, priority = false }: { story: ProjectMet
   const p = board.projects.find(x => x.slug === story.slug)
   const kicker = p ? copy.stages.filter(s => s.projects.includes(p.id)).map(s => s.label).concat(p.dates) : [story.dates, ...story.tags].filter(Boolean)
   return <article data-board-project={p?.id}>
-    <Picture src={story.previewImage} alt={story.previewAlt} size={story.previewSize} artwork={story.artwork} priority={priority}/><p className="board-kicker">{kicker.join(' · ')}</p>
+    <Picture src={story.previewImage} alt={story.previewAlt} size={story.previewSize} artwork={story.artwork} priority={priority} position={story.previewPosition}/><p className="board-kicker">{kicker.join(' · ')}</p>
     <Heading className="title-lg">{story.title}</Heading><p>{story.promise}</p>
     <div className="bp-actions"><Link className="btn-secondary" href={story.caseStudyHref}>{copy.openLabel}</Link><Repo href={story.github} title={story.title} label={copy.githubLabel}/></div>
   </article>
@@ -40,7 +40,7 @@ export function Study({ story }: { story: ProjectMeta }) {
   return <section className="board-view project-study" aria-label="Project story">
     <nav><Link className="link-quiet mobile-link-target inline-flex items-center text-xs" href="/projects">{copy.backShelf}</Link></nav>
     {story.dates && <p className="board-kicker" data-project-date>{story.dates}</p>}
-    <div className="bp-intro"><header><h1 className="display">{story.title}</h1><h2 className="title-lg">{story.promise}</h2><p className="lede">{intro}</p></header><figure><Picture src={story.previewImage} alt={story.previewAlt} size={story.previewSize} artwork={story.artwork} priority/>{story.caption&&<figcaption className="caption">{story.caption}</figcaption>}</figure></div>
+    <div className="bp-intro"><header><h1 className="display">{story.title}</h1><h2 className="title-lg">{story.promise}</h2><p className="lede">{intro}</p></header><figure><Picture src={story.previewImage} alt={story.previewAlt} size={story.previewSize} artwork={story.artwork} priority position={story.previewPosition}/>{story.caption&&<figcaption className="caption">{story.caption}</figcaption>}</figure></div>
     <section className="bp-example"><h2 className="board-kicker">{copy.builtLabel}</h2><ul>{built.map(x=><li key={x}>{x}</li>)}</ul></section>
     {/* How it works takes the right column. With nothing to put there, the other parts sit side by side. */}
     {story.sections.length > 0 && <div className="bp-parts">{how.length > 0 ? <><div>{rest.map(section)}</div><div>{how.map(section)}</div></> : rest.map(section)}</div>}
