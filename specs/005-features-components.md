@@ -47,13 +47,7 @@ components/
 - Client: Zustand (microstores per feature), React Query (API caching).
 
 ## Integrations
-```tsx
-// Example: Strava sync
-const syncStrava = serverAction(async () => {
-  const res = await fetch(`${API_URL}/api/integrations/strava/sync`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-});
-```
+- WHOOP: NextAuth sign-in (`/api/auth/[...nextauth]`), limited to the owner.
+- Strava: connected by the owner through `/api/auth/strava/authorize` and `/api/auth/strava/callback`; the weekly sync runs as `POST /api/cron/strava-monday-sync`, which requires `CRON_SECRET`.
 
 *Generated: 2026-02-07*

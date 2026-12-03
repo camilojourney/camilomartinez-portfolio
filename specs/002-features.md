@@ -4,7 +4,7 @@
 
 ### 1. Fitness Data Ingestion
 **How it Works**:
-- OAuth flows via `/api/integrations` (Strava/WHOOP).
+- OAuth flows, limited to the owner: WHOOP through NextAuth (`/api/auth/[...nextauth]`), Strava through `/api/auth/strava/authorize` and `/api/auth/strava/callback`.
 - Scripts: `scripts/data/get-workout-data.js`, `load-astoria-streets.js`.
 - Decodes polylines (@mapbox/polyline, Turf.js).
 - Stores: Postgres tables (workouts, sleep, geo).
