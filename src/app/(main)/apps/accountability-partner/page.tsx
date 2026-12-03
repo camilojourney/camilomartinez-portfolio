@@ -43,7 +43,7 @@ export default async function AccountabilityPartnerPage() {
                     <span className="status status-live">Public commitment tracker</span>
                     <h1 className="display mt-3">Accountability Partner</h1>
                     <p className="lede mt-6">
-                        My public accountability board. It shows how consistent I am for everyone to see. I'm not looking for perfection; my goal is data that reflects reality.
+                        I built a weekly habit dashboard from my WHOOP records. Start with the last completed week to see the training and meditation I logged. Then pick a year to compare weeks and see how much my wake, workout and sleep times varied.
                     </p>
                 </div>
                 <dl className="facts self-end md:col-span-5">

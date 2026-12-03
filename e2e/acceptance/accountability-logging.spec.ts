@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test'
 
-test('the habits page explains the goal of the accountability board', async ({ page }) => {
+// The introduction the owner approved on the design board on 2026-12-03.
+test('the habits page introduces the dashboard and how to read it', async ({ page }) => {
   await page.goto('/apps/accountability-partner')
-  await expect(page.getByText("My public accountability board. It shows how consistent I am for everyone to see. I'm not looking for perfection; my goal is data that reflects reality.", { exact: true })).toBeVisible()
+  await expect(page.locator('header .lede')).toHaveText('I built a weekly habit dashboard from my WHOOP records. Start with the last completed week to see the training and meditation I logged. Then pick a year to compare weeks and see how much my wake, workout and sleep times varied.')
 })
 
 // The owner's note of 2026-11-28: a workout or meditation counts only once he logs it.
