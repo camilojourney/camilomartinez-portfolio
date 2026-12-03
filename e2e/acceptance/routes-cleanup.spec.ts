@@ -80,8 +80,11 @@ for (const width of [390, 1200]) {
 
     // The owner's note of 2026-12-03: the button sits beside Connect on LinkedIn, in the page's opening actions.
     const linkedin = page.locator('main header').getByRole('link', { name: 'Connect on LinkedIn', exact: true });
+    // The opening rises into place, so the two are compared once they are at rest.
+    await expect
+      .poll(async () => Math.abs((await linkedin.boundingBox())!.y - (await open.boundingBox())!.y))
+      .toBeLessThanOrEqual(1);
     const [link, button] = [(await linkedin.boundingBox())!, (await open.boundingBox())!];
-    expect(Math.abs(link.y - button.y)).toBeLessThanOrEqual(1);
     expect(Math.abs(link.height - button.height)).toBeLessThanOrEqual(1);
     expect(button.x).toBeGreaterThanOrEqual(link.x + link.width);
     expect(button.x - (link.x + link.width)).toBeLessThanOrEqual(16);

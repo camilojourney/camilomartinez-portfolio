@@ -28,6 +28,7 @@ describe('the Work page shelves', () => {
       'astoria-conquest',
       'hrv-research',
       'accountability-partner',
+      'data-analytics-portfolio',
     ])
   })
 
@@ -117,7 +118,8 @@ describe('every project page', () => {
   })
 
   it('uses the approved artwork for both shelves, with the analytics overview keeping its screenshot', () => {
-    const approved = [...selectedProjects, ...otherProjects]
+    const approved = [...selectedProjects, ...otherProjects].filter((story) => story.slug !== 'data-analytics-portfolio')
+    expect(approved).toHaveLength(15)
     expect(approved.every((story) => story.artwork)).toBe(true)
     expect(approved.every((story) => story.previewImage.endsWith('.webp'))).toBe(true)
     expect(approved.every((story) => story.previewSize[0] === 1500 && story.previewSize[1] === 844)).toBe(true)

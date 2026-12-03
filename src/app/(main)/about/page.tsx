@@ -55,10 +55,11 @@ const values = [
 ]
 
 /** A ruled section of the page: its heading, then whatever it holds. */
-function Band({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+/** A titled section. The last one on the page has no space under it: the page shell sets the space above the footer. */
+function Band({ id, title, last = false, children }: { id: string; title: string; last?: boolean; children: React.ReactNode }) {
     return (
         <ScrollReveal>
-            <section className="border-t border-line py-12 md:py-16" aria-labelledby={`${id}-heading`}>
+            <section className={`border-t border-line ${last ? 'pt-12 md:pt-16' : 'py-12 md:py-16'}`} aria-labelledby={`${id}-heading`}>
                 <h2 id={`${id}-heading`} className="title-lg">{title}</h2>
                 {children}
             </section>
@@ -111,13 +112,16 @@ export default function AboutPage() {
                                 In 2023 I started an MS in Business Analytics at Baruch College in New York and began building my own AI projects. <strong>I design AI products and test whether they work, with the pass rule set before the results come in, and I say so when they do not.</strong>
                             </p>
                             <p>
-                                With <strong>Invoz</strong>, I worked on speech recognition from the speaker&apos;s point of view: can I dictate into the app I already use, and which sounds make me harder to understand?
+                                With <strong>Invoz</strong>, I worked on speech recognition from the speaker&apos;s point of view: can I dictate into the app I already use, and which sounds make me harder to understand? My goal was a world where language is no longer a barrier.
                             </p>
                             <p>
                                 <strong>Syncloom</strong> turns one written idea into posts in English or Spanish. Nothing is published until I approve the exact version, so a draft I edit needs my approval again. Its first version also scored every post with LLM judges and rubrics before it reached me.
                             </p>
                             <p>
                                 I build these with AI coding agents. I write the vision and the specs, review what the agents produce and add human review before anything goes out.
+                            </p>
+                            <p>
+                                Outside of work, I play sports: mainly running, boxing and lifting. I read a lot. I consider myself ambitious, willing to take risks and learn, and I am always trying to get better.
                             </p>
                         </div>
                     </section>
@@ -168,8 +172,9 @@ export default function AboutPage() {
 
             {/* Bookshelf */}
             <Band id="bookshelf" title="Bookshelf">
-                <p className="body-muted mt-3 max-w-xl">Books that shaped my thinking on AI, data science, systems thinking, and personal growth.</p>
-                <div className="mt-6">
+                {/* The button sits to the right of the sentence, and under it when they do not fit on one line. */}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                    <p className="body-muted max-w-xl">Books that shaped my thinking on AI, data science, systems thinking, and personal growth.</p>
                     <Link href="/bookshelf" className="btn-secondary">
                         Open my bookshelf
                     </Link>
@@ -190,7 +195,7 @@ export default function AboutPage() {
             </ScrollReveal>
 
             {/* CTA */}
-            <Band id="cta" title={OPEN_TO}>
+            <Band id="cta" title={OPEN_TO} last>
                 <p className="body-muted mt-3 max-w-xl">Available now. {PLACE}.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
                     <a href={MAILTO} className="btn-primary">

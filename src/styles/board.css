@@ -8,6 +8,8 @@
 .board-view .display {margin:.6rem 0 1rem} .board-view .lede {margin-top:1rem}
 .board-shelf,.bp-intro,.bp-example ul,.bp-parts,.bh-intro,.bh-detail,.stage-cards {display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr)}
 .board-shelf,.bp-example,.bp-parts {margin-top:2rem} .board-shelf article {padding-top:1rem;border-top:1px solid rgb(var(--line-strong))} .board-shelf :is(h2,h3){margin:.4rem 0}
+/* Cards in a row are equally tall, so each card's actions sit on its bottom edge and line up across the row. */
+.board-shelf article{display:flex;flex-direction:column}.board-shelf .bp-actions{margin-top:auto;padding-top:1rem}
 .board-more {margin-top:3.5rem}
 .board-picture {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid rgb(var(--line));border-radius:6px;background:rgb(var(--surface))}
 .board-picture.whole {object-fit:contain}

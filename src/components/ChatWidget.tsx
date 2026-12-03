@@ -25,7 +25,7 @@ interface Message {
 
 const INITIAL_MESSAGE: Message = {
   role: 'assistant',
-  content: 'I can answer questions about how I test AI workflows, the projects I built, or my availability.',
+  content: 'I can answer questions about how I test AI workflows, the projects I built, my availability, or me personally.',
 };
 
 const SUGGESTED = [

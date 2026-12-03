@@ -148,6 +148,47 @@ test.describe('About page says what the profile says', () => {
     await expect(main.locator('.panel')).toContainText('Ask about my projects, how I build and test them, or my availability.');
   });
 
+  test('the story says what Invoz was for, and ends with who he is outside of work', async ({ page }) => {
+    await page.goto('/about');
+    const story = page.getByRole('region', { name: 'How did I get here?' });
+    await expect(story).toContainText(
+      'which sounds make me harder to understand? My goal was a world where language is no longer a barrier.',
+    );
+    await expect(story.locator('.prose p').last()).toHaveText(
+      'Outside of work, I play sports: mainly running, boxing and lifting. I read a lot. I consider myself ambitious, willing to take risks and learn, and I am always trying to get better.',
+    );
+  });
+
+  test('the bookshelf button sits to the right of its sentence on a desktop, and under it on a phone', async ({ page }) => {
+    const boxes = async (width: number) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/about');
+      const band = page.getByRole('region', { name: 'Bookshelf' });
+      return {
+        text: (await band.getByText('Books that shaped my thinking').boundingBox())!,
+        button: (await band.getByRole('link', { name: 'Open my bookshelf' }).boundingBox())!,
+        band: (await band.boundingBox())!,
+      };
+    };
+    const wide = await boxes(1200);
+    expect(wide.button.x).toBeGreaterThan(wide.text.x + wide.text.width);
+    // Flush with the right edge of the section, and level with the sentence.
+    expect(Math.abs(wide.button.x + wide.button.width - (wide.band.x + wide.band.width))).toBeLessThanOrEqual(1);
+    const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
+    expect(Math.abs(middle(wide.button) - middle(wide.text))).toBeLessThanOrEqual(1);
+    const phone = await boxes(390);
+    expect(phone.button.y).toBeGreaterThanOrEqual(phone.text.y + phone.text.height);
+    expect(Math.abs(phone.button.x - phone.text.x)).toBeLessThanOrEqual(1);
+  });
+
+  test('the assistant opens by saying personal questions are welcome too', async ({ page }) => {
+    await page.goto('/about');
+    await page.getByRole('button', { name: /Chat with AI assistant/i }).click();
+    await expect(page.locator('[data-chat-message-role="assistant"]').first()).toHaveText(
+      'I can answer questions about how I test AI workflows, the projects I built, my availability, or me personally.',
+    );
+  });
+
   test('the site is titled Camilo Martinez', async ({ page }) => {
     await page.goto('/about');
     // Away from home the link also carries an arrow; the name itself is what is checked here.

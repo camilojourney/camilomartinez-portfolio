@@ -257,3 +257,18 @@ test('each project title on the home page is set like the heading above it: the 
     expect(title).toEqual(await home.locator('.bh-detail h3').evaluate(style));
   }
 });
+
+test('a home project card says what the project does, with no year in front', async ({ page }) => {
+  await page.goto('/');
+  const home = page.getByRole('region', { name: 'Stage path' });
+  const buttons = home.locator('ol button');
+  for (let i = 0; i < (await buttons.count()); i++) {
+    if ((await buttons.nth(i).getAttribute('aria-pressed')) !== 'true') await buttons.nth(i).click();
+    for (const line of await home.locator('.stage-cards li p').allInnerTexts()) {
+      expect(line).not.toMatch(/\b20\d\d\b/);
+      expect(line).not.toContain('·');
+      expect(line).toMatch(/^[A-Z]/);
+    }
+  }
+  await expect(home.locator('.stage-cards li p').first()).toHaveText('A private space to understand any topic, keep that understanding, and log decisions for later review.');
+});

@@ -104,7 +104,8 @@ export default function FocusTimeDownloadPage() {
         </dl>
       </section>
 
-      <section className="py-10 md:py-12" aria-label="Technology">
+      {/* The last section: the page shell sets the space under it. */}
+      <section className="pt-10 md:pt-12" aria-label="Technology">
         <p className="caption mb-3">Built with</p>
         <ul className="flex flex-wrap gap-2">
           {['Tauri 2', 'Rust', 'macOS', 'EventKit'].map((tech) => (

@@ -103,4 +103,5 @@ export const otherProjects: ProjectMeta[] = [
   'astoria-conquest',
   'hrv-research',
   'accountability-partner',
+  'data-analytics-portfolio',
 ].map(story);

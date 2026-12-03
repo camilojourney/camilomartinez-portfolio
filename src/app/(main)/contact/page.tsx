@@ -75,7 +75,8 @@ export default function ContactPage() {
         </dl>
       </header>
 
-      <section className="py-12 md:py-16" aria-labelledby="bring-heading">
+      {/* The last section: the page shell sets the space under it. */}
+      <section className="pt-12 md:pt-16" aria-labelledby="bring-heading">
         <h2 id="bring-heading" className="title-lg">What I bring</h2>
         <dl className="row-list mt-6">
           {bring.map((b) => (
