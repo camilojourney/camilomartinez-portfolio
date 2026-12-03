@@ -1,16 +1,16 @@
 import { test, expect } from '@playwright/test';
-const selected=['Invoz','Syncloom','Pilaster','Personal Fitness Analytics System','Job Tracker','Elucy','Data Analytics Portfolio'];
+const selected=['Invoz','Syncloom','Pilaster','Personal Fitness Analytics System','Job Tracker','Elucy'];
 const others=[['Uber NYC · Spring 2025','uber-nyc-dashboard'],['NLP Data Science','nlp-data-science'],['How I Built This Chatbot','interactive-chatbot'],['Genpeli','genpeli'],['AI Advisory Board','ai-advisor-board'],['Focus Time','focus-time'],['Astoria Conquest','astoria-conquest'],['HRV Research','hrv-research']];
 // Accountability Partner is the last card. It has no write-up: the card opens the habits board itself.
 const habits=['Accountability Partner','/apps/accountability-partner'] as const;
 for (const width of [390,1200]) test('the two Work shelves at '+width, async ({page}) => {
   await page.setViewportSize({width,height:900});await page.goto('/projects');
   const catalogue=page.getByRole('region',{name:'Project catalogue'});
-  // The selected shelf: the six board projects, then the analytics portfolio as proof of visualizations.
+  // The dashboard is explained once, on the Other Projects shelf.
   const shelf=catalogue.locator('.board-shelf').first();
   await expect(shelf.getByRole('heading',{level:2})).toHaveText(selected);
-  await expect(shelf.getByRole('link',{name:'Open project'})).toHaveCount(7);
-  await expect(shelf.locator('a[href="/projects/data-analytics-portfolio"]')).toHaveCount(1);
+  await expect(shelf.getByRole('link',{name:'Open project'})).toHaveCount(6);
+  await expect(catalogue.locator('a[href="/projects/data-analytics-portfolio"]')).toHaveCount(0);
   const board=shelf.locator('article[data-board-project]');
   await expect(board).toHaveCount(6);
   await expect(board.locator('a.repo')).toHaveCount(3);

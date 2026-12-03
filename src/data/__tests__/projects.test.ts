@@ -6,7 +6,7 @@ import { otherProjects, projectStories, selectedProjects } from '@/data/projects
 const slugs = (stories: { slug: string }[]) => stories.map((story) => story.slug)
 
 describe('the Work page shelves', () => {
-  it('opens with the six board projects, then the analytics portfolio as proof of visualizations', () => {
+  it('opens with only the six board projects', () => {
     expect(slugs(selectedProjects)).toEqual([
       'invoz-ai',
       'syncloom',
@@ -14,7 +14,6 @@ describe('the Work page shelves', () => {
       'fitness-dashboard',
       'job-tracker',
       'elucy',
-      'data-analytics-portfolio',
     ])
   })
 
@@ -90,11 +89,11 @@ describe('every project page', () => {
   })
 
   it('uses the approved artwork for both shelves, with the analytics overview keeping its screenshot', () => {
-    const approved = [...selectedProjects.slice(0, 6), ...otherProjects]
+    const approved = [...selectedProjects, ...otherProjects]
     expect(approved.every((story) => story.artwork)).toBe(true)
     expect(approved.every((story) => story.previewImage.endsWith('.webp'))).toBe(true)
     expect(approved.every((story) => story.previewSize[0] === 1500 && story.previewSize[1] === 844)).toBe(true)
-    expect(selectedProjects.find((story) => story.slug === 'data-analytics-portfolio')?.artwork).toBe(false)
+    expect(projectStories.find((story) => story.slug === 'data-analytics-portfolio')?.artwork).toBe(false)
   })
 })
 

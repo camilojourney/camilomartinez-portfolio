@@ -88,7 +88,7 @@ function story(slug: string): ProjectMeta {
  * The Work page's two shelves, in the order shown. The sitemap lists the same pages.
  * Accountability Partner has no write-up: its card opens the habits board itself.
  */
-export const selectedProjects: ProjectMeta[] = [...boardStories, story('data-analytics-portfolio')];
+export const selectedProjects: ProjectMeta[] = boardStories;
 export const otherProjects: ProjectMeta[] = [
   'uber-nyc-dashboard',
   'nlp-data-science',
