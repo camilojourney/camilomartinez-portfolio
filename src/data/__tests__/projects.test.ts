@@ -66,6 +66,34 @@ describe('every project page', () => {
     }
   })
 
+  it('gives a page its own line under the title only when that line says something the shelf line does not', () => {
+    for (const story of projectStories.filter((entry) => entry.headline !== undefined)) {
+      expect(story.headline!.length, story.slug).toBeGreaterThan(20)
+      expect(story.headline, story.slug).not.toBe(story.promise)
+    }
+  })
+
+  it('ends with at most one closing part: a heading of its own and a single paragraph', () => {
+    for (const story of projectStories.filter((entry) => entry.closing)) {
+      const { heading, items, list } = story.closing!
+      expect(['The problem', 'How it works', 'Stack'], story.slug).not.toContain(heading)
+      expect(items, story.slug).toHaveLength(1)
+      expect(items[0]!.length, story.slug).toBeGreaterThan(20)
+      expect(list, story.slug).toBe(false)
+    }
+  })
+
+  it('opens the eight other-shelf pages the owner approved on 2026-12-03 with their own line and a closing part', () => {
+    const approved = ['uber-nyc-dashboard', 'nlp-data-science', 'interactive-chatbot', 'genpeli', 'ai-advisor-board', 'focus-time', 'astoria-conquest', 'hrv-research']
+    for (const slug of approved) {
+      const story = projectStories.find((entry) => entry.slug === slug)
+      expect(story?.headline, slug).toBeTruthy()
+      expect(story?.closing, slug).toBeTruthy()
+      // The introduction and the two things built, as approved.
+      expect(story?.bullets, slug).toHaveLength(3)
+    }
+  })
+
   it('links only to pages and files that exist on this site, or to another site', () => {
     const pages = projectStories.map((story) => `/projects/${story.slug}`)
     for (const story of projectStories) {

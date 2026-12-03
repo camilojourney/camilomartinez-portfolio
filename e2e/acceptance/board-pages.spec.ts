@@ -234,15 +234,22 @@ test.describe('read from another time zone', () => {
 });
 
 // The nine project pages outside the six board projects, in the same layout as those six.
-// The wording is what the owner approved on the design board on 2026-11-30.
+// The wording is what the owner approved on the design board: the shelf lines on 2026-11-30, and on
+// 2026-12-03 the eight opened pages' own line under the title, introduction, built list and closing part.
 const otherPages: Array<{
   slug: string;
   title: string;
   dates?: string;
+  /** The line on the shelf card. */
   promise: string;
+  /** The line under the title on the opened page, when it differs from the shelf line. */
+  headline?: string;
   intro: string;
   built: string[];
+  /** Every part's heading in page order; the closing part, when there is one, comes last. */
   sections: string[];
+  /** The closing part's paragraph. */
+  closing?: string;
   link: [string, string];
   code: boolean;
 }> = [
@@ -251,14 +258,14 @@ const otherPages: Array<{
     title: 'Uber NYC · Spring 2025',
     dates: '2026',
     promise: "One screen shows how New York rideshare trips, the weather and Uber's stock moved together in spring 2025.",
-    intro:
-      "Built a Plotly Dash dashboard with three classmates at Baruch College to answer one question: how did Uber's stock, New York trip activity and the weather change from 1 April to 31 May 2025?",
+    headline: 'How did New York’s rideshare traffic change on rainy days in spring 2025?',
+    intro: 'Three classmates and I built a dashboard at Baruch College to explore that question. Pick a date range in April or May 2025 and the charts put Uber and Lyft trips, Central Park weather and daily stock prices on the same timeline.',
     built: [
-      'Linked charts compare daily trips with temperature, rain and stock prices.',
-      "Trip counts come from New York's public for-hire vehicle records, split into Uber and Lyft.",
-      'The app ships with the data already summarized, so it opens with no downloads.',
+      'We grouped NYC Taxi and Limousine Commission trips by date and operator, then joined them to NOAA weather observations and daily closing prices.',
+      'A rainy-day view compares trip volumes with dry days. The weekday view lets you see how much traffic usually varies over a week.',
     ],
-    sections: ['The problem', 'Stack', 'How it works'],
+    sections: ['The problem', 'Stack', 'How it works', 'Reading the charts'],
+    closing: 'A stock price and a trip count can rise on the same day for different reasons. The shared timeline helps you find a day worth investigating.',
     link: ['uber.camilomartinez.co', 'https://uber.camilomartinez.co'],
     code: true,
   },
@@ -266,12 +273,14 @@ const otherPages: Array<{
     slug: 'nlp-data-science',
     title: 'NLP Data Science',
     promise: 'A study of whether a model can tell how serious a pronunciation error is.',
-    intro: 'A research presentation on classifying pronunciation error severity in second-language speech.',
+    headline: 'Which pronunciation errors are most likely to change what a listener hears?',
+    intro: 'For an NLP class project, I built a classifier for errors already marked in recordings of people learning English. It takes a pair of sounds, such as the sound a speaker intended and the one they produced, and predicts how severe the difference is.',
     built: [
-      'Framed the question as a supervised learning task and documented the data and the evaluation.',
-      'This research later became Invoz.',
+      'I parsed phoneme annotations from the L2-ARCTIC speech corpus and described each error using features such as the sounds involved and the type of change.',
+      'I trained a Naive Bayes classifier and used a confusion matrix to see which severity categories it mixed up.',
     ],
-    sections: ['The problem', 'Stack'],
+    sections: ['The problem', 'Stack', 'What the score measures'],
+    closing: 'The presentation compares predictions with the study’s severity labels. Those labels approximate the impact on a listener. This experiment helped shape the speech work behind Invoz.',
     link: ['Read the presentation', '/nlp-presentation_final.html'],
     code: true,
   },
@@ -279,9 +288,14 @@ const otherPages: Array<{
     slug: 'interactive-chatbot',
     title: 'How I Built This Chatbot',
     promise: 'The assistant on this site answers questions about my work from notes I wrote, not from guesses.',
-    intro: 'A portfolio assistant answers questions about my work using project notes and a fitness snapshot when one is available.',
-    built: ['A separate evaluation endpoint scores an answer. It is not an automatic grade on every conversation.'],
-    sections: [],
+    headline: 'Ask a question about my work and follow the answer back to a project.',
+    intro: 'I built the chat on this portfolio for visitors who have a specific question, like which project shows my experience with speech. The assistant reads the same project descriptions and profile facts I maintain for the site.',
+    built: [
+      'I assemble the assistant’s reference material from the profile and project catalog so editing a project also updates what the assistant can say about it.',
+      'The chat endpoint checks the visitor’s usage allowance, streams the answer as it is written and records the call’s usage.',
+    ],
+    sections: ['When a detail is missing'],
+    closing: 'The assistant is instructed to say when I haven’t published an answer. Links in its project notes give the visitor a place to check the underlying work.',
     link: ['Open the chat', '/about#chat-heading'],
     code: true,
   },
@@ -289,9 +303,14 @@ const otherPages: Array<{
     slug: 'genpeli',
     title: 'Genpeli',
     promise: 'A long video goes in. Short captioned clips come out for the creator to review.',
-    intro: 'Genpeli turns a longer video into shorter clips for a creator to review.',
-    built: ['The editing pipeline transcribes speech, cuts clips and adds word-level captions.'],
-    sections: ['The problem', 'Stack', 'How it works'],
+    headline: 'Turn a long recording into short, captioned clips a creator can review.',
+    intro: 'I built Genpeli around two jobs that repeat with every short clip. An editor has to cut the footage and line up the captions with the speaker. Genpeli puts those steps into one editing workflow.',
+    built: [
+      'Whisper transcribes the speech. The editing pipeline uses FFmpeg to cut shorter clips and adds captions timed to individual words.',
+      'The creator can review the resulting clips and decide which ones to use.',
+    ],
+    sections: ['The problem', 'Stack', 'How it works', 'What the creator gets'],
+    closing: 'Each clip pairs a shorter section of the recording with its captions, so the creator can judge the edit and read along in the same pass.',
     link: ['editai.ai', 'https://editai.ai'],
     code: false,
   },
@@ -299,12 +318,14 @@ const otherPages: Array<{
     slug: 'ai-advisor-board',
     title: 'AI Advisory Board',
     promise: 'Ask one business question and follow three directors as they work it through.',
-    intro: 'Ask a business question and follow a discussion between the sales, customer success and research directors.',
+    headline: 'Watch three AI directors work through one business question together.',
+    intro: 'At the NYC AI Agents Hackathon, our team built a board for a fictional athletic-wear company. A sales director can look at the pipeline, a customer success director can read support trends, and a research director brings a market perspective.',
     built: [
-      'Each director reviews the question from a different perspective before the board brings their recommendations together.',
-      'Built at a hackathon.',
+      'The directors investigate the question, present their findings and respond to one another over several rounds.',
+      'The app shows the discussion as it progresses and collects the recommendations in a final report alongside the transcript.',
     ],
-    sections: [],
+    sections: ['Why show the discussion?'],
+    closing: 'A recommendation to pursue more sales can look different after the board considers customer complaints. The transcript lets a reader trace which director raised a point and how it affected the final recommendation.',
     link: ['ai-advisor-board.vercel.app', 'https://ai-advisor-board.vercel.app'],
     code: true,
   },
@@ -312,13 +333,14 @@ const otherPages: Array<{
     slug: 'focus-time',
     title: 'Focus Time',
     promise: 'A menu bar timer that asks what you are working on, so hours of deep focus do not slip by unnoticed.',
-    intro: 'A desktop timer asks what you are working on and checks in during a focus session.',
+    headline: 'Set a goal for a work session and see where your attention actually went.',
+    intro: 'I built Focus Time for long stretches of work when it’s easy to lose track of the original goal. Start a session from the Mac menu bar and write down what you plan to do. At an interval you choose, the app brings that goal back and asks what you’re doing.',
     built: [
-      'The session review collects check-ins and notes so you can look back at the session.',
-      'It can suggest your current calendar meeting as the goal.',
-      'All data stays on your computer. The app makes no network calls.',
+      'A check-in records whether you are on task, taking a break or doing something else. You can add a short note while the context is fresh.',
+      'The session review puts those check-ins on a timeline. A local journal keeps the history on the computer.',
     ],
-    sections: ['The problem', 'Stack', 'How it works'],
+    sections: ['The problem', 'Stack', 'How it works', 'A session in practice'],
+    closing: 'If you start with “finish the first draft” and later switch to email, you can record the switch at the next check-in. The review shows when your answer changed.',
     link: ['App details and download', '/apps/focus-time'],
     code: true,
   },
@@ -327,13 +349,14 @@ const otherPages: Array<{
     title: 'Astoria Conquest',
     dates: 'Sep - Dec 2025',
     promise: 'An experiment: can my run tracks show which streets of a neighborhood I have covered?',
-    intro: 'Eight runs in Astoria, Queens, matched street by street against the map: 24.25 of 172.05 miles of street covered.',
+    headline: 'Which streets of Astoria have I run, and which are still missing?',
+    intro: 'My running app could show me a route, but I wanted a map of the gaps. I built a street-by-street map of Astoria, Queens, and matched GPS tracks from Strava to the neighborhood’s street network.',
     built: [
-      'A base map of every street in Astoria, from OpenStreetMap.',
-      'A script that marks the street segments each Strava run covered.',
-      'A page where you pick a run and see its route.',
+      'I used Python and OSMnx to build the base street map from OpenStreetMap. A second script matches run tracks to street segments and totals the covered distance.',
+      'The portfolio draws the saved street network and lets a visitor select a run to inspect its route.',
     ],
-    sections: ['The problem', 'Stack', 'How it works'],
+    sections: ['The problem', 'Stack', 'How it works', 'Reading the map'],
+    closing: 'The full network gives the covered streets context. A street still in the base color is a candidate for a future route.',
     link: ['Explore the map', '/apps/astoria-conquest'],
     code: true,
   },
@@ -341,9 +364,14 @@ const otherPages: Array<{
     slug: 'hrv-research',
     title: 'HRV Research',
     promise: 'A report that asks what drives heart rate variability.',
-    intro: 'A research report asks what drives heart rate variability.',
-    built: ['Read the research question, data sources and analysis in the original report.'],
-    sections: [],
+    headline: 'Which patterns in my sleep and training records line up with changes in heart rate variability?',
+    intro: 'I turned WHOOP sleep, workout and recovery records into a table with one row per day. That let me study how heart rate variability tracked with resting heart rate, recent sleep and accumulated training load over time.',
+    built: [
+      'I created features that compare a day with its recent history and held out later dates to see how the models performed on subsequent observations.',
+      'I compared a Lasso regression with an XGBoost model. The report uses model coefficients and SHAP values to show which inputs contributed to the estimates.',
+    ],
+    sections: ['What I can conclude'],
+    closing: 'This is an observational study of one person. The relationships suggest questions I could test in a follow-up experiment. They do not establish what caused an individual reading.',
     link: ['Read the report', '/hrv-research.html'],
     code: true,
   },
@@ -370,7 +398,7 @@ for (const width of [390, 1200]) {
       await expect(study.getByRole('heading', { level: 1, name: expected.title, exact: true })).toBeVisible();
       await expect(study.locator('[data-project-date]')).toHaveText(expected.dates ? [expected.dates] : []);
       // Title, the line under it, the introduction and the picture, as on Syncloom.
-      await expect(study.locator('.bp-intro h2')).toHaveText(expected.promise);
+      await expect(study.locator('.bp-intro h2')).toHaveText(expected.headline ?? expected.promise);
       await expect(study.locator('.bp-intro .lede')).toHaveText(expected.intro);
       const picture = study.locator('.bp-intro figure img');
       await expect(picture).toBeVisible();
@@ -387,6 +415,8 @@ for (const width of [390, 1200]) {
       await expect(study.locator('.bp-example li')).toHaveText(expected.built);
       // Only the parts there are facts for. A page with none has no empty gap where they would be.
       await expect(study.locator('.bp-part h2')).toHaveText(expected.sections);
+      // The closing part is read last, after every other part, as one paragraph.
+      if (expected.closing) await expect(study.locator('.bp-parts > .bp-part:last-child p')).toHaveText(expected.closing);
       await expect(study.locator('.bp-parts')).toHaveCount(expected.sections.length > 0 ? 1 : 0);
       await expect(study.getByRole('link', { name: expected.link[0], exact: true })).toHaveAttribute('href', expected.link[1]);
       await expect(study.getByRole('link', { name: `${expected.title} code on GitHub` })).toHaveCount(expected.code ? 1 : 0);
@@ -406,7 +436,18 @@ test('a web address under a project is introduced, and a link that says what it 
   await expect(page.locator('.project-study .bp-actions')).not.toContainText('See it');
 });
 
-test('the Work page describes every project by the line under its title', async ({ page }) => {
+test('Focus Time says the check-in interval is chosen, on its project page', async ({ page }) => {
+  await page.goto('/projects/focus-time');
+  const how = page.locator('.project-study .bp-part').filter({ has: page.getByRole('heading', { name: 'How it works', exact: true }) });
+  await expect(how.getByRole('listitem')).toHaveText([
+    'Sits in the macOS menu bar.',
+    'Choose how often the app checks in during a session.',
+    'Shows every check-in of a session on one timeline.',
+    'Keeps the log in a local file.',
+  ]);
+});
+
+test('the Work page describes every project by its shelf line', async ({ page }) => {
   await page.goto('/projects');
   const others = page.getByRole('region', { name: 'Other projects' });
   for (const { title, promise } of otherPages.filter(({ slug }) => slug !== 'data-analytics-portfolio')) {

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import board from '@/data/board.json'
-import { otherProjects, selectedProjects, type ProjectMeta } from '@/data/projects'
+import { otherProjects, selectedProjects, type ProjectMeta, type StorySection } from '@/data/projects'
 import { Picture, Repo } from './parts'
 
 const { copy } = board
@@ -28,22 +28,34 @@ export function Shelf() {
 }
 
 /**
+ * The parts under what was built, where there are facts for them. How it works takes the right column.
+ * With nothing to put there, the other parts sit side by side. The closing part comes last, below both columns.
+ */
+function Parts({ story }: { story: ProjectMeta }) {
+  if (story.sections.length === 0 && !story.closing) return null
+  const part = (s: StorySection) => <section className="bp-part" key={s.heading}><h2 className="board-kicker">{s.heading}</h2>{s.list?<ul>{s.items.map(x=><li key={x}>{x}</li>)}</ul>:<p>{s.items.join(' ')}</p>}</section>
+  const how = story.sections.filter(s => s.heading === 'How it works')
+  const rest = story.sections.filter(s => s.heading !== 'How it works')
+  return <div className="bp-parts">
+    {how.length > 0 ? <><div>{rest.map(part)}</div><div>{how.map(part)}</div></> : rest.map(part)}
+    {story.closing && part(story.closing)}
+  </div>
+}
+
+/**
  * One project page. Every project reads the same way: the title, the line under it, the introduction and
- * the picture, then what was built, then the problem, the stack and how it works where there are facts for them.
+ * the picture, then what was built, then the problem, the stack and how it works where there are facts for them,
+ * and last the closing part when the story has one.
  */
 export function Study({ story }: { story: ProjectMeta }) {
   const [intro, ...built] = story.bullets
-  const section = (s: ProjectMeta['sections'][number]) => <section className="bp-part" key={s.heading}><h2 className="board-kicker">{s.heading}</h2>{s.list?<ul>{s.items.map(x=><li key={x}>{x}</li>)}</ul>:<p>{s.items.join(' ')}</p>}</section>
-  const how = story.sections.filter(s => s.heading === 'How it works')
-  const rest = story.sections.filter(s => s.heading !== 'How it works')
   const { link } = story
   return <section className="board-view project-study" aria-label="Project story">
     <nav><Link className="link-quiet mobile-link-target inline-flex items-center text-xs" href="/projects">{copy.backShelf}</Link></nav>
     {story.dates && <p className="board-kicker" data-project-date>{story.dates}</p>}
-    <div className="bp-intro"><header><h1 className="display">{story.title}</h1><h2 className="title-lg">{story.promise}</h2><p className="lede">{intro}</p></header><figure><Picture src={story.previewImage} alt={story.previewAlt} size={story.previewSize} artwork={story.artwork} priority position={story.previewPosition}/>{story.caption&&<figcaption className="caption">{story.caption}</figcaption>}</figure></div>
+    <div className="bp-intro"><header><h1 className="display">{story.title}</h1><h2 className="title-lg">{story.headline ?? story.promise}</h2><p className="lede">{intro}</p></header><figure><Picture src={story.previewImage} alt={story.previewAlt} size={story.previewSize} artwork={story.artwork} priority position={story.previewPosition}/>{story.caption&&<figcaption className="caption">{story.caption}</figcaption>}</figure></div>
     <section className="bp-example"><h2 className="board-kicker">{copy.builtLabel}</h2><ul>{built.map(x=><li key={x}>{x}</li>)}</ul></section>
-    {/* How it works takes the right column. With nothing to put there, the other parts sit side by side. */}
-    {story.sections.length > 0 && <div className="bp-parts">{how.length > 0 ? <><div>{rest.map(section)}</div><div>{how.map(section)}</div></> : rest.map(section)}</div>}
+    <Parts story={story}/>
     {(link || story.github) && <p className="bp-actions">
       {link && link.href === story.github
         ? <>{copy.seeLabel}: <Repo href={story.github} title={story.title} label={link.label}/></>

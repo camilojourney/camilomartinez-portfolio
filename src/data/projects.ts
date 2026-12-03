@@ -14,12 +14,16 @@ interface Study {
   title: string;
   tags: string[];
   dates?: string;
-  /** The line under the title: what the project does, in one sentence. */
+  /** What the project does, in one sentence: the line on its shelf card, and under its title unless `headline` is set. */
   promise: string;
+  /** The line under the title on the project's own page, when it differs from the shelf line. */
+  headline?: string;
   /** The introduction, then what was built, one line each. */
   bullets: string[];
   /** The problem, how it works and the stack. A part with no facts behind it is left out. */
   sections?: StorySection[];
+  /** A last part, read after all the others: how to read the result, or what it shows. */
+  closing?: StorySection;
   /** Where to see the project: its address, or words that say what the link opens. */
   link?: { label: string; href: string };
   /** What the picture shows, when it differs from the caption under it. */

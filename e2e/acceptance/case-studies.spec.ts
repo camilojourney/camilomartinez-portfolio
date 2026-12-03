@@ -19,7 +19,7 @@ test.describe('Case Study Pages', () => {
     await page.goto('/projects/genpeli');
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: /Genpeli/ })).toBeVisible();
-    await expect(page.getByText(/transcribes speech, cuts clips and adds word-level captions/) ).toBeVisible();
+    await expect(page.getByText('Whisper transcribes the speech. The editing pipeline uses FFmpeg to cut shorter clips and adds captions timed to individual words.', { exact: true })).toBeVisible();
   });
 
   test('AC-014: Invoz case study loads', async ({ page }) => {
