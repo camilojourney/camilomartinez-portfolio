@@ -176,17 +176,84 @@ test('under reduced motion a pick redraws the wave at once, with the text, not a
   expect(drawn.later).toBe(drawn.atOnce);
 });
 
-test('where the path runs down the page the wave keeps to its lane, clear of the text beside it', async ({ page }) => {
-  await page.setViewportSize({ width: 820, height: 900 });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
-  await expect(vectors(page)).toHaveCount(5);
-  const nodes = page.locator('.b-node');
-  const a = (await nodes.nth(1).boundingBox())!;
-  const b = (await nodes.nth(2).boundingBox())!;
-  await page.mouse.move(a.x + a.width / 2 + 24, (a.y + a.height + b.y) / 2);
-  await page.waitForTimeout(600);
-  const wave = page.getByRole('region', { name: 'Stage path' }).locator('path.signal');
-  const width = await wave.evaluate((el) => (el as SVGPathElement).getBBox().width);
-  expect(width).toBeLessThan(UNTOUCHED_AT_MOST);
+/** The wave's left and right edges on the page, and where the stage text beside it starts. */
+const lane = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const wave = document.querySelector('.board-home path.signal')!.getBoundingClientRect();
+    const text = document.querySelector('.board-path .b-label')!.getBoundingClientRect();
+    return { left: wave.left, right: wave.right, width: wave.width, text: text.left };
+  });
+
+for (const width of [820, 390]) {
+  test('where the path runs down the page the wave bends to the mouse and stays clear of the text beside it, at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await expect(vectors(page)).toHaveCount(5);
+    const nodes = page.locator('.b-node');
+    await nodes.nth(2).scrollIntoViewIfNeeded();
+    const a = (await nodes.nth(1).boundingBox())!;
+    const b = (await nodes.nth(2).boundingBox())!;
+    expect((await lane(page)).width).toBeLessThan(UNTOUCHED_AT_MOST);
+    let widest = 0;
+    // The mouse crosses the row from the screen edge to well inside the text.
+    for (const x of [2, a.x + a.width / 2 + 24, a.x + a.width + 40, a.x + a.width + 160]) {
+      await page.mouse.move(x, (a.y + a.height + b.y) / 2, { steps: 4 });
+      for (let i = 0; i < 6; i += 1) {
+        await page.waitForTimeout(100);
+        const now = await lane(page);
+        widest = Math.max(widest, now.width);
+        expect(now.right).toBeLessThanOrEqual(now.text - 4);
+        expect(now.left).toBeGreaterThanOrEqual(0);
+      }
+    }
+    expect(widest).toBeGreaterThan(UNTOUCHED_AT_MOST + 8);
+  });
+}
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('a finger beside the path bends the wave, and it lets go after the finger lifts', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await expect(vectors(page)).toHaveCount(5);
+    const nodes = page.locator('.b-node');
+    await nodes.nth(2).scrollIntoViewIfNeeded();
+    const a = (await nodes.nth(1).boundingBox())!;
+    const b = (await nodes.nth(2).boundingBox())!;
+    expect((await lane(page)).width).toBeLessThan(UNTOUCHED_AT_MOST);
+    await page.touchscreen.tap(a.x + a.width / 2 + 30, (a.y + a.height + b.y) / 2);
+    await expect.poll(async () => (await lane(page)).width).toBeGreaterThan(UNTOUCHED_AT_MOST + 8);
+    await expect.poll(async () => (await lane(page)).width, { timeout: 6000 }).toBeLessThan(UNTOUCHED_AT_MOST);
+  });
+
+  test('under reduced motion a finger does not bend the wave', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(vectors(page)).toHaveCount(5);
+    const nodes = page.locator('.b-node');
+    await nodes.nth(2).scrollIntoViewIfNeeded();
+    const a = (await nodes.nth(1).boundingBox())!;
+    const b = (await nodes.nth(2).boundingBox())!;
+    await page.touchscreen.tap(a.x + a.width / 2 + 30, (a.y + a.height + b.y) / 2);
+    await page.waitForTimeout(400);
+    expect((await lane(page)).width).toBeLessThan(UNTOUCHED_AT_MOST);
+  });
+});
+
+test('each project title on the home page is set like the heading above it: the serif, regular weight, same size', async ({ page }) => {
+  for (const width of [1200, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const home = page.getByRole('region', { name: 'Stage path' });
+    const style = (el: Element) => {
+      const s = getComputedStyle(el);
+      return { family: s.fontFamily, weight: s.fontWeight, size: s.fontSize, line: s.lineHeight, spacing: s.letterSpacing };
+    };
+    const title = await home.locator('.stage-cards strong').first().evaluate(style);
+    expect(title.family).toContain('Instrument Serif');
+    expect(title.weight).toBe('400');
+    expect(title).toEqual(await home.locator('.bh-detail h3').evaluate(style));
+  }
 });

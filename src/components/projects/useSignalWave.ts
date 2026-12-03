@@ -14,6 +14,7 @@ import {
 } from '@/lib/quantum-bloch'
 import {
   AMP_EASE_PER_FRAME,
+  DOWN_PAGE_GRIP,
   WAVE_SPEED_RAD_PER_SEC,
   buildRailPath,
   buildSignalPath,
@@ -26,6 +27,8 @@ import {
 } from '@/lib/signal-path'
 
 const fmt = (n: number) => n.toFixed(1)
+/** A finger has no hover, so its touch is kept this long after it lifts: long enough to see a tap. */
+const FINGER_LINGER_MS = 900
 
 interface Arrow {
   vec: SVGPathElement | null
@@ -44,13 +47,13 @@ interface WaveState {
   unit: number
   points: PathPoint[]
   amps: number[]
-  /** Where the mouse is, in the path box's own coordinates, or null when there is none. */
+  /** Where the mouse or finger is, in the path box's own coordinates, or null when there is none. */
   pointer: PathPoint | null
-  /** How firmly the mouse holds each segment of the wave. */
+  /** How firmly the pointer holds each segment of the wave. */
   touches: Touch[]
   /**
-   * Whether the path runs across the page. Only then is there room above and below for the wave to
-   * answer the mouse; running down the page, the stage text sits right beside it.
+   * Whether the path runs across the page. Then there is room above and below for the wave to take
+   * the full grip; running down the page, the stage text sits right beside it and the grip is held back.
    */
   across: boolean
   phase: number
@@ -66,9 +69,10 @@ interface WaveState {
  * Draws the wave through the stage nodes and turns their entangled state vectors, and keeps both
  * running only while they can be seen. Every sphere shows one shared state turned by its own angle.
  * The sphere closest to the mouse follows it, and so the others move with it. A mouse beside a
- * stretch of the wave grips it like a finger on a string.
+ * stretch of the wave grips it like a finger on a string. A finger on a touch screen counts as the
+ * mouse: it holds while it is down and for a moment after it lifts.
  * Under prefers-reduced-motion nothing moves on its own: the phase and the shared state hold still,
- * amplitude and steering snap instead of easing, and the wave ignores the mouse.
+ * amplitude and steering snap instead of easing, and the wave ignores the mouse and the finger.
  */
 export function useSignalWave(picked: number) {
   const pathRef = useRef<HTMLDivElement | null>(null)
@@ -116,9 +120,10 @@ export function useSignalWave(picked: number) {
       const target = segmentAmplitudeTargets(w.amps.length, w.picked, w.hovered)
       const { amps, settled } = easeAmplitudes(w.amps, target, ease, w.still)
       w.amps = amps
-      // Reduced motion: the wave holds still, so the mouse does not get to shake it.
-      const finger = w.still || !w.across ? null : w.pointer
-      const touch = easeTouches(w.touches, touchTargets(w.points, finger), ease, w.still)
+      // Reduced motion: the wave holds still, so the pointer does not get to shake it.
+      const holding = w.still ? null : w.pointer
+      const strength = w.across ? 1 : DOWN_PAGE_GRIP
+      const touch = easeTouches(w.touches, touchTargets(w.points, holding, strength), ease, w.still)
       w.touches = touch.touches
       if (!w.still) w.phase += dt * WAVE_SPEED_RAD_PER_SEC
       const turn = turnGroup(w.shared, w.clock, w.steer, dt, w.still)
@@ -195,12 +200,14 @@ export function useSignalWave(picked: number) {
       paint()
     }
 
-    // The mouse is followed across the whole page, because the wave and the spheres answer it from
+    // The pointer is followed across the whole page, because the wave and the spheres answer it from
     // well outside the path box. The closest sphere follows it, and the others move with that one
     // through the shared state; beside a stretch of wave it grips that stretch.
+    let letGo = 0
     const onPointer = (event: PointerEvent) => {
       const box = pathRef.current
-      if (!box || event.pointerType !== 'mouse' || !w.onScreen) return
+      if (!box || !w.onScreen) return
+      window.clearTimeout(letGo)
       const base = box.getBoundingClientRect()
       const x = event.clientX - base.left
       const y = event.clientY - base.top
@@ -209,14 +216,26 @@ export function useSignalWave(picked: number) {
       w.steer = near ? sharedStateFor(followState(near.dx, near.dy, GROUP_VECTOR_LENGTH * w.unit), near.index) : null
       kick()
     }
-    const onPointerGone = () => {
+    const release = () => {
       w.pointer = null
       w.steer = null
       kick()
     }
+    // A lifted finger also "leaves" the page, so only a mouse leaving lets go at once.
+    const onLeave = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') release()
+    }
+    const onLift = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') return
+      window.clearTimeout(letGo)
+      letGo = window.setTimeout(release, FINGER_LINGER_MS)
+    }
     const page = document.documentElement
     window.addEventListener('pointermove', onPointer)
-    page.addEventListener('pointerleave', onPointerGone)
+    window.addEventListener('pointerdown', onPointer)
+    window.addEventListener('pointerup', onLift)
+    window.addEventListener('pointercancel', onLift)
+    page.addEventListener('pointerleave', onLeave)
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const onMotion = () => {
@@ -248,8 +267,12 @@ export function useSignalWave(picked: number) {
       w.raf = 0
       resize?.disconnect()
       intersect?.disconnect()
+      window.clearTimeout(letGo)
       window.removeEventListener('pointermove', onPointer)
-      page.removeEventListener('pointerleave', onPointerGone)
+      window.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('pointerup', onLift)
+      window.removeEventListener('pointercancel', onLift)
+      page.removeEventListener('pointerleave', onLeave)
       motion.removeEventListener('change', onMotion)
       document.removeEventListener('visibilitychange', kick)
     }

@@ -3,6 +3,7 @@ import {
   AMP_HOVER,
   AMP_PICKED,
   AMP_REST,
+  DOWN_PAGE_GRIP,
   TOUCH_REACH_PX,
   buildRailPath,
   buildSignalPath,
@@ -151,6 +152,12 @@ describe('where the mouse touches the wave', () => {
     expect(Math.abs(touch.lift)).toBeCloseTo(44, 6)
   })
 
+  it('holds at 65% of the grip where the path runs down the page, and still lets go past the reach', () => {
+    expect(touchTargets(VERTICAL, { x: 22, y: 96 }, DOWN_PAGE_GRIP)[1]!.grip).toBeCloseTo(0.65, 6)
+    expect(touchTargets(VERTICAL, { x: 22 + TOUCH_REACH_PX / 2, y: 96 }, DOWN_PAGE_GRIP)[1]!.grip).toBeCloseTo(0.325, 6)
+    expect(touchTargets(VERTICAL, { x: 22 + TOUCH_REACH_PX + 1, y: 96 }, DOWN_PAGE_GRIP)[1]).toBeNull()
+  })
+
   it('eases toward a touch, and lets go by fading in place', () => {
     const start: Touch[] = [NONE]
     const near = easeTouches(start, [{ grip: 1, at: 0.2, lift: 30 }], 0.5, false)
@@ -219,6 +226,34 @@ describe('a wave touched by the mouse', () => {
     expect(peak(offsets(touched, 201, 299))).toBeGreaterThan(peak(offsets(quiet, 201, 299)) + 1)
     expect(peak(offsets(touched, 1, 99))).toBeGreaterThan(peak(offsets(quiet, 1, 99)) + 1)
     expect(offsets(touched, 301, 399)).toEqual(offsets(quiet, 301, 399))
+  })
+})
+
+describe('a wave touched where the path runs down a phone screen', () => {
+  // On a phone the rail runs down the middle of a 66px column: the screen edge is 49px to its left
+  // and the stage text starts 41px to its right. The wave must stay 5px clear of that text.
+  const RAIL_X = 49
+  const CLEAR_OF_TEXT_PX = 41 - 5
+  const PHONE: PathPoint[] = [0, 182, 390, 573, 755].map((y) => ({ x: RAIL_X, y }))
+
+  it('stays clear of the stage text wherever the mouse or finger is, at every moment of the wave', () => {
+    let furthest = 0
+    for (const picked of [-1, 2]) {
+      const amps = segmentAmplitudeTargets(PHONE.length - 1, picked, -1)
+      for (let x = -260; x <= 320; x += 37) {
+        for (let y = 5; y < 755; y += 97) {
+          const touches = touchTargets(PHONE, { x, y }, DOWN_PAGE_GRIP).map((t) => t ?? NONE)
+          for (let phase = 0; phase < 2 * Math.PI; phase += Math.PI / 3) {
+            for (const point of parse(buildSignalPath(PHONE, amps, phase, touches))) {
+              furthest = Math.max(furthest, Math.abs(point.x - RAIL_X))
+            }
+          }
+        }
+      }
+    }
+    expect(furthest).toBeLessThanOrEqual(CLEAR_OF_TEXT_PX)
+    // It does answer: a held wave swings well past the 10px it reaches untouched.
+    expect(furthest).toBeGreaterThan(20)
   })
 })
 

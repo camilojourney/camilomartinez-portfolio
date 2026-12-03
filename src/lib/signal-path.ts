@@ -35,7 +35,13 @@ const NEIGHBOUR_SHARE_PX = 3.5
 const TOUCH_EDGE = 0.06
 const GRIP_TOLERANCE = 0.002
 
-/** A mouse on one segment. */
+/**
+ * Share of the grip used where the path runs down the page. There the stage text starts 41px beside
+ * the rail; at this share a held wave stays at least 5px clear of it. The owner approved it on 2026-12-03.
+ */
+export const DOWN_PAGE_GRIP = 0.65
+
+/** A mouse or finger on one segment. */
 export interface Touch {
   /** 0 is no hold; 1 is the mouse right on the segment. */
   grip: number
@@ -81,10 +87,11 @@ export function easeAmplitudes(
 }
 
 /**
- * What a mouse at `pointer` does to each segment: a touch for the segment it is beside and within
- * reach of, null for the rest. Works in any direction, like the wave itself.
+ * What a mouse or finger at `pointer` does to each segment: a touch for the segment it is beside and
+ * within reach of, null for the rest. Works in any direction, like the wave itself. `strength` is the
+ * share of the full grip it may take.
  */
-export function touchTargets(points: readonly PathPoint[], pointer: PathPoint | null): (Touch | null)[] {
+export function touchTargets(points: readonly PathPoint[], pointer: PathPoint | null, strength = 1): (Touch | null)[] {
   return points.slice(0, -1).map((from, i) => {
     const to = points[i + 1]
     if (!pointer || !to) return null
@@ -93,7 +100,7 @@ export function touchTargets(points: readonly PathPoint[], pointer: PathPoint | 
     const uy = (to.y - from.y) / length
     const along = (pointer.x - from.x) * ux + (pointer.y - from.y) * uy
     const lift = (pointer.y - from.y) * ux - (pointer.x - from.x) * uy
-    const grip = 1 - Math.abs(lift) / TOUCH_REACH_PX
+    const grip = strength * (1 - Math.abs(lift) / TOUCH_REACH_PX)
     return along < 0 || along > length || grip <= 0 ? null : { grip, at: along / length, lift }
   })
 }
