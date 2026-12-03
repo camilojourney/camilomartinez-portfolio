@@ -81,7 +81,7 @@ describe('every project page', () => {
   })
 
   it('knows the real size of every screenshot, so each is framed in its own shape', () => {
-    for (const story of [...selectedProjects, ...otherProjects].filter((entry) => !entry.artwork)) {
+    for (const story of projectStories.filter((entry) => !entry.artwork)) {
       // A PNG states its width and height at bytes 16 to 24.
       const file = readFileSync(join(process.cwd(), 'public', story.previewImage))
       expect(story.previewSize, story.previewImage).toEqual([file.readUInt32BE(16), file.readUInt32BE(20)])
