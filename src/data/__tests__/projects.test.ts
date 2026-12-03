@@ -89,8 +89,12 @@ describe('every project page', () => {
     }
   })
 
-  it('shows drawn artwork for the six board projects and a real screenshot for the rest', () => {
-    expect(projectStories.filter((story) => story.artwork).map((story) => story.slug)).toEqual(slugs(selectedProjects).slice(0, 6))
+  it('uses the approved artwork for both shelves, with the analytics overview keeping its screenshot', () => {
+    const approved = [...selectedProjects.slice(0, 6), ...otherProjects]
+    expect(approved.every((story) => story.artwork)).toBe(true)
+    expect(approved.every((story) => story.previewImage.endsWith('.webp'))).toBe(true)
+    expect(approved.every((story) => story.previewSize[0] === 1500 && story.previewSize[1] === 844)).toBe(true)
+    expect(selectedProjects.find((story) => story.slug === 'data-analytics-portfolio')?.artwork).toBe(false)
   })
 })
 

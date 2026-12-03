@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send, Loader2, X } from 'lucide-react';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/profile';
 import { readSse, renderChatContent } from '@/lib/chat/format';
@@ -53,6 +52,20 @@ function conversationHistory(messages: Message[]): Message[] {
   }
 
   return history;
+}
+
+/** The selected CM speech badge inherits the site's light/dark ink, paper and cobalt. */
+function ChatMark({ size }: { size: 28 | 44 }) {
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} fill="none" aria-hidden="true" focusable="false" data-chat-mark className="shrink-0 rounded-full">
+      <circle cx="32" cy="32" r="31" fill="rgb(var(--ink))"/>
+      <path d="M32 13C20.8 13 12.5 20.6 12.5 30.6C12.5 40.6 20.8 48.2 32 48.2C35.2 48.2 38.2 47.6 40.8 46.5L49.5 49.8L46.9 42C49.8 38.9 51.5 34.9 51.5 30.6C51.5 20.6 43.2 13 32 13Z" fill="rgb(var(--page))"/>
+      <g transform="translate(32 30.5) scale(0.55) translate(-31.6 -32)">
+        <path fill="rgb(var(--ink))" d="M27.8 17.5L28.6 24.8H27.2C26.1 19.8 23.1 17 19.1 17C13.5 17 10.4 22.2 10.4 32C10.4 41.8 13.5 47 19.4 47C24.1 47 27.3 43.4 28.3 37L29.5 16.2H25.5V14.7H35.5L43.5 39.2L51.1 14.7H57.5V16.2H54.3V47.8H57.5V49.3H46.1V47.8H49.5V20.6L41.1 49.3H39.7L31.1 21.6L29.7 37.2C28.5 45 24.5 49.3 18.5 49.3C10.9 49.3 5.7 42.6 5.7 32C5.7 21.4 10.9 14.7 18.8 14.7C22.5 14.7 25.5 15.9 27.8 17.5Z"/>
+      </g>
+      <circle cx="48.5" cy="15.5" r="4" fill="rgb(var(--accent))" stroke="rgb(var(--ink))" strokeWidth="2"/>
+    </svg>
+  );
 }
 
 export default function ChatWidget() {
@@ -278,13 +291,7 @@ export default function ChatWidget() {
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <Image
-                src="/bot-avatar.png"
-                alt=""
-                width={28}
-                height={28}
-                className="rounded-full border border-line"
-              />
+              <ChatMark size={28} />
               <div>
                 <p className="text-sm font-semibold leading-none text-ink">Ask Camilo</p>
                 <p className="mt-1 text-xs text-muted">{ROLE}</p>
@@ -443,7 +450,7 @@ export default function ChatWidget() {
         {open ? (
           <X className="h-4 w-4" />
         ) : (
-          <Image src="/bot-avatar.png" alt="" width={44} height={44} className="h-full w-full rounded-full object-cover" />
+          <ChatMark size={44} />
         )}
       </button>
     </div>

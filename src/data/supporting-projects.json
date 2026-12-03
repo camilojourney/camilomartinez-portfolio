@@ -12,14 +12,18 @@
       "Multi-agent systems",
       "Hackathon"
     ],
-    "previewImage": "/images/projects/ai-advisor-board.png",
-    "previewSize": [1100, 640],
-    "caption": "The board before a question is submitted. No discussion was sent to a model.",
+    "previewImage": "/images/board/ai-advisor-board.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "link": {
       "label": "ai-advisor-board.vercel.app",
       "href": "https://ai-advisor-board.vercel.app"
     },
-    "github": "https://github.com/Bench-amblee/ai-advisory-board"
+    "github": "https://github.com/Bench-amblee/ai-advisory-board",
+    "artwork": true,
+    "alt": "Three faceless clay figures around a cream roundtable connect one question bubble to a single cobalt recommendation card"
   },
   {
     "slug": "genpeli",
@@ -61,13 +65,17 @@
       "FFmpeg",
       "Whisper"
     ],
-    "previewImage": "/images/projects/genpeli.png",
-    "previewSize": [912, 627],
-    "caption": "Genpeli’s EditAI front end, before any media is uploaded.",
+    "previewImage": "/images/board/genpeli.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "link": {
       "label": "editai.ai",
       "href": "https://editai.ai"
-    }
+    },
+    "artwork": true,
+    "alt": "A matte charcoal film reel unwinds through a cobalt slicing arch topped with scissors into three upright short-video cards with play triangles and blank caption bars, while a hand lifts the front clip"
   },
   {
     "slug": "interactive-chatbot",
@@ -81,14 +89,18 @@
       "Chat",
       "LLM evaluation"
     ],
-    "previewImage": "/images/projects/interactive-chatbot.png",
-    "previewSize": [1010, 204],
-    "caption": "The portfolio chat before a message is sent.",
+    "previewImage": "/images/board/interactive-chatbot.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "link": {
       "label": "Open the chat",
       "href": "/about#chat-heading"
     },
-    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio",
+    "artwork": true,
+    "alt": "A painted evening desk under a warm brass lamp where glowing cobalt threads rise from open notebooks and clipped note cards into a translucent speech bubble beside a golden lens ring"
   },
   {
     "slug": "focus-time",
@@ -133,14 +145,18 @@
       "Rust",
       "Desktop"
     ],
-    "previewImage": "/images/projects/focus-time.png",
-    "previewSize": [374, 504],
-    "caption": "The app’s timer interface, opened without a native session or personal history.",
+    "previewImage": "/images/board/focus-time.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "link": {
       "label": "App details and download",
       "href": "/apps/focus-time"
     },
-    "github": "https://github.com/camilojourney/Focusing-App"
+    "github": "https://github.com/camilojourney/Focusing-App",
+    "artwork": true,
+    "alt": "A cream numberless timer with a cobalt quarter-circle wedge sits beside four check-in dots, a small chime and a charcoal padlock"
   },
   {
     "slug": "astoria-conquest",
@@ -185,14 +201,18 @@
       "Maps",
       "Street coverage"
     ],
-    "previewImage": "/images/projects/astoria-conquest.png",
-    "previewSize": [1443, 692],
-    "caption": "The final map from the Astoria page: every street in grey, the streets I ran in blue.",
+    "previewImage": "/images/board/astoria-conquest.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "link": {
       "label": "Explore the map",
       "href": "/apps/astoria-conquest"
     },
-    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio",
+    "artwork": true,
+    "alt": "A daylight flat lay pairs an unlabeled street map traced partly in cobalt with running shoes, a blank watch and a cobalt pen"
   },
   {
     "slug": "accountability-partner",
@@ -206,11 +226,15 @@
       "WHOOP",
       "Weekly summaries"
     ],
-    "previewImage": "/images/projects/accountability-partner.png",
-    "previewSize": [672, 149],
-    "caption": "The dashboard running without workout records. No personal readings are shown.",
+    "previewImage": "/images/board/accountability-partner.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "opens": "/apps/accountability-partner",
-    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio",
+    "artwork": true,
+    "alt": "Three cream weekly tracking columns topped by a running shoe, meditation stones and a moon hold cobalt beads with a few empty slots"
   },
   {
     "slug": "nlp-data-science",
@@ -242,14 +266,18 @@
       "NLP",
       "Speech assessment"
     ],
-    "previewImage": "/images/projects/nlp-data-science.png",
-    "previewSize": [713, 76],
-    "caption": "Title of the published pronunciation severity study.",
+    "previewImage": "/images/board/nlp-data-science.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "link": {
       "label": "Read the presentation",
       "href": "/nlp-presentation_final.html"
     },
-    "github": "https://github.com/camilojourney/pronunciation-error-detection"
+    "github": "https://github.com/camilojourney/pronunciation-error-detection",
+    "artwork": true,
+    "alt": "A matte charcoal studio microphone emits rounded acoustic wave bars while a cobalt-rimmed magnifying glass highlights tall cobalt bars in the center"
   },
   {
     "slug": "hrv-research",
@@ -263,14 +291,18 @@
       "WHOOP",
       "Research"
     ],
-    "previewImage": "/images/projects/hrv-research.png",
-    "previewSize": [1100, 210],
-    "caption": "The published research report, cropped above the results.",
+    "previewImage": "/images/board/hrv-research.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "link": {
       "label": "Read the report",
       "href": "/hrv-research.html"
     },
-    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio",
+    "artwork": true,
+    "alt": "A charcoal clay heart sends a cobalt pulse across variably spaced cream interval pillars beneath a magnifying lens"
   },
   {
     "slug": "uber-nyc-dashboard",
@@ -314,13 +346,17 @@
       "Plotly Dash",
       "Data analysis"
     ],
-    "previewImage": "/images/previews_main/uber_dashboard.png",
-    "previewSize": [3262, 1490],
-    "caption": "Charts from the dashboard using the project’s aggregated public datasets.",
+    "previewImage": "/images/board/uber-nyc-dashboard.webp",
+    "previewSize": [
+      1500,
+      844
+    ],
     "link": {
       "label": "uber.camilomartinez.co",
       "href": "https://uber.camilomartinez.co"
     },
-    "github": "https://github.com/camilojourney/camilomartinez-portfolio"
+    "github": "https://github.com/camilojourney/camilomartinez-portfolio",
+    "artwork": true,
+    "alt": "An isometric clay city avenue with charcoal and cobalt sedans under a cobalt raincloud beside rising cobalt-and-charcoal demand bars"
   }
 ]
