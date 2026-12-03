@@ -129,6 +129,10 @@ export async function askAssistant(
   const { provider, database, visitor } = ready;
   const { cookie } = visitor;
 
+  const admission = await admit(database, visitor, provider.model);
+  if (!admission.admitted) return { status: 'limited', reason: admission.reason, resetAt: admission.resetAt, quota: admission.quota, cookie };
+  const { quota, reservationId } = admission;
+
   let summaries = '';
   try {
     summaries = await weeklySummaries(database, [turn.message, ...turn.history.map(entry => entry.content)]);
@@ -137,10 +141,6 @@ export async function askAssistant(
     console.error('[chat] weekly_summaries_unavailable');
   }
   const messages = buildMessages(turn, summaries);
-
-  const admission = await admit(database, visitor, provider.model);
-  if (!admission.admitted) return { status: 'limited', reason: admission.reason, resetAt: admission.resetAt, quota: admission.quota, cookie };
-  const { quota, reservationId } = admission;
 
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(new Error('chat_timeout')), ANSWER_TIMEOUT_MS);

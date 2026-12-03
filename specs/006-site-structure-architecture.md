@@ -37,7 +37,7 @@ camilomartinez-portfolio/
 
 ## Data Flow
 ```
-Frontend (Server Components) → Server Actions → Backend API (/api/ai, /api/analytics)
+Frontend (Server Components) → Server Actions → Backend API (/api/ai)
                           ↓
 PostgreSQL (pgvector) ←→ Redis (cache/rate-limit) ←→ External APIs (WHOOP/Strava)
                           ↓

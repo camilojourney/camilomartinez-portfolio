@@ -129,6 +129,7 @@ describe('admission comes before every call', () => {
     expect(await askAssistant(request(), turn)).toMatchObject({ status: 'limited', reason: 'weekly_budget', resetAt: quota.weekReset, quota });
     expect(steps).toEqual(['admit']);
     expect(clients).toEqual([]);
+    expect(weeklySummaries).not.toHaveBeenCalled();
   });
 
   it('does not call the model when the ledger fails', async () => {
@@ -136,6 +137,7 @@ describe('admission comes before every call', () => {
     await expect(askAssistant(request(), turn)).rejects.toThrow('connection refused');
     expect(steps).toEqual(['admit']);
     expect(clients).toEqual([]);
+    expect(weeklySummaries).not.toHaveBeenCalled();
   });
 
   it('answers without the weekly figures when they cannot be read', async () => {

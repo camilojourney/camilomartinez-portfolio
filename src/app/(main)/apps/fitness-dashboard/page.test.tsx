@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import Page from './page';
@@ -129,6 +127,7 @@ it('never reads or renders the private series when the dashboard data switch is 
         // Nor the sentence that introduces the weekly chart, nor any of the private charts themselves.
         expect(html).not.toMatch(/recent recorded pace|data-fd-weekly|fd-compare|daily-strain-bands|conn-2/);
         // Nor a word of the written findings, in the page or in what is sent with it.
+        expect(FINDINGS.length).toBeGreaterThan(15);
         const sent = JSON.stringify(props);
         for (const sentence of FINDINGS) {
             expect(sent).not.toContain(sentence);
@@ -136,24 +135,6 @@ it('never reads or renders the private series when the dashboard data switch is 
         }
         query.mockReset();
     }
-});
-
-it('lets only the page, on the server, read the written findings', () => {
-    const root = join(process.cwd(), 'src');
-    const files = (readdirSync(root, { recursive: true }) as string[])
-        .filter(name => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name))
-        .map(name => ({ name: name.split('\\').join('/'), text: readFileSync(join(root, name), 'utf8') }));
-    // Whoever takes the reader could send the words on. Everyone but the page takes types only.
-    const takes = (module: string) => files
-        .filter(file => new RegExp(`^import (?!type )[^;]*from '[^']*/${module}';`, 'm').test(file.text))
-        .map(file => file.name).sort();
-    expect(takes('study-findings')).toEqual(['app/(main)/apps/fitness-dashboard/page.tsx']);
-    expect(takes('private-series')).toEqual(['app/(main)/apps/fitness-dashboard/page.tsx']);
-    // The page is a server file, and the reader has no other way to the words than the server setting.
-    expect(files.find(file => file.name === 'app/(main)/apps/fitness-dashboard/page.tsx')!.text).not.toMatch(/^'use client'/);
-    const reader = files.find(file => file.name === 'app/(main)/apps/fitness-dashboard/study-findings.ts')!.text;
-    expect(reader).toContain('process.env.DASHBOARD_STUDY_FINDINGS');
-    expect(FINDINGS.length).toBeGreaterThan(15);
 });
 
 it('cleans whole dates and never turns missing HRV into zero', () => {

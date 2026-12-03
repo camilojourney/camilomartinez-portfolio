@@ -10,8 +10,10 @@ pnpm dev:all  # Starts frontend:3005 + backend:8005
 
 **Env Setup**:
 - Copy `.env.example` → `.env`
-- Add `DATABASE_URL`, Strava/WHOOP OAuth creds, and one chat provider key:
-  `AI_PROXY_API_KEY`, `GROQ_API_KEY`, or `OPENAI_API_KEY`.
+- Add `DATABASE_URL` and the Strava/WHOOP OAuth creds.
+- The site assistant needs all four of `CHAT_GROQ_API_KEY`, `CHAT_GROQ_MODEL`,
+  `CHAT_DATABASE_URL` and `CHAT_VISITOR_SECRET`; with any unset it gives its offline
+  fallback. See [spec 008](008-public-chat.md).
 
 **DB**:
 ```bash
