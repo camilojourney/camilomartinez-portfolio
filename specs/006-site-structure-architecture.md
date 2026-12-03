@@ -54,7 +54,7 @@ AI Services (provider chain + RAG) → Structured Insights → Streaming UI (Sus
 ## Backend Routers
 | Prefix | Tags | Key Endpoints |
 |--------|------|---------------|
-| `/api/ai` | AI & Analytics | `/query`, `/trainer/run-cycle` |
+| `/api/ai` | AI & Analytics (owner only) | `/query`, `/chat/*`, `/embeddings/*` |
 | `/api/system` | Operations | `/health`, `/health/detailed` (admin key) |
 
 **Middleware Stack**: CORS → TrustedHost → RateLimit (Redis, 5/day) → Logging → Timing.
