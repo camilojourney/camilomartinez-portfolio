@@ -1,53 +1,15 @@
 # Camilo Martinez Portfolio - Features & Components
 
 ## Core Features
-| Feature | Description | Tech |
-|---------|-------------|------|
-| **Fitness Data Ingestion** | Sync WHOOP sleep/recovery + Strava workouts | OAuth2 APIs, Celery tasks |
-| **AI Analytics** | RAG-powered insights (OpenAI-compatible chat + pgvector embeddings) | Provider chain, vector search on docs/schema |
-| **Dashboards** | Interactive charts (sleep trends, workout maps) | Recharts, SVG map |
-| **AI Coach** | Streaming chat for personalized advice | Server-Sent Events, Suspense |
-| **Rate-Limited Queries** | 5 AI queries/day (Redis-enforced) | Custom middleware |
-| **Health Checks** | System/integration status | FastAPI endpoints |
 
-## UI Components Catalog
-### Primitives (shadcn/ui)
-| Component | Usage |
-|-----------|-------|
-| Button, Card, Dialog | Forms, modals |
-| Table, Chart | Data display |
-| Map (SVG) | Astoria run routes |
+The portfolio syncs WHOOP sleep and recovery data and Strava workouts, presents fitness analytics charts and an Astoria run map, and provides system health checks. See [ARCHITECTURE.md](../ARCHITECTURE.md) for the current features, data pipelines and API routes.
 
-### Domain Components
-```
-components/
-├── charts/
-│   ├── SleepTrendChart.tsx     # Line chart w/ date-fns
-│   └── WorkoutSummary.tsx      # Bar chart (Recharts)
-├── features/
-│   ├── WhoopCard.tsx           # Recovery/sleep snapshot
-│   ├── StravaTimeline.tsx      # Activity feed
-│   └── AIChatBubble.tsx        # Streaming responses
-└── layout/
-    ├── Navbar.tsx              # Responsive nav
-    └── DashboardShell.tsx      # Sidebar + main
-```
+The site assistant, including streaming responses and usage limits, is described in [spec 008](008-public-chat.md).
 
-## Key Libraries & Hooks
-| Library | Purpose |
-|---------|---------|
-| `framer-motion` | Page transitions, animations |
-| `@radix-ui/react-slot` | Composite primitives |
-| `date-fns-tz` | Timezone-aware formatting |
-| `next-mdx-remote` | Blog/projects (MDX) |
-| `next-auth` | Auth sessions |
+## UI Components and Libraries
 
-**State Management**:
-- Server: Actions + `cache/revalidate`.
-- Client: Zustand (microstores per feature), React Query (API caching).
+See the frontend section of [ARCHITECTURE.md](../ARCHITECTURE.md) for component organization and rendering conventions. Frontend dependencies are declared in [package.json](../package.json).
 
 ## Integrations
 - WHOOP: NextAuth sign-in (`/api/auth/[...nextauth]`), limited to the owner.
 - Strava: connected by the owner through `/api/auth/strava/authorize` and `/api/auth/strava/callback`; the weekly sync runs as `POST /api/cron/strava-monday-sync`, which requires `CRON_SECRET`.
-
-*Generated: 2026-02-07*
