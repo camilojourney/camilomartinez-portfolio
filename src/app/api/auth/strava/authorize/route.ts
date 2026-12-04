@@ -6,20 +6,16 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
-
-function resolveBaseUrl(request: NextRequest): string {
-  const configured = process.env.NEXTAUTH_URL || process.env.VERCEL_URL;
-  if (configured) {
-    return configured.startsWith('http') ? configured : `https://${configured}`;
-  }
-  return request.nextUrl.origin;
-}
+import { refuseUnlessOwner, siteUrl } from '@/lib/security/strava-connect';
 
 export async function GET(request: NextRequest) {
   try {
     const clientId = process.env.STRAVA_CLIENT_ID;
-    const baseUrl = resolveBaseUrl(request);
-    
+    const baseUrl = siteUrl(request);
+
+    const refused = await refuseUnlessOwner(baseUrl);
+    if (refused) return refused;
+
     if (!clientId) {
       return NextResponse.json(
         { error: 'Strava client ID not configured' },

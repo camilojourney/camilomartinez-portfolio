@@ -5,6 +5,8 @@
 // html[data-theme="dark"], so utilities such as `bg-surface/60` keep working.
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
+const type = (step, leading) => [`var(--type-${step})`, `var(--leading-${leading})`];
+
 module.exports = {
   content: [
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -12,6 +14,17 @@ module.exports = {
     './src/lib/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
+    fontSize: {
+      xs: type('caption', 'compact'),
+      sm: type('small', 'compact'),
+      base: type('body', 'body'),
+      lg: type('lead', 'compact'),
+      xl: type('lead', 'heading'),
+      '2xl': type('subheading', 'heading'),
+      '3xl': type('heading', 'heading'),
+      '4xl': type('heading', 'heading'),
+      display: type('display', 'display'),
+    },
     extend: {
       colors: {
         page: token('page'),

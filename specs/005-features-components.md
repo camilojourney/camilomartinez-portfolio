@@ -5,7 +5,7 @@
 |---------|-------------|------|
 | **Fitness Data Ingestion** | Sync WHOOP sleep/recovery + Strava workouts | OAuth2 APIs, Celery tasks |
 | **AI Analytics** | RAG-powered insights (OpenAI-compatible chat + pgvector embeddings) | Provider chain, vector search on docs/schema |
-| **Dashboards** | Interactive charts (sleep trends, workout maps) | Recharts, React Leaflet, Turf.js |
+| **Dashboards** | Interactive charts (sleep trends, workout maps) | Recharts, SVG map |
 | **AI Coach** | Streaming chat for personalized advice | Server-Sent Events, Suspense |
 | **Rate-Limited Queries** | 5 AI queries/day (Redis-enforced) | Custom middleware |
 | **Health Checks** | System/integration status | FastAPI endpoints |
@@ -16,7 +16,7 @@
 |-----------|-------|
 | Button, Card, Dialog | Forms, modals |
 | Table, Chart | Data display |
-| Map (Leaflet) | Workout routes (polylines) |
+| Map (SVG) | Astoria run routes |
 
 ### Domain Components
 ```
@@ -47,13 +47,7 @@ components/
 - Client: Zustand (microstores per feature), React Query (API caching).
 
 ## Integrations
-```tsx
-// Example: Strava sync
-const syncStrava = serverAction(async () => {
-  const res = await fetch(`${API_URL}/api/integrations/strava/sync`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-});
-```
+- WHOOP: NextAuth sign-in (`/api/auth/[...nextauth]`), limited to the owner.
+- Strava: connected by the owner through `/api/auth/strava/authorize` and `/api/auth/strava/callback`; the weekly sync runs as `POST /api/cron/strava-monday-sync`, which requires `CRON_SECRET`.
 
 *Generated: 2026-02-07*

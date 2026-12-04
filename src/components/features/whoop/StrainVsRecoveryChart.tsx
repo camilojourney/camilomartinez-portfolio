@@ -207,7 +207,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                                 y={padding.top + plotHeight + 20}
                                 textAnchor="middle"
                                 fill="rgb(var(--muted))"
-                                fontSize="12"
+                                fontSize="var(--type-chart)"
                             >
                                 {strain}
                             </text>
@@ -222,7 +222,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                                 y={padding.top + yScale(recovery) + 4}
                                 textAnchor="middle"
                                 fill="rgb(var(--muted))"
-                                fontSize="12"
+                                fontSize="var(--type-chart)"
                             >
                                 {recovery}%
                             </text>
@@ -274,7 +274,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                         y={chartHeight - 10}
                         textAnchor="middle"
                         fill="rgb(var(--muted))"
-                        fontSize="14"
+                        fontSize="var(--type-chart)"
                         fontWeight="300"
                     >
                         Strain Score
@@ -284,7 +284,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                         y={padding.top + plotHeight / 2}
                         textAnchor="middle"
                         fill="rgb(var(--muted))"
-                        fontSize="14"
+                        fontSize="var(--type-chart)"
                         fontWeight="300"
                         transform={`rotate(-90, 20, ${padding.top + plotHeight / 2})`}
                     >
@@ -333,12 +333,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                             )}
                         </p>
                         <p className="text-muted font-light">
-                            {Math.abs(correlation) > 0.3
-                                ? correlation > 0
-                                    ? "Higher strain days tend to result in better recovery scores—indicating effective training adaptation."
-                                    : "Higher strain days tend to result in lower recovery scores—suggesting the need for better load management."
-                                : "No clear linear relationship between strain and recovery—recovery depends on multiple factors beyond daily strain."
-                            }
+                            Earlier cycle strain is paired with a later morning score. Their association does not establish cause.
                         </p>
                     </div>
                 </div>
@@ -347,7 +342,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                 <div>
                     <h3 className="text-base sm:text-lg font-medium text-ink mb-2 sm:mb-4 flex items-center gap-2">
                         <span>🎯</span>
-                        60% Recovery Target
+                        Fitted strain at 60% recovery
                     </h3>
                     {strainFor60Recovery !== null ? (
                         <div className="space-y-2">
@@ -358,7 +353,7 @@ export function StrainVsRecoveryChart({ data }: StrainVsRecoveryProps) {
                                 R² = {(correlation * correlation).toFixed(3)}
                             </div>
                             <div className="text-xs text-muted">
-                                Based on your personal pattern
+                                Descriptive fit, not a training target
                             </div>
                         </div>
                     ) : (

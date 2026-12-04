@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('External Links', () => {
-  test('AC-019: Holus Observatory candidate rejects 404', async ({ request }) => {
-    const response = await request.get('https://holus-observatory.vercel.app');
-    const status = response.status();
-    expect((status >= 200 && status < 400) || status === 401).toBe(true);
+  test('AC-019: the retired observatory deployment is not offered', async ({ request }) => {
+    const response = await request.get('/projects');
+    expect(response.status()).toBe(200);
+    expect(await response.text()).not.toContain('holus-observatory.vercel.app');
   });
 
   test('AC-020: Invoz link works', async ({ request }) => {
@@ -18,7 +18,7 @@ test.describe('External Links', () => {
   });
 
   test('AC-022: Genpeli link works', async ({ request }) => {
-    const response = await request.get('https://www.editai.ai');
+    const response = await request.get('https://editai.ai');
     expect(response.status()).toBeLessThan(400);
   });
 
@@ -34,8 +34,12 @@ test.describe('External Links', () => {
     expect(response.status()).toBe(200);
   });
 
-  test('AC-025: Job Tracker link works', async ({ request }) => {
-    const response = await request.get('https://job-tracker-swart-eta.vercel.app');
+  test('AC-025: Job Tracker links to its repository, not a stale demo', async ({ request }) => {
+    const response = await request.get('/projects/job-tracker');
     expect(response.status()).toBe(200);
+    const html = await response.text();
+    // The owner named the repository public on 2026-11-28.
+    expect(html).toContain('https://github.com/camilojourney/job-tracker');
+    expect(html).not.toContain('job-tracker-swart-eta.vercel.app');
   });
 });

@@ -1,6 +1,7 @@
 import Link from 'next/link'
+import HomeLink from './home-link'
 import ThemeToggle from './theme-toggle'
-import { MAILTO } from '@/lib/site'
+import { MAILTO, SITE_NAME } from '@/lib/site'
 
 export type NavPage =
   | 'home'
@@ -10,8 +11,6 @@ export type NavPage =
   | 'about'
   | 'contact'
   | 'bookshelf'
-  | 'tools'
-  | 'my-data'
 
 interface SiteHeaderProps {
   currentPage?: NavPage
@@ -26,7 +25,7 @@ const navItems = [
 
 function activeKey(page: NavPage | undefined) {
   if (!page) return undefined
-  if (page === 'home' || page === 'apps' || page === 'tools' || page === 'my-data' || page === 'bookshelf') {
+  if (page === 'home' || page === 'apps' || page === 'bookshelf') {
     return 'projects'
   }
   return page
@@ -38,15 +37,9 @@ export default function SiteHeader({ currentPage = 'home' }: SiteHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-page/95 backdrop-blur-sm">
       <div className="shell flex flex-wrap items-center gap-x-6 gap-y-2 py-3 md:py-4">
-        <Link
-          href="/"
-          className="nav-focus-target font-serif text-[1.375rem] leading-none text-ink"
-          aria-label="Juan Camilo Martinez, home"
-        >
-          Juan Camilo Martinez
-        </Link>
+        <HomeLink name={SITE_NAME} />
 
-        <nav aria-label="Primary" className="order-3 flex w-full gap-3 pt-1 text-[0.9375rem] md:order-2 md:ml-6 md:w-auto md:gap-5 md:pt-0">
+        <nav aria-label="Primary" className="order-3 flex w-full gap-3 pt-1 text-sm md:order-2 md:ml-6 md:w-auto md:gap-5 md:pt-0">
           {navItems.map((item) => {
             const isActive = active === item.key
             return (

@@ -18,6 +18,29 @@ async function expectContrast(text: Locator, background: Locator) {
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 }
 
+for (const width of [390, 1200]) {
+  test(`the fitness dashboard keeps its 44px chat launcher without an overlapping hint at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/apps/fitness-dashboard');
+    const launcher = page.getByRole('button', { name: 'Chat with AI assistant', exact: true });
+    await expect(launcher).toBeVisible();
+    await expect(page.getByText('Ask how I test AI workflows.', { exact: true })).toHaveCount(0);
+    const box = await launcher.boundingBox();
+    expect(box).toMatchObject({ width: 44, height: 44 });
+    await launcher.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+}
+
+test('the homepage teaser yields to reading on scroll', async ({ page }) => {
+  await page.goto('/');
+  const teaser = page.getByRole('button', { name: /Ask how I test AI workflows/ });
+  await expect(teaser).toBeVisible();
+  await page.mouse.wheel(0, 400);
+  await expect(teaser).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Chat with AI assistant', exact: true })).toBeVisible();
+});
+
 for (const key of ['Enter', 'Space']) {
   test(`keyboard ${key} dismisses the teaser without opening chat`, async ({ page }) => {
     await page.goto('/');
@@ -32,7 +55,7 @@ for (const key of ['Enter', 'Space']) {
 
 test('keyboard activation of the teaser still opens chat', async ({ page }) => {
   await page.goto('/');
-  const teaser = page.getByRole('button', { name: /Built a speech ML pipeline from 46 papers/ });
+  const teaser = page.getByRole('button', { name: /Ask how I test AI workflows/ });
   await teaser.focus();
   await teaser.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -45,6 +68,11 @@ for (const submission of ['input', 'send', 'suggestion', 'retry']) {
     let requests = 0;
     const pendingRequest = submission === 'retry' ? 2 : 1;
     await page.route('**/api/chat', async (route) => {
+      // Only questions are counted. Reading how many are left goes to the real route.
+      if (route.request().method() === 'GET') {
+        await route.continue();
+        return;
+      }
       requests += 1;
       if (submission === 'retry' && requests === 1) {
         await route.fulfill({ status: 503, json: { error: 'Temporarily unavailable' } });
@@ -66,7 +94,7 @@ for (const submission of ['input', 'send', 'suggestion', 'retry']) {
       await page.getByRole('button', { name: 'Chat with AI assistant', exact: true }).click();
       const input = page.getByRole('textbox', { name: 'Your question' });
       if (submission === 'suggestion') {
-        await page.getByRole('button', { name: "What's your speech ML pipeline?", exact: true }).press('Enter');
+        await page.getByRole('button', { name: 'How do you test an AI workflow?', exact: true }).press('Enter');
       } else {
         await input.fill('Tell me about your work');
         if (submission === 'send') {
@@ -165,6 +193,28 @@ test('Focus Time retains its benefit and preview content', async ({ page }) => {
   await expect(page.getByText('Stay grounded during hyperfocus', { exact: true })).toBeVisible();
   await expect(page.getByText('Review your focus patterns', { exact: true })).toBeVisible();
   await expect(page.getByText('Check-in ready', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Switch to Windows', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'Download for Windows', exact: true })).toHaveAttribute('href', '/downloads/focus-time-windows.exe');
+});
+
+test('Focus Time offers only the download that exists', async ({ page, request }) => {
+  await page.goto('/apps/focus-time');
+  const download = page.getByRole('link', { name: 'Download for macOS', exact: true });
+  await expect(download).toHaveAttribute('href', 'https://github.com/camilojourney/Focusing-App/releases/download/v1.0.0/Hyper.Awareness_1.0.0_aarch64.dmg');
+  // There is no Windows build in the repository, so the page offers none.
+  await expect(page.getByText(/Windows/)).toHaveCount(0);
+  for (const href of await page.locator('a[href^="/downloads/"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')!))) {
+    expect((await request.get(href)).status(), href).toBe(200);
+  }
+  // The Apps index is deleted; the way back is the Work page.
+  await expect(page.getByRole('link', { name: 'All projects', exact: true })).toHaveAttribute('href', '/projects');
+});
+
+test('the chat launcher is as small as a touch target allows, with its hint pointing at its centre', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const launcher = page.getByRole('button', { name: 'Chat with AI assistant', exact: true });
+  const box = (await launcher.boundingBox())!;
+  expect(box.width).toBe(44);
+  expect(box.height).toBe(44);
+  const pointer = (await page.locator('[data-chat-widget] [role="button"] > span[aria-hidden]').boundingBox())!;
+  expect(Math.abs(pointer.x + pointer.width / 2 - (box.x + box.width / 2))).toBeLessThanOrEqual(1);
 });

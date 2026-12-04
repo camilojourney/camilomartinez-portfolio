@@ -21,8 +21,10 @@ test.describe('public chatbot resilience', () => {
   test('streams mocked split SSE frames into the chat UI', async ({ page }) => {
     await page.addInitScript(() => {
       const originalFetch = window.fetch.bind(window);
+      // Only the question is replaced. Reading how many questions are left goes to the real route.
+      const asksAQuestion = (input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/api/chat') && init?.method === 'POST';
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes('/api/chat')) {
+        if (asksAQuestion(input, init)) {
           const encoder = new TextEncoder();
           return new Response(new ReadableStream({
             start(controller) {
@@ -50,8 +52,10 @@ test.describe('public chatbot resilience', () => {
       let attempts = 0;
       (window as unknown as { chatRequestBodies: string[] }).chatRequestBodies = [];
       const originalFetch = window.fetch.bind(window);
+      // Only the question is replaced. Reading how many questions are left goes to the real route.
+      const asksAQuestion = (input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/api/chat') && init?.method === 'POST';
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes('/api/chat')) {
+        if (asksAQuestion(input, init)) {
           (window as unknown as { chatRequestBodies: string[] }).chatRequestBodies.push(String(init?.body));
           attempts += 1;
           if (attempts === 1) {
@@ -86,8 +90,10 @@ test.describe('public chatbot resilience', () => {
   test('renders SSE fallback content exactly once', async ({ page }) => {
     await page.addInitScript(() => {
       const originalFetch = window.fetch.bind(window);
+      // Only the question is replaced. Reading how many questions are left goes to the real route.
+      const asksAQuestion = (input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/api/chat') && init?.method === 'POST';
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes('/api/chat')) {
+        if (asksAQuestion(input, init)) {
           return new Response(
             'data: {"error":"assistant_unavailable","content":"The assistant is temporarily unavailable."}\n\ndata: [DONE]\n\n',
             { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
@@ -109,8 +115,10 @@ test.describe('public chatbot resilience', () => {
   test('rejects a truncated stream and offers a retry', async ({ page }) => {
     await page.addInitScript(() => {
       const originalFetch = window.fetch.bind(window);
+      // Only the question is replaced. Reading how many questions are left goes to the real route.
+      const asksAQuestion = (input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/api/chat') && init?.method === 'POST';
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes('/api/chat')) {
+        if (asksAQuestion(input, init)) {
           return new Response('data: {"content":"Partial answer"}\n\n', {
             status: 200,
             headers: { 'Content-Type': 'text/event-stream' },
@@ -133,8 +141,10 @@ test.describe('public chatbot resilience', () => {
   test('rejects trailing incomplete data after the done frame', async ({ page }) => {
     await page.addInitScript(() => {
       const originalFetch = window.fetch.bind(window);
+      // Only the question is replaced. Reading how many questions are left goes to the real route.
+      const asksAQuestion = (input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/api/chat') && init?.method === 'POST';
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes('/api/chat')) {
+        if (asksAQuestion(input, init)) {
           return new Response(
             'data: {"content":"Looks complete"}\n\ndata: [DONE]\n\ndata: {"content":"unterminated',
             { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
@@ -159,8 +169,10 @@ test.describe('public chatbot resilience', () => {
       let attempts = 0;
       (window as unknown as { chatRequestBodies: string[] }).chatRequestBodies = [];
       const originalFetch = window.fetch.bind(window);
+      // Only the question is replaced. Reading how many questions are left goes to the real route.
+      const asksAQuestion = (input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/api/chat') && init?.method === 'POST';
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes('/api/chat')) {
+        if (asksAQuestion(input, init)) {
           attempts += 1;
           (window as unknown as { chatRequestBodies: string[] }).chatRequestBodies.push(String(init?.body));
           if (attempts > 1) {
@@ -171,7 +183,8 @@ test.describe('public chatbot resilience', () => {
           }
           return Response.json(
             { error: 'rate_limited', message: 'Too many chat requests. Please try again in a minute.' },
-            { status: 429, headers: { 'Retry-After': '1' } },
+            // Long enough for the locked input to be seen before it unlocks, on a busy machine too.
+            { status: 429, headers: { 'Retry-After': '3' } },
           );
         }
         return originalFetch(input, init);
@@ -187,7 +200,7 @@ test.describe('public chatbot resilience', () => {
     await expect(page.getByText('Too many chat requests. Please try again in a minute.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Retry last question' })).toHaveCount(0);
     await expect(input).toBeDisabled();
-    await expect(input).toBeEnabled({ timeout: 2_000 });
+    await expect(input).toBeEnabled({ timeout: 6_000 });
     await input.fill('Try a different question');
     await page.getByRole('button', { name: 'Send message' }).click();
     await expect(page.getByText('Available again.')).toBeVisible();
@@ -202,9 +215,11 @@ test.describe('public chatbot resilience', () => {
     await page.addInitScript(() => {
       let chatRequests = 0;
       const originalFetch = window.fetch.bind(window);
+      // Only the question is replaced. Reading how many questions are left goes to the real route.
+      const asksAQuestion = (input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/api/chat') && init?.method === 'POST';
       (window as unknown as { chatRequests: number }).chatRequests = 0;
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes('/api/chat')) {
+        if (asksAQuestion(input, init)) {
           chatRequests += 1;
           (window as unknown as { chatRequests: number }).chatRequests = chatRequests;
           await new Promise((resolve) => setTimeout(resolve, 300));
@@ -233,9 +248,11 @@ test.describe('public chatbot resilience', () => {
   test('aborts an in-flight chat request when the widget closes', async ({ page }) => {
     await page.addInitScript(() => {
       const originalFetch = window.fetch.bind(window);
+      // Only the question is replaced. Reading how many questions are left goes to the real route.
+      const asksAQuestion = (input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/api/chat') && init?.method === 'POST';
       (window as unknown as { chatAborted: boolean }).chatAborted = false;
       window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (String(input).includes('/api/chat')) {
+        if (asksAQuestion(input, init)) {
           init?.signal?.addEventListener('abort', () => {
             (window as unknown as { chatAborted: boolean }).chatAborted = true;
           });

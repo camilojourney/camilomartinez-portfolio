@@ -1,0 +1,1968 @@
+/* ============================================================
+   Fitness dashboard (/apps/fitness-dashboard)
+   Loaded by that page only. Every rule is scoped to .fd-page so a
+   later client-side navigation cannot restyle another page.
+   Colors come from the design tokens in globals.css.
+   ============================================================ */
+
+/* ============================================================
+   Page Rhythm, Section Headers (5/7 Desktop), & Editorial Ledger Cards
+   ============================================================ */
+
+.fd-page .fd-body {
+  padding-top: 1.5rem;
+}
+
+.fd-page .fd-sections > * + * {
+  margin-top: 2rem;
+}
+
+.fd-page .fd-sections > section + section {
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(var(--line));
+}
+
+.fd-page .fd-section-head {
+  display: grid;
+  gap: 1rem;
+}
+
+.fd-page .fd-section-body {
+  margin-top: 1.25rem;
+}
+
+.fd-page section h2.title-lg {
+  font-size: var(--type-subheading);
+  line-height: var(--leading-heading);
+}
+
+@media (min-width: 768px) {
+  .fd-page .fd-body {
+    padding-top: 1.75rem;
+  }
+
+  .fd-page .fd-sections > * + * {
+    margin-top: 2.5rem;
+  }
+
+  .fd-page .fd-sections > section + section {
+    padding-top: 2rem;
+  }
+
+  .fd-page .fd-section-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+
+  .fd-page .fd-section-head > :first-child {
+    grid-column: span 5 / span 5;
+  }
+
+  .fd-page .fd-section-head > :last-child {
+    grid-column: span 7 / span 7;
+  }
+
+  .fd-page .fd-recovery-title {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fd-page .fd-section-head {
+    column-gap: 3rem;
+  }
+}
+
+/* Hero facts mobile alignment: keep 44px link target while aligning dt/dd vertically */
+
+@media (max-width: 767px), (pointer: coarse) {
+  .fd-page .facts dt {
+    display: flex;
+    align-items: center;
+  }
+
+  .fd-page .facts dd:has(.mobile-link-target) {
+    padding-top: 0.15rem;
+    padding-bottom: 0.15rem;
+  }
+}
+
+/* "About chart labels" quiet popover below hero description, aligned right (zero page shift) */
+
+.fd-page header.rise-in {
+  position: relative;
+  z-index: 25;
+}
+
+.fd-page .fd-method-guide-row {
+  display: flex;
+  justify-content: flex-start;
+  max-width: 44rem;
+  margin-top: 0.85rem;
+}
+
+.fd-page .fd-method-guide {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fd-page .fd-method-guide summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.25rem 0.55rem 0.25rem 0.4rem;
+  border: 1px solid rgb(var(--line));
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  color: rgb(var(--muted));
+  cursor: pointer;
+  list-style: none;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .fd-page .fd-method-guide summary {
+    min-height: 44px;
+    padding: 0.35rem 0.75rem 0.35rem 0.55rem;
+  }
+}
+
+.fd-page .fd-method-guide summary::-webkit-details-marker {
+  display: none;
+}
+
+.fd-page .fd-method-guide summary::before {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid rgb(var(--line-strong));
+  border-radius: 999px;
+  font-size: var(--type-caption);
+  line-height: var(--leading-display);
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-method-guide[open] summary {
+  border-color: rgb(var(--accent));
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-method-guide[open] summary::before {
+  content: '-';
+  border-color: rgb(var(--accent));
+  color: rgb(var(--accent));
+}
+
+.fd-page .fd-method-guide summary:hover {
+  border-color: rgb(var(--line-strong));
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-method-guide summary:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+.fd-page .fd-method-guide-body {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 0;
+  right: auto;
+  z-index: 40;
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 1rem 1.15rem;
+  border: 1px solid rgb(var(--line-strong));
+  border-radius: 0.75rem;
+  background: rgb(var(--surface));
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.14);
+  font-size: var(--type-small);
+  line-height: var(--leading-body);
+  color: rgb(var(--muted));
+  text-align: left;
+}
+
+html[data-theme='dark'] .fd-page .fd-method-guide-body {
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.52);
+}
+
+.fd-page .fd-method-guide-pophead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgb(var(--line));
+}
+
+.fd-page .fd-method-guide-poptitle {
+  margin: 0;
+  font-family: var(--font-sans), Inter, system-ui, sans-serif;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-method-guide-close {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  /* A 44px touch target around the 28px mark. The negative margin keeps the header's height. */
+  width: 44px;
+  height: 44px;
+  margin: -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--muted));
+  font: inherit;
+  font-size: var(--type-body);
+  line-height: var(--leading-display);
+  cursor: pointer;
+}
+
+.fd-page .fd-method-guide-close::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgb(var(--line));
+  border-radius: 6px;
+}
+
+.fd-page .fd-method-guide-close:hover {
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-method-guide-close:hover::before {
+  border-color: rgb(var(--line-strong));
+}
+
+.fd-page .fd-method-guide-close:focus-visible {
+  outline: none;
+}
+
+.fd-page .fd-method-guide-close:focus-visible::before {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+.fd-page .fd-method-guide-body dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  margin: 0 0 0.75rem;
+}
+
+.fd-page .fd-method-guide-body dt {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-method-guide-body dd {
+  margin: 0.12rem 0 0;
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-method-guide-body p {
+  margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgb(var(--line));
+  font-size: var(--type-caption);
+  color: rgb(var(--muted));
+}
+
+@media (max-width: 640px) {
+  .fd-page .fd-method-guide-row {
+    margin-top: 0.5rem;
+  }
+
+  .fd-page .fd-method-guide-body {
+    top: calc(100% + 0.35rem);
+    padding: 0.65rem 0.9rem;
+    font-size: var(--type-caption);
+    line-height: var(--leading-compact);
+  }
+
+  .fd-page .fd-method-guide-pophead {
+    margin-bottom: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .fd-page .fd-method-guide-body dl {
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .fd-page .fd-method-guide-body p {
+    padding-top: 0.4rem;
+    font-size: var(--type-caption);
+  }
+}
+
+/* Shared three-surface card anatomy: bg-page -> bg-surface outer panel -> bg-surface-2 strips */
+
+.fd-page .panel.fd-card {
+  padding: 1rem;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .fd-page .panel.fd-card {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+.fd-page .fd-card-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.fd-page .fd-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.85rem;
+  min-width: 0;
+}
+
+.fd-page .fd-card-head-row .fd-card-head {
+  margin-bottom: 0;
+}
+
+.fd-page .fd-card-head-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+/* Neutral plain-ink statistical method label immediately above every chart title */
+
+.fd-page .fd-method-label {
+  margin: 0;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  line-height: var(--leading-compact);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(var(--muted));
+  overflow-wrap: break-word;
+}
+
+/* Uniform left-aligned .title-sm chart headings across all sections */
+
+.fd-page .fd-card-title,
+.fd-page .fd-chart-title,
+.fd-page #conn-title-2 {
+  margin: 0;
+  font-family: var(--font-sans), Inter, system-ui, sans-serif;
+  font-size: var(--type-lead);
+  font-weight: 600;
+  line-height: var(--leading-compact);
+  letter-spacing: -0.01em;
+  text-align: left;
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-card-takeaway {
+  margin: 0.2rem 0 0;
+  max-width: none;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-card-takeaway b,
+.fd-page .fd-card-takeaway strong {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+.fd-page .fd-card-meta {
+  margin: 0.15rem 0 0;
+  max-width: none;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
+  color: rgb(var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-page .fd-subchart-block {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(var(--line));
+}
+
+.fd-page .fd-focus-scroll {
+  padding-bottom: 0.5rem;
+}
+
+.fd-page .fd-focus-scroll:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.fd-page .fd-weekly-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.25rem 0;
+}
+
+/* Weekly Average Strain vs. Recent Pace: header row, toggles and legend swatches */
+
+.fd-page .fd-weekly-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.fd-page .fd-weekly-head-row .fd-card-head {
+  margin-bottom: 0;
+  flex: 1 1 20rem;
+}
+
+.fd-page .fd-ref-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid rgb(var(--line-strong));
+  border-radius: 999px;
+  background: rgb(var(--surface-2));
+  color: rgb(var(--muted));
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.fd-page .fd-ref-toggle:hover {
+  border-color: rgb(var(--ink));
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-ref-toggle[aria-pressed="true"] {
+  border-color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.1);
+  color: rgb(var(--accent));
+  font-weight: 600;
+}
+
+.fd-page .fd-ref-toggle:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .fd-page .fd-ref-toggle {
+    min-height: 44px;
+  }
+}
+
+.fd-page .fd-swatch-neutral {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgb(var(--ink));
+  flex-shrink: 0;
+}
+
+.fd-page .fd-swatch-amber-ring {
+  display: inline-block;
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 999px;
+  background: rgb(var(--ink));
+  border: 2px solid rgb(var(--warn));
+  box-shadow: 0 0 0 1.5px rgb(var(--warn) / 0.25);
+  flex-shrink: 0;
+}
+
+.fd-page .fd-swatch-band {
+  display: inline-block;
+  width: 1.25rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, rgb(var(--live) / 0.2) 0%, rgb(var(--live) / 0.2) 42%, rgb(var(--live)) 42%, rgb(var(--live)) 58%, rgb(var(--live) / 0.2) 58%, rgb(var(--live) / 0.2) 100%);
+  flex-shrink: 0;
+}
+
+.fd-page .fd-weekly-links {
+  margin: 0.5rem 0 0;
+  font-size: var(--type-caption);
+  color: rgb(var(--muted));
+  text-align: center;
+}
+
+.fd-page .fd-weekly-links a {
+  color: rgb(var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.fd-page .fd-def-line {
+  margin: 0.35rem 0 0;
+  font-size: var(--type-small);
+  line-height: var(--leading-compact);
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-def-line strong {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+/* ============================================================
+   Year Track, KPI Ledger Strips, & Heatmap Palette Control
+   ============================================================ */
+
+.fd-page .fd-year-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid rgb(var(--line));
+  border-radius: 0.5rem;
+  background: rgb(var(--surface-2));
+}
+
+.fd-page .fd-year-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: rgb(var(--muted));
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.fd-page .fd-year-btn:hover {
+  color: rgb(var(--ink));
+  background: rgb(var(--surface));
+}
+
+.fd-page .fd-year-btn.is-active,
+.fd-page .fd-year-btn[aria-pressed="true"] {
+  background: rgb(var(--ink));
+  color: rgb(var(--page));
+  font-weight: 600;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .fd-page .fd-year-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.fd-page .fd-heat-palette {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.fd-page .fd-heat-palette span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: oklch(0.65 0.13 var(--fd-heat-hue));
+  box-shadow: 0 0 0 3px rgb(var(--surface)), 0 0 0 4.5px rgb(var(--line-strong));
+  transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+.fd-page .fd-heat-palette:hover span {
+  box-shadow: 0 0 0 3px rgb(var(--surface)), 0 0 0 5px rgb(var(--accent));
+}
+
+.fd-page .fd-heat-palette select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.fd-page .fd-heat-palette:focus-within {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+/* Flat recessed KPI strip (zero nested cards) */
+
+.fd-page .fd-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.25rem;
+  border: 1px solid rgb(var(--line));
+  border-radius: 0.5rem;
+  background: rgb(var(--surface-2));
+  overflow: hidden;
+}
+
+.fd-page .fd-kpi-cell {
+  padding: 0.75rem 0.65rem;
+  text-align: center;
+  border-top: 1px solid rgb(var(--line));
+  border-left: 1px solid rgb(var(--line));
+  margin: -1px 0 0 -1px;
+}
+
+.fd-page .fd-kpi-val {
+  font-family: var(--font-serif), 'Iowan Old Style', Georgia, serif;
+  font-size: var(--type-subheading);
+  font-weight: 400;
+  line-height: var(--leading-heading);
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-kpi-lbl {
+  margin-top: 0.25rem;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-kpi-sub {
+  margin-top: 0.15rem;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin-top: 0.85rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(var(--line));
+  border-radius: 0.5rem;
+  background: rgb(var(--surface-2));
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-page .fd-stats-bar-inline {
+  gap: 0.5rem 1.5rem;
+}
+
+/* ============================================================
+   Heatmap Palette & Square Geometry (Preserves lighter = higher strain, 14px/2px)
+   ============================================================ */
+
+.fd-page [data-fd-heatmap] {
+  --fd-heat-hue: 147;
+}
+
+.fd-page [data-fd-heatmap][data-palette="blue"] {
+  --fd-heat-hue: 248;
+}
+
+.fd-page [data-fd-heatmap][data-palette="purple"] {
+  --fd-heat-hue: 303;
+}
+
+.fd-page [data-fd-heat-tone] {
+  background-color: oklch(calc(0.47 + 0.044 * var(--fd-level)) 0.13 var(--fd-heat-hue));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, currentColor 15%, transparent);
+}
+
+.fd-page .fd-heat-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.fd-page .fd-heat-grid {
+  width: max-content;
+  margin-inline: auto;
+}
+
+.fd-page .fd-heat-months {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 0.5rem 3.25rem;
+  font-size: var(--type-caption);
+  line-height: 1rem;
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-heat-months > div,
+.fd-page .fd-heat-cell {
+  width: 14px;
+}
+
+.fd-page .fd-heat-rows,
+.fd-page .fd-heat-weeks {
+  display: flex;
+  gap: 2px;
+}
+
+.fd-page .fd-heat-weeks > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fd-page .fd-heat-weekdays {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: 0.75rem;
+  padding: 2px 6px;
+  border-right: 1px solid rgb(var(--line));
+  background: rgb(var(--surface));
+  font-size: var(--type-caption);
+  font-weight: 500;
+  line-height: 1rem;
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-heat-weekdays > div {
+  display: flex;
+  align-items: center;
+  width: 1.5rem;
+  height: 14px;
+}
+
+.fd-page .fd-heat-cell {
+  height: 14px;
+}
+
+.fd-page .fd-heat-scroll:focus-visible,
+.fd-page .fd-heat-palette select:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Comparison Explorer (Left Metric Rail, Day/Week, Shared Key, Live Canvas)
+   ============================================================ */
+
+.fd-page .fd-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.fd-page .fd-compare-content {
+  min-width: 0;
+}
+
+.fd-page .fd-compare [hidden] {
+  display: none !important;
+}
+
+.fd-page .fd-compare-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.fd-page .fd-compare-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  min-width: 0;
+  border: 0;
+}
+
+.fd-page .fd-compare-tabs button,
+.fd-page .fd-compare-switch label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgb(var(--line));
+  border-radius: 0.5rem;
+  background: transparent;
+  color: rgb(var(--ink));
+  font-size: var(--type-small);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.fd-page .fd-compare-tabs button:hover,
+.fd-page .fd-compare-switch label:hover {
+  border-color: rgb(var(--line-strong));
+  background: rgb(var(--surface));
+}
+
+.fd-page .fd-compare-tabs button[aria-selected="true"],
+.fd-page .fd-compare-switch label:has(input:checked) {
+  border-color: rgb(var(--accent));
+  background: rgb(var(--surface));
+  color: rgb(var(--accent));
+  font-weight: 600;
+}
+
+.fd-page .fd-compare-tabs button:focus-visible,
+.fd-page .fd-compare-switch label:focus-within {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+.fd-page .fd-compare-switch legend {
+  margin-bottom: 0.35rem;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-compare-switch input {
+  accent-color: rgb(var(--accent));
+}
+
+.fd-page .fd-compare-legend {
+  display: flex;
+  gap: 0.35rem 1rem;
+  flex-wrap: wrap;
+  margin: 0.85rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid rgb(var(--line));
+  list-style: none;
+  color: rgb(var(--ink));
+  font-size: var(--type-caption);
+}
+
+.fd-page .fd-compare-legend li {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.fd-page .fd-compare-legend span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+
+.fd-page .fd-compare-shared-key {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.fd-page .fd-compare-shared-key li {
+  align-items: start;
+}
+
+.fd-page .fd-compare-shared-key span {
+  flex: none;
+  margin-top: 0.28rem;
+}
+
+@media (min-width: 768px) {
+  .fd-page .fd-compare {
+    grid-template-columns: 9.25rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .fd-page .fd-compare-tabs {
+    flex-direction: column;
+  }
+
+  .fd-page .fd-compare-tabs button[aria-selected="true"] {
+    box-shadow: inset 3px 0 0 rgb(var(--accent));
+  }
+
+  .fd-page .fd-compare-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .fd-page .fd-compare-switch label {
+    justify-content: center;
+    padding: 0.35rem 0.4rem;
+  }
+}
+
+.fd-page .fd-compare .fd-chart-card svg {
+  width: 100%;
+  max-width: 35rem;
+  margin-inline: auto;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-page .fd-chart-card .fd-sleep-switch {
+  display: flex;
+  width: fit-content;
+  margin: 0.65rem auto 0.25rem;
+}
+
+/* Conclusions tab inside comparison explorer */
+
+.fd-page .fd-conclusions-list {
+  display: grid;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(var(--line));
+}
+
+.fd-page .fd-conclusions-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgb(var(--line));
+}
+
+@media (min-width: 640px) {
+  .fd-page .fd-conclusions-row {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.fd-page .fd-conclusions-kicker {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-conclusions-body {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-conclusions-body strong {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+.fd-page .fd-conclusions-takeaway {
+  margin: 1rem 0 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid rgb(var(--line));
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-conclusions-takeaway strong {
+  font-weight: 600;
+}
+
+.fd-page .fd-methods-details-body {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 0.35rem;
+}
+
+.fd-page .fd-methods-details-body .chart-stats {
+  margin: 0;
+}
+
+/* ============================================================
+   Daily Strain Bands & Hard-Day Spacing Peer Cards
+   ============================================================ */
+
+.fd-page .fd-extra-findings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.fd-page .fd-data-figure {
+  margin: 0;
+}
+
+.fd-page .fd-extra-findings .chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.15rem;
+}
+
+.fd-page .fd-data-figure .chart-scroll {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.fd-page .fd-extra-findings .chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 440px;
+  font-family: var(--font-sans), Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 560px) {
+  .fd-page .fd-extra-findings .chart {
+    min-width: 0;
+  }
+}
+
+.fd-page .fd-extra-findings .chart-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.85rem;
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgb(var(--line));
+  border-radius: var(--radius);
+  background: rgb(var(--surface-2));
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
+  color: rgb(var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-page .fd-extra-findings .chart-stats strong {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+.fd-page .fd-extra-findings .chart-stats .stat-sig {
+  color: rgb(var(--live));
+  font-weight: 600;
+}
+
+.fd-page .fd-extra-findings .chart-stats .stat-ns {
+  color: rgb(var(--warn));
+  font-weight: 500;
+}
+
+.fd-page .fd-extra-findings .svg-grid {
+  stroke: rgb(var(--line)); stroke-width: 1;
+}
+
+.fd-page .fd-extra-findings .svg-dot-primary {
+  fill: rgb(var(--accent)); stroke: rgb(var(--surface)); stroke-width: 0.85;
+}
+
+.fd-page .fd-extra-findings .svg-dot-warn {
+  fill: rgb(var(--warn)); stroke: rgb(var(--surface)); stroke-width: 1;
+}
+
+.fd-page .fd-extra-findings .svg-dot-danger {
+  fill: rgb(var(--danger)); stroke: rgb(var(--surface)); stroke-width: 1;
+}
+
+.fd-page .fd-extra-findings .svg-ring-danger {
+  fill: none; stroke: rgb(var(--danger)); stroke-width: 1.5;
+}
+
+.fd-page .fd-extra-findings .svg-interval-primary {
+  stroke: rgb(var(--accent)); stroke-width: 2.2; stroke-linecap: round;
+}
+
+.fd-page .fd-extra-findings .svg-interval-warn {
+  stroke: rgb(var(--warn)); stroke-width: 2.2; stroke-linecap: round;
+}
+
+.fd-page .fd-extra-findings .svg-interval-danger {
+  stroke: rgb(var(--danger)); stroke-width: 2.2; stroke-linecap: round;
+}
+
+.fd-page .fd-extra-findings .svg-zone-live {
+  fill: rgb(var(--live)); fill-opacity: 0.1;
+}
+
+.fd-page .fd-extra-findings .svg-zone-label {
+  font-family: var(--font-sans), Inter, system-ui, sans-serif; font-size: var(--type-chart); font-weight: 600; fill: rgb(var(--live));
+}
+
+.fd-page .fd-extra-findings .svg-ref-line {
+  stroke: rgb(var(--warn)); stroke-width: 1.4; stroke-dasharray: 5 4;
+}
+
+.fd-page .fd-extra-findings .svg-ref-label {
+  font-family: var(--font-sans), Inter, system-ui, sans-serif; font-size: var(--type-chart); font-weight: 600; fill: rgb(var(--warn)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 4px; stroke-linejoin: round;
+}
+
+.fd-page .fd-extra-findings .chart .v {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--type-chart); font-weight: 600; fill: rgb(var(--ink)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 4px; stroke-linejoin: round;
+}
+
+.fd-page .fd-extra-findings .chart .l {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--type-chart); font-weight: 400; fill: rgb(var(--muted));
+}
+
+.fd-page .fd-extra-findings .chart .l-sm {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--type-chart); font-weight: 500; fill: rgb(var(--muted)); paint-order: stroke; stroke: rgb(var(--surface)); stroke-width: 3.5px; stroke-linejoin: round;
+}
+
+.fd-page .fd-extra-findings .svg-dot-danger-soft {
+  fill: rgb(var(--danger)); fill-opacity: 0.3; stroke: rgb(var(--danger)); stroke-opacity: 0.55; stroke-width: 0.7;
+}
+
+.fd-page .fd-extra-findings .svg-dot-accent-soft {
+  fill: rgb(var(--accent)); fill-opacity: 0.3; stroke: rgb(var(--accent)); stroke-opacity: 0.55; stroke-width: 0.7;
+}
+
+.fd-page .fd-extra-findings .svg-line-danger {
+  fill: none; stroke: rgb(var(--danger)); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round;
+}
+
+.fd-page .fd-extra-findings .svg-line-accent-bold {
+  fill: none; stroke: rgb(var(--accent)); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round;
+}
+
+.fd-page .fd-extra-findings .conn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.fd-page .fd-extra-findings .conn-head-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.fd-page .fd-extra-findings .conn-finding {
+  margin: 0.5rem 0 0;
+  max-width: none;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-extra-findings .conn-finding b,
+.fd-page .fd-extra-findings .conn-finding strong,
+.fd-page .fd-extra-findings .conn-caveat b,
+.fd-page .fd-extra-findings .conn-panel-title b {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+.fd-page .fd-extra-findings .conn-figure {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.fd-page .fd-extra-findings .conn-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 820px) {
+  .fd-page .fd-extra-findings .conn-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fd-page .fd-extra-findings .conn-panel {
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(var(--line));
+  border-radius: var(--radius);
+  background: rgb(var(--surface));
+}
+
+.fd-page .fd-extra-findings .conn-panel-title {
+  margin: 0.2rem 0 0.55rem;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-extra-findings .conn-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  margin: 0.6rem 0 0;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-extra-findings .conn-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fd-page .fd-extra-findings .conn-swatch {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.fd-page .fd-extra-findings .conn-swatch-accent {
+  background: rgb(var(--accent));
+}
+
+.fd-page .fd-extra-findings .conn-swatch-danger {
+  background: rgb(var(--danger));
+}
+
+.fd-page .fd-extra-findings .conn-swatch-muted {
+  background: rgb(var(--muted) / 0.35);
+  border: 1px solid rgb(var(--muted) / 0.65);
+}
+
+.fd-page .fd-extra-findings .vitals-readout {
+  margin: 0.55rem 0 0;
+  min-height: 1.35em;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  color: rgb(var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-page .fd-methods-details {
+  margin-top: 0.5rem;
+}
+
+.fd-page .fd-methods-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  color: rgb(var(--muted));
+  cursor: pointer;
+  list-style: none;
+}
+
+.fd-page .fd-methods-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.fd-page .fd-methods-details summary::before {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid rgb(var(--line-strong));
+  border-radius: 4px;
+  font-size: var(--type-caption);
+  line-height: var(--leading-display);
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-methods-details[open] summary::before {
+  content: '-';
+}
+
+.fd-page .fd-methods-details summary:hover {
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-extra-findings .conn-caveat {
+  margin: 0.35rem 0 0;
+  max-width: none;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+  color: rgb(var(--muted));
+}
+
+/* ============================================================
+   Training Analytics (Single Outer Card, Side-by-Side Desktop, Legible Mobile Bars)
+   ============================================================ */
+
+.fd-page .fd-training-topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.fd-page .fd-training-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .fd-page .fd-training-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+}
+
+.fd-page .fd-training-pane {
+  min-width: 0;
+}
+
+.fd-page .fd-training-donut-pane {
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(var(--line));
+}
+
+@media (min-width: 900px) {
+  .fd-page .fd-training-donut-pane {
+    padding-top: 0.5rem;
+    padding-left: 1.5rem;
+    border-top: 0;
+    border-left: 1px solid rgb(var(--line));
+  }
+}
+
+.fd-page .fd-sport-dot {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Keep Monthly Training Hours and Monthly Training Days legible on 390px via horizontal scroll */
+
+.fd-page .fd-days-svg {
+  min-width: 560px;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 680px) {
+  .fd-page .fd-days-svg {
+    min-width: 0;
+  }
+}
+
+.fd-page .fd-donut-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 224px;
+  aspect-ratio: 1 / 1;
+  margin: 0.25rem auto 0;
+  display: grid;
+  place-items: center;
+}
+
+.fd-page .fd-donut-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.fd-page .fd-donut-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+
+.fd-page .fd-donut-hole {
+  position: absolute;
+  inset: 17%;
+  border-radius: 999px;
+  background: rgb(var(--surface));
+}
+
+.fd-page .fd-donut-center {
+  position: absolute;
+  inset: 17%;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.fd-page .fd-donut-kicker {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-donut-val {
+  font-family: var(--font-serif), 'Iowan Old Style', Georgia, serif;
+  font-size: var(--type-heading);
+  font-weight: 400;
+  line-height: var(--leading-display);
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink));
+  margin: 0.1rem 0;
+}
+
+.fd-page .fd-sport-list {
+  width: 100%;
+  max-width: 280px;
+  margin-top: 1rem;
+  border-top: 1px solid rgb(var(--line));
+}
+
+.fd-page .fd-sport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgb(var(--line));
+}
+
+.fd-page .fd-sport-num {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Reduced Motion (Preserve instant state changes, eliminate prolonged animations)
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-page .fd-year-btn,
+  .fd-page .fd-heat-palette,
+  .fd-page .fd-heat-palette span,
+  .fd-page .fd-compare-tabs button,
+  .fd-page .fd-compare-switch label {
+    transition: none;
+  }
+
+  .fd-page .bar-anim {
+    animation: none !important;
+  }
+}
+
+.fd-page .fd-weekly-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.fd-page .fd-weekly-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.fd-page .fd-ref-toggle::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.fd-page .fd-ref-toggle[aria-pressed="true"]::before {
+  background: currentColor;
+  box-shadow: inset 0 0 0 1.5px rgb(var(--surface));
+}
+
+.fd-page .fd-weekly-canvas {
+  display: block;
+  width: 100%;
+  height: 264px;
+  cursor: crosshair;
+}
+
+.fd-page .fd-weekly-canvas:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.fd-page .fd-swatch-partial {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid rgb(var(--ink));
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  flex-shrink: 0;
+}
+
+.fd-page .fd-swatch-estimate {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.1rem;
+  border: 1.4px solid rgb(var(--muted));
+  background: rgb(var(--surface));
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.fd-page .fd-weekly-methods p {
+  margin: 0.35rem 0 0;
+  font-size: var(--type-caption);
+  line-height: var(--leading-body);
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-weekly-methods p strong {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+/* Legend on a single line whenever the card is wide enough; it wraps only on narrow screens. */
+
+.fd-page [data-fd-weekly] {
+  container: weekly / inline-size;
+}
+
+@container weekly (min-width: 850px) {
+  .fd-page .fd-weekly-legend {
+    flex-wrap: nowrap;
+    gap: 0 clamp(0.5rem, 1.3cqw, 1.25rem);
+    white-space: nowrap;
+  }
+
+  .fd-page .fd-weekly-legend .text-sm {
+    font-size: var(--type-chart);
+  }
+}
+
+/* Small "i" dot that opens a short explanation on hover, focus or click */
+
+.fd-page .fd-info-dot {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  /* A 44px touch target around the 18px mark. The negative margin keeps the mark's own footprint in the line. */
+  width: 44px;
+  height: 44px;
+  margin: -13px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fd-page .fd-info-dot > span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid rgb(var(--live));
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  color: rgb(var(--live));
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: var(--type-caption);
+  font-style: italic;
+  font-weight: 700;
+  line-height: var(--leading-display);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.fd-page .fd-weekly-legend {
+  position: relative;
+}
+
+.fd-page .fd-info-tip[hidden] {
+  display: none;
+}
+
+.fd-page .fd-info-dot:hover > span,
+.fd-page .fd-info-dot[aria-expanded="true"] > span {
+  background: rgb(var(--live));
+  color: rgb(var(--surface));
+}
+
+.fd-page .fd-info-dot:focus-visible {
+  outline: none;
+}
+
+.fd-page .fd-info-dot:focus-visible > span {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+.fd-page .fd-info-tip {
+  position: absolute;
+  z-index: 30;
+  width: min(22rem, calc(100% - 1rem));
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgb(var(--line-strong));
+  border-radius: 0.6rem;
+  background: rgb(var(--surface));
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.14);
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
+  color: rgb(var(--muted));
+  text-align: left;
+  white-space: normal;
+}
+
+html[data-theme='dark'] .fd-page .fd-info-tip {
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.52);
+}
+
+/* Short closing takeaway on a chart card */
+
+.fd-page .fd-card-conclusion {
+  margin: 0.85rem 0 0.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgb(var(--line));
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-card-conclusion strong {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+/* The selected week, read out under the chart: a heading line, then what it measured */
+
+.fd-page .fd-weekly-readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 101px;
+  margin: 0.35rem 0 0;
+  padding-top: 3px;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  line-height: 19px;
+  color: rgb(var(--muted));
+  text-align: center;
+}
+
+.fd-page .fd-weekly-hint {
+  min-height: 1.35em;
+  margin: 0.45rem 0 0;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  line-height: var(--leading-compact);
+  color: rgb(var(--muted));
+  text-align: center;
+}
+
+.fd-page .fd-weekly-readout [data-row="0"] {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+@container weekly (min-width: 520px) {
+  .fd-page .fd-weekly-readout {
+    min-height: 63px;
+  }
+}
+
+@container weekly (min-width: 760px) {
+  .fd-page .fd-weekly-readout {
+    min-height: 44px;
+  }
+}
+
+/* Four figures under the weekly chart: one column on a phone, two, then four */
+
+.fd-page .fd-weekly-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 0;
+  padding: 0.5rem 1rem;
+  text-align: center;
+}
+
+@container weekly (min-width: 454px) {
+  .fd-page .fd-weekly-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container weekly (min-width: 794px) {
+  .fd-page .fd-weekly-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.fd-page .fd-weekly-stat {
+  height: 74px;
+}
+
+.fd-page .fd-weekly-stat dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  font-size: var(--type-small);
+  color: rgb(var(--muted));
+  white-space: nowrap;
+}
+
+.fd-page .fd-weekly-stat dd {
+  margin: 0;
+  font-size: var(--type-caption);
+  line-height: 26px;
+  color: rgb(var(--muted));
+  white-space: nowrap;
+}
+
+.fd-page .fd-weekly-stat dt + dd {
+  font-size: var(--type-lead);
+  font-weight: 600;
+  line-height: 20px;
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-weekly-stat dd[data-next="range"] {
+  color: rgb(var(--live));
+}
+
+.fd-page .fd-weekly-stat dd[data-next="none"] {
+  font-size: var(--type-body);
+}
+
+/* Scatter charts: the points are painted on a canvas laid over the axes */
+
+.fd-page .fd-live-frame {
+  position: relative;
+  max-width: 35rem;
+  margin-inline: auto;
+}
+
+.fd-page .fd-live-frame svg {
+  display: block;
+  height: auto;
+}
+
+/* Scatter dots by outcome group: low, middle, high. */
+.fd-page .fd-live-frame circle[data-group="0"] {
+  fill: rgb(var(--danger));
+}
+
+.fd-page .fd-live-frame circle[data-group="1"] {
+  fill: rgb(var(--warn));
+}
+
+.fd-page .fd-live-frame circle[data-group="2"] {
+  fill: rgb(var(--live));
+}
+
+.fd-page .fd-live-stats {
+  max-width: 35rem;
+  min-height: 58px;
+  margin: 0.35rem auto 0;
+  border-top: 1px solid rgb(var(--line));
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  line-height: 22px;
+  color: rgb(var(--muted));
+}
+
+.fd-page .fd-live-stats p {
+  margin: 0;
+}
+
+.fd-page .fd-live-stats p:first-child {
+  padding-top: 7px;
+  font-size: var(--type-caption);
+  color: rgb(var(--ink));
+}
+
+.fd-page .fd-live-note {
+  max-width: 35rem;
+  margin: 0.5rem auto 0;
+  font-size: var(--type-caption);
+  color: rgb(var(--muted));
+}
+
+/* Live Day vs. Week fit under the written conclusions */
+
+.fd-page .fd-conclusions-live-wrap {
+  container: fit / inline-size;
+  margin-top: 1rem;
+  /* 10px under the last row, less the border the canvas version drew inside its box. */
+  padding-bottom: 8px;
+  border: 1px solid rgb(var(--line));
+  border-radius: 8px;
+  background: rgb(var(--surface-2));
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--type-caption);
+  color: rgb(var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-page .fd-fit-table {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.fd-page .fd-fit-table th,
+.fd-page .fd-fit-table td {
+  height: 32px;
+  padding: 0;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.fd-page .fd-fit-table thead th {
+  height: 30px;
+  font-size: var(--type-caption);
+}
+
+/* A hairline above each row, inset from both edges of the box. */
+.fd-page .fd-fit-table tbody tr,
+.fd-page .fd-fit-list dl > div {
+  background: linear-gradient(rgb(var(--line)), rgb(var(--line))) 12px 0 / calc(100% - 24px) 1px no-repeat;
+}
+
+.fd-page .fd-fit-table tbody th,
+.fd-page .fd-fit-list dt {
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+.fd-page .fd-fit-table th:first-child {
+  width: 30%;
+  padding-left: 12px;
+}
+
+.fd-page .fd-fit-table th:nth-child(2) {
+  width: 35%;
+}
+
+.fd-page :is(.fd-fit-table, .fd-fit-list) [data-tone="notable"] {
+  color: rgb(var(--live));
+}
+
+.fd-page .fd-fit-list-head {
+  margin: 0;
+  padding-left: 12px;
+  font-size: var(--type-caption);
+  line-height: 30px;
+}
+
+.fd-page .fd-fit-list dl {
+  margin: 0;
+}
+
+.fd-page .fd-fit-list dl > div {
+  height: 44px;
+  padding: 5px 12px 0;
+  line-height: 17px;
+}
+
+.fd-page .fd-fit-list dd {
+  margin: 0;
+  font-size: var(--type-caption);
+  white-space: pre;
+}
+
+@container fit (min-width: 460px) {
+  .fd-page .fd-fit-table {
+    display: table;
+  }
+
+  .fd-page .fd-fit-list {
+    display: none;
+  }
+}
+
+/* Training bars grow from the axis on load */
+
+.fd-page .fd-bar-svg {
+  min-width: 560px;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 680px) {
+  .fd-page .fd-bar-svg {
+    min-width: 0;
+  }
+}
+
+@keyframes fd-grow {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.fd-page .bar-anim {
+  transform-origin: bottom;
+  animation: fd-grow 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}

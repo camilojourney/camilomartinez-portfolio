@@ -12,119 +12,27 @@ Each scenario follows **Given-When-Then**:
 
 ---
 
-## 1. Featured Work (Tier 1)
+## 1. Board shelf and stage path (AC-001 through AC-010)
 
-### AC-001: Invoz entry renders
-**Priority:** P0
+Given the home page, selecting any of the five stuck points exposes that stage's advice, project(s) and contact action. Selecting the same point restores the idle hint. The five spheres each point a different way; when motion is allowed they turn on their own. The sphere closest to the mouse follows it, with its vector pointing at the mouse, and the other four move with it; a mouse further than six sphere radii from every sphere steers none. A mouse beside a stretch of the wave makes it vibrate in place and bend toward the mouse, and it settles back when the mouse is out of reach. Where the path runs down the page (phone and tablet widths) the wave answers at 65% of that grip, so it stays clear of the stage text beside it. A finger on a touch screen counts as the mouse: it steers and bends while it is down and for 0.9 seconds after it lifts. The signal and the spheres hold still under reduced motion, and the wave then ignores the mouse and the finger. Each project title under its picture is set like the other headings: the serif, regular weight, subheading size. The line under a title says what the project does, with no year.
 
-Given the user navigates to /projects
-When the page loads
-Then "Invoz" title is visible
-And "Audio/Speech ML" tag is visible
-And a "View live app" link exists
+Given the Projects page, the shelf shows exactly Invoz, Syncloom, Pilaster, Personal Fitness Analytics System, Job Tracker and Elucy in that order. Each opens its own story and displays the chosen artwork with the board's alt text. Syncloom, Job Tracker and Elucy have a public source mark; no other board entry does. A second shelf, Other projects, lists the earlier case studies, then Accountability Partner, and ends with Data Analytics Portfolio. In every row of both shelves the Open project buttons sit on one line along the bottom of the cards. The small line above each card title names the stuck point or the project's tags and shows no year; a project's own page still shows its dates.
 
-### AC-002: Holus content engine entry renders
-**Priority:** P0
+Given any page, its content ends 40px above the footer from a tablet up and 32px on a phone; the last section adds no space of its own. On a phone the footer's Pages and Connect lists sit side by side, each link a 44px target, with the email address on one line.
 
-Given the user navigates to /projects
-When the page loads
-Then "Social Media Automatization" title is visible
-And "Publishing API" tag is visible
-And "Federated publishing API" text is in the description
-And a "Try content generator" link exists
-
-### AC-003: Holus Observatory entry renders (separate from Holus)
-**Priority:** P0
-
-Given the user navigates to /projects
-When the page loads
-Then "Holus Observatory" title is visible
-And "Observability" tag is visible
-And "observability dashboard" text is in the description
-And no live-app link is rendered until Camilo confirms the canonical destination
-And the internal case study remains available
-
----
-
-## 2. More Projects (Tier 2)
-
-### AC-004: Pilaster entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "Pilaster" title is visible
-
-### AC-005: Genpeli entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "Genpeli" title is visible
-And "Video AI" tag is visible
-
-### AC-006: Job Tracker CRM entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "Job Tracker CRM" title is visible
-
-### AC-007: Holusight entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "Holusight" title is visible
-
-### AC-008: AI Advisory Board entry renders
-**Priority:** P1
-
-Given the user navigates to /projects
-When the page loads
-Then "AI Advisory Board" title is visible
-
----
-
-## 3. Deleted / Renamed Projects
-
-### AC-009: Social Media Pipeline is gone
-**Priority:** P0
-
-Given the user navigates to /projects
-When the page loads
-Then "Social Media Pipeline" text is NOT visible anywhere on the page
-
-### AC-010: Chatbot reframed as engineering story
-**Priority:** P0
-
-Given the user navigates to /projects
-When the page loads
-Then "How I Built This Chatbot" title is visible
-And "LLM-as-judge evaluation" text is in the description
-And "Self-Improving AI Chatbot" is NOT visible as a project title
-
----
+For each story, compare the rendered dates and Block 8 bullets, all four board sections, picture, alt and source policy against the designated read-only board. Check palette A at 1200px and 390px in light and dark. See [local visual comparisons](playbooks/project-visuals.md).
 
 ## 4. Case Study Pages
 
-### AC-011: Holus case study loads
+### AC-011: Syncloom separates the two versions
 **Priority:** P0
 
-Given the user navigates to /projects/holus
-When the page loads
-Then "Holus Content Engine" title is visible
-And "Specialized agents" text is visible
-And the page does NOT link to holusight.com
+Given /projects/syncloom loads, the case study distinguishes current revision approval from the first version’s judges.
 
-### AC-012: Holus Observatory case study loads
+### AC-012: Elucy distinguishes design from implementation
 **Priority:** P0
 
-Given the user navigates to /projects/holus-observatory
-When the page loads
-Then "Holus Observatory" title is visible
-And "Multi-Agent Monitoring Dashboard" text is visible
-And no "View Live App" link is rendered until the canonical URL decision is resolved
+Given /projects/elucy loads, the decision log is implemented, the project-to-knowledge layer is being designed, and no private source link is offered.
 
 ### AC-013: Genpeli case study loads
 **Priority:** P1
@@ -132,7 +40,7 @@ And no "View Live App" link is rendered until the canonical URL decision is reso
 Given the user navigates to /projects/genpeli
 When the page loads
 Then "Genpeli" title is visible
-And "AI Video Editing Pipeline" text is visible
+And The description covers transcription, clips and captions
 
 ### AC-014: Invoz case study loads
 **Priority:** P1
@@ -141,20 +49,17 @@ Given the user navigates to /projects/invoz-ai
 When the page loads
 Then "Invoz" title is visible
 
-### AC-015: Holusight case study loads
-**Priority:** P1
-
-Given the user navigates to /projects/holusight
-When the page loads
-Then "Holusight" title is visible
-And no link to holusight.com exists
-
-### AC-016: Social Media Pipeline case study loads
+### AC-015: unsupported projects are omitted
 **Priority:** P0
 
-Given the user navigates to /projects/social-media-pipeline
+Given the two omitted coaching and retired hybrid-search URLs, both return 404 and neither is a shelf card.
+
+### AC-016: deleted project write-ups are gone
+**Priority:** P0
+
+Given the user navigates to /projects/social-media-pipeline, /projects/trading-bot, /projects/ai-content-creator or /projects/rag-system
 When the page loads
-Then "Social Media Pipeline" title is visible
+Then the response is 404
 
 ---
 
@@ -164,28 +69,55 @@ Then "Social Media Pipeline" title is visible
 **Priority:** P0
 
 Given the user navigates to /projects
-When the user clicks "Case study" on the Holus Observatory entry
-Then the user is on /projects/holus-observatory
-When the user clicks "All projects"
+When the user clicks "Open project" on the Syncloom entry
+Then the user is on /projects/syncloom
+When the user clicks "← Selected projects"
 Then the user is on /projects
+
+### AC-017A: The name in the header is the way home
+**Priority:** P0
+
+Given the user is on any page other than the home page
+Then an arrow sits in front of the name in the header, and clicking the name opens the home page
+And on the home page the name has no arrow
+And /projects and each project page open close under the header, with no "Back to the stage path" link
+And every page's content starts 32px under the header, or 24px on a phone
+And a project page's link back to the projects is small, muted and not underlined
+
+### AC-017B: Blog topics
+**Priority:** P1
+
+Given the user navigates to /blog
+Then what the blog is for is a small note in one typeface: beside the posts on a wide screen, above them on a narrow one
+And on a wide screen the topic row starts level with the page title, so the posts are what the page shows first
+And a "Filter posts by topic" row offers All and every topic a post names, each with its number of posts
+When the user picks a topic
+Then the address is /blog/topic/<topic>, that topic is marked as chosen, and only its posts are listed
+When the user picks All
+Then every post is listed again
+And each post shows its topics in the list and on its own page
+And a topic no post names is not a page
 
 ### AC-018: About page loads
 **Priority:** P0
 
 Given the user navigates to /about
 When the page loads
-Then "Juan Camilo Martinez" text is visible
+Then the page title is "About | Camilo Martinez" and the header reads "Camilo Martinez"
+And the page stays at the top instead of scrolling down to its chat
+And it does not repeat the home page's opening line, and carries no retired claim (Applied AI Engineer, 46 papers, Astoria)
+And the facts sit beside the title, two columns left of the Timeline column below
+And Education lists the two degrees as two bullet points
+And the story is headed "How did I get here?"
 
 ---
 
 ## 6. External Links (must resolve)
 
-### AC-019: Holus Observatory demo link works
+### AC-019: Retired monitoring link is not offered
 **Priority:** P0
 
-Given the user opens https://holus-observatory.vercel.app
-Then the response is successful, a redirect, or the specific HTTP 401 protected-preview status
-And the response is never HTTP 404
+Given the work index loads, it does not link to the unconfirmed monitoring deployment.
 
 ### AC-020: Invoz link works
 **Priority:** P1
@@ -202,7 +134,7 @@ Then the page loads successfully (HTTP 200 or redirect)
 ### AC-022: Genpeli link works
 **Priority:** P1
 
-Given the user opens https://www.editai.ai
+Given the user opens https://editai.ai
 Then the page loads successfully (HTTP 200 or redirect)
 
 ### AC-023: Holusight 404 is not linked
@@ -218,11 +150,10 @@ And the portfolio does not link to that URL
 Given the user opens https://ai-advisor-board.vercel.app
 Then the page loads successfully (HTTP 200)
 
-### AC-025: Job Tracker link works
+### AC-025: Job Tracker links to its repository, never to the old demo
 **Priority:** P1
 
-Given the user opens https://job-tracker-swart-eta.vercel.app
-Then the page loads successfully (HTTP 200)
+Given /projects/job-tracker loads, it links to github.com/camilojourney/job-tracker and not to the stale deployment.
 
 ---
 
@@ -241,7 +172,7 @@ Then a chat interface or chatbot component is visible
 Given the user opens the chatbot and the chat API is unavailable or its response stream is incomplete
 When the user sends a message
 Then the chatbot states that the AI service is temporarily unavailable
-And it states that Camilo is open to Applied AI Engineer roles in NYC, including remote or hybrid teams
+And it states that Camilo is open to AI evaluation, implementation and deployment roles in NYC, including remote or hybrid teams
 And it provides a working email link to juancamilomabe@gmail.com
 And it does not display a partial answer or duplicate the fallback message
 And it offers to retry the last question without including the failed exchange in conversation history

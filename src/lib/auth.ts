@@ -4,6 +4,7 @@ import './polyfills/localStorage'
 import NextAuth from "next-auth"
 import { OAuthConfig } from "next-auth/providers"
 import { WhoopDatabaseService } from '@/lib/db/whoop-database'
+import { isOwner } from '@/lib/security/owner'
 import { TokenRefreshService } from '@/lib/services/token-refresh-service'
 
 interface WhoopProfile {
@@ -58,8 +59,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     ],
     pages: {
         signIn: '/signin',
+        error: '/auth/error',
     },
     callbacks: {
+        // Only the owner's WHOOP account may sign in. A refusal happens here, before the
+        // jwt callback below saves anything, and lands on the error page.
+        signIn({ profile }) {
+            const whoop = profile as Partial<WhoopProfile> | undefined
+            return isOwner({ email: whoop?.email, id: whoop?.user_id })
+        },
         async jwt({ token, account, profile, trigger }): Promise<any> {
             // Initial sign in - store tokens in database
             if (account) {

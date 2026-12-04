@@ -1,634 +1,225 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { ChartYearPicker } from './ChartYearPicker';
 
 interface ActivityHeatmapProps {
     data: Array<{
         formatted_date: string;
         strain: number | string;
     }>;
-    monthlyData?: Array<{
-        month: string; // Expects "YYYY-MM" format
-        average_strain: number;
-        days_count: number;
-    }>;
+    /** Shown under the calendar, inside the same card. */
+    children?: ReactNode;
 }
 
 interface DayData {
     date: string;
     strain: number;
-    count: number;
 }
 
-// State for the chart tooltip
-interface HoveredMonth {
-    label: string;
-    average_strain: number;
-    weekStart: string; // YYYY-MM-DD
-    weekEnd: string;   // YYYY-MM-DD
-    x: number;
-    y: number;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const PALETTES = ['green', 'blue', 'purple'] as const;
+/** A day moves one tone lighter at each of these strain values. */
+const TONE_STEPS = [3, 6, 8, 10, 12, 14, 16, 18, 20];
+const LEGEND: ReadonlyArray<[strain: number, range: string]> = [
+    [0, '0'], [1, '1-2'], [3, '3-5'], [6, '6-7'], [8, '8-9'], [10, '10-11'],
+    [12, '12-13'], [14, '14-15'], [16, '16-17'], [18, '18-19'], [20, '20-21'],
+];
+const EMPTY_DAY: DayData = { date: '', strain: 0 };
+const MEASURED_WEEK_DAYS = 5;
+
+const yearOf = (date: string) => new Date(`${date}T00:00:00`).getFullYear();
+const pad = (value: number) => String(value).padStart(2, '0');
+const dateKey = (day: Date) => `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+const toneLevel = (strain: number) => TONE_STEPS.filter(step => strain >= step).length;
+
+function strainLabel(strain: number): string {
+    if (strain === 0) return 'No Activity';
+    const names = ['Recovery Day', 'Rest Day', 'Light Activity', 'Moderate Activity', 'Good Training', 'Solid Training',
+        'High Training', 'Very High Training', 'Elite Performance', 'Exceptional Performance'];
+    return names[toneLevel(strain)]!;
 }
 
-// Weekly strain datapoint used by the mini chart
-interface WeeklyStrainData {
-    weekIndex: number;
-    averageStrain: number;
-    firstDate: string; // YYYY-MM-DD
-    daysWithData: number;
+/** One entry per recorded date of the year, in date order. */
+function recordedDays(data: ActivityHeatmapProps['data'], year: number): DayData[] {
+    const strainByDate = new Map<string, number>();
+    for (const cycle of data) {
+        if (yearOf(cycle.formatted_date) !== year) continue;
+        const strain = typeof cycle.strain === 'number' ? cycle.strain : parseFloat(cycle.strain) || 0;
+        strainByDate.set(cycle.formatted_date, (strainByDate.get(cycle.formatted_date) ?? 0) + strain);
+    }
+    return [...strainByDate].sort(([a], [b]) => a.localeCompare(b)).map(([date, strain]) => ({ date, strain }));
 }
 
-const TOOLTIP_OFFSET_PX = 28;
-
-function getInitialStrainYear(data: ActivityHeatmapProps['data']): number {
-    const years = data
-        .map((cycle) => new Date(`${cycle.formatted_date}T00:00:00`).getFullYear())
-        .filter((year) => Number.isFinite(year));
-
-    return years.length > 0 ? Math.max(...years) : 2026;
+/** Sunday-to-Saturday columns from the first to the last recorded week. Days outside the record are blank. */
+function calendarWeeks(days: DayData[], year: number): DayData[][] {
+    const first = days[0]?.date, last = days[days.length - 1]?.date;
+    if (!first || !last) return [];
+    const byDate = new Map(days.map(day => [day.date, day]));
+    const start = new Date(year, 0, 1);
+    start.setDate(start.getDate() - start.getDay());
+    const end = new Date(year, 11, 31);
+    end.setDate(end.getDate() + (6 - end.getDay()));
+    const weeks: DayData[][] = [];
+    for (const day = new Date(start); day <= end; day.setDate(day.getDate() + 1)) {
+        const date = dateKey(day);
+        const recorded = date >= first && date <= last && day.getFullYear() === year;
+        if (day.getDay() === 0) weeks.push([]);
+        weeks[weeks.length - 1]!.push(byDate.get(date) ?? (recorded ? { date, strain: 0 } : EMPTY_DAY));
+    }
+    const used = weeks.map(week => week.some(day => day.date));
+    return weeks.slice(used.indexOf(true), used.lastIndexOf(true) + 1);
 }
 
-export function ActivityHeatmap({ data, monthlyData }: ActivityHeatmapProps) {
-    const [hoveredDay, setHoveredDay] = useState<DayData | null>(null);
-    const [selectedDay, setSelectedDay] = useState<DayData | null>(null);
-    const [selectedYear, setSelectedYear] = useState(() => getInitialStrainYear(data));
-    const [hoveredMonth, setHoveredMonth] = useState<HoveredMonth | null>(null);
-    const [tooltipPosition, setTooltipPosition] = useState<{ x: number; y: number } | null>(null);
-
-    const mainContainerRef = React.useRef<HTMLDivElement>(null);
-    const scrollContainerRef = React.useRef<HTMLDivElement>(null);
-    const calendarContainerRef = React.useRef<HTMLDivElement>(null);
-    const weeklyChartScrollRef = React.useRef<HTMLDivElement>(null);
-
-    const getStrainColor = (strain: number): string => {
-        if (strain === 0) return 'rgb(var(--surface-2))';
-        const level = [3, 6, 8, 10, 12, 14, 16, 18, 20].filter(threshold => strain >= threshold).length;
-        return `color-mix(in srgb, rgb(var(--live)), rgb(var(--ink)) ${level * 8}%)`;
-    };
-
-    const getStrainLabel = (strain: number): string => {
-        if (strain === 0) return 'No Activity';
-        if (strain < 3) return 'Recovery Day';
-        if (strain < 6) return 'Rest Day';
-        if (strain < 8) return 'Light Activity';
-        if (strain < 10) return 'Moderate Activity';
-        if (strain < 12) return 'Good Training';
-        if (strain < 14) return 'Solid Training';
-        if (strain < 16) return 'High Training';
-        if (strain < 18) return 'Very High Training';
-        if (strain < 20) return 'Elite Performance';
-        return 'Exceptional Performance';
-    };
-    
-    // Data processing functions
-    const generateCalendarData = (): DayData[] => {
-        const yearData = data.filter(cycle => new Date(cycle.formatted_date + 'T00:00:00').getFullYear() === selectedYear);
-        const strainMap = new Map<string, number>();
-        yearData.forEach(cycle => {
-            const strainValue = typeof cycle.strain === 'number' ? cycle.strain : parseFloat(cycle.strain) || 0;
-            strainMap.set(cycle.formatted_date, (strainMap.get(cycle.formatted_date) || 0) + strainValue);
-        });
-
-        return Array.from(strainMap.entries())
-            .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
-            .map(([date, strain]) => ({
-                date,
-                strain,
-                count: strain > 0 ? 1 : 0
-            }));
-    };
-
-    const getAvailableYears = (): number[] => Array.from(new Set(data.map(cycle => new Date(cycle.formatted_date).getFullYear()))).sort((a, b) => b - a);
-    
-    const organizeIntoWeeks = (days: DayData[], firstRecordedDate: string | null, lastRecordedDate: string | null) => {
-        if (!selectedYear) return [];
-
-        const dayMap = new Map(days.map(day => [day.date, day]));
-        const yearEndDate = new Date(selectedYear, 11, 31);
-        const calendarEndDate = new Date(yearEndDate);
-        calendarEndDate.setDate(calendarEndDate.getDate() + (6 - yearEndDate.getDay()));
-        const yearStartDate = new Date(selectedYear, 0, 1);
-        const calendarStartDate = new Date(yearStartDate);
-        calendarStartDate.setDate(calendarStartDate.getDate() - yearStartDate.getDay());
-
-        const weeks: DayData[][] = [];
-        let currentWeek: DayData[] = [];
-
-        for (let day = new Date(calendarEndDate); day >= calendarStartDate; day.setDate(day.getDate() - 1)) {
-            const dateStr = day.toISOString().split('T')[0] ?? '';
-            const beforeFirst = firstRecordedDate ? dateStr < firstRecordedDate : false;
-            const afterLast = lastRecordedDate ? dateStr > lastRecordedDate : false;
-
-            let dayData: DayData;
-            if (beforeFirst || afterLast) {
-                dayData = { date: '', strain: 0, count: 0 };
-            } else {
-                dayData = dayMap.get(dateStr) || {
-                    date: day.getFullYear() === selectedYear ? dateStr : '',
-                    strain: 0,
-                    count: 0
-                };
-            }
-
-            currentWeek.unshift(dayData);
-
-            if (currentWeek.length === 7) {
-                weeks.unshift(currentWeek);
-                currentWeek = [];
-            }
+/** The column each month's name sits over: the middle of the weeks that month covers. */
+function monthColumns(weeks: DayData[][]): Map<number, string> {
+    const spans = new Map<number, { min: number; max: number }>();
+    weeks.forEach((week, column) => {
+        for (const day of week) {
+            if (!day.date) continue;
+            const month = new Date(`${day.date}T00:00:00`).getMonth();
+            const span = spans.get(month);
+            spans.set(month, span ? { min: Math.min(span.min, column), max: Math.max(span.max, column) } : { min: column, max: column });
         }
+    });
+    return new Map([...spans].map(([month, span]) => [Math.round((span.min + span.max) / 2), MONTHS[month]!]));
+}
 
-        if (currentWeek.length > 0) {
-            weeks.unshift(currentWeek);
-        }
+function toneProps(strain: number) {
+    return strain === 0
+        ? { style: { backgroundColor: 'rgb(var(--surface-2))' } }
+        : { 'data-fd-heat-tone': '', style: { '--fd-level': toneLevel(strain) } as CSSProperties };
+}
 
-        let trimmedWeeks = weeks;
+export function ActivityHeatmap({ data, children }: ActivityHeatmapProps) {
+    const years = [...new Set(data.map(cycle => yearOf(cycle.formatted_date)).filter(Number.isFinite))].sort((a, b) => b - a);
+    const [selectedYear, setSelectedYear] = useState(years[0] ?? new Date().getFullYear());
+    const [palette, setPalette] = useState<typeof PALETTES[number]>('green');
+    const [hovered, setHovered] = useState<{ day: DayData; x: number; y: number } | null>(null);
+    const [selectedDate, setSelectedDate] = useState<string | null>(null);
+    const card = useRef<HTMLDivElement>(null);
+    const scroller = useRef<HTMLDivElement>(null);
 
-        if (trimmedWeeks.length > 0) {
-            const firstWeekWithData = trimmedWeeks.findIndex(week => week.some(day => day.date));
-            if (firstWeekWithData > 0) {
-                trimmedWeeks = trimmedWeeks.slice(firstWeekWithData);
-            }
-        }
+    const days = recordedDays(data, selectedYear);
+    const weeks = calendarWeeks(days, selectedYear);
+    const monthLabels = monthColumns(weeks);
+    const active = days.filter(day => day.strain > 0);
+    const averageStrain = active.length ? active.reduce((sum, day) => sum + day.strain, 0) / active.length : 0;
+    // Calendar weeks (the columns below) with at least five days of recorded strain.
+    const measuredWeeks = weeks.filter(week => week.filter(day => day.strain > 0).length >= MEASURED_WEEK_DAYS).length;
 
-        if (lastRecordedDate) {
-            let lastWeekWithData = -1;
-            trimmedWeeks.forEach((week, idx) => {
-                if (week.some(day => day.date)) {
-                    lastWeekWithData = idx;
-                }
-            });
-            if (lastWeekWithData >= 0 && lastWeekWithData < trimmedWeeks.length - 1) {
-                trimmedWeeks = trimmedWeeks.slice(0, lastWeekWithData + 1);
-            }
-        }
+    // The calendar opens on the latest weeks.
+    useEffect(() => {
+        if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
+    }, [weeks.length, selectedYear]);
 
-        return trimmedWeeks;
+    const onEnter = (day: DayData, event: MouseEvent<HTMLDivElement>) => {
+        if (!day.date || !card.current) return;
+        const box = card.current.getBoundingClientRect();
+        const cell = event.currentTarget.getBoundingClientRect();
+        setHovered({ day, x: cell.left - box.left + cell.width / 2, y: cell.top - box.top });
     };
-
-    const calendarData = generateCalendarData();
-    const firstRecordedDate = calendarData.length > 0 ? calendarData[0]?.date ?? null : null;
-    const lastRecordedDate = calendarData.length > 0 ? calendarData[calendarData.length - 1]?.date ?? null : null;
-    const weeks = organizeIntoWeeks(calendarData, firstRecordedDate, lastRecordedDate);
-
-    // *****************************************************************
-    // ***** WEEKLY STRAIN DATA CALCULATION *****
-    // *****************************************************************
-    const getWeeklyStrainData = (): WeeklyStrainData[] => {
-        return weeks
-            .map((week, weekIndex) => {
-                const weekDays = week.filter(day => day.date && day.strain > 0);
-                if (weekDays.length === 0) return null;
-
-                const totalStrain = weekDays.reduce((sum, day) => sum + day.strain, 0);
-                const averageStrain = totalStrain / weekDays.length;
-                const firstDate = week.find(day => day.date)?.date;
-                if (!firstDate) return null;
-
-                return {
-                    weekIndex,
-                    averageStrain,
-                    firstDate,
-                    daysWithData: weekDays.length
-                };
-            })
-            .filter((week): week is WeeklyStrainData => week !== null);
-    };
-
-    // *****************************************************************
-    // ***** REVISED getMonthLabels TO SHOW ALL MONTHS *****
-    // *****************************************************************
-    const getMonthLabels = () => {
-        const labels = new Map<number, string>(); // weekIndex -> monthShortName
-        const allMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const monthRanges = new Map<number, { min: number; max: number }>();
-
-        weeks.forEach((week, weekIndex) => {
-            week.forEach(day => {
-                if (!day.date) return;
-                const date = new Date(day.date + 'T00:00:00');
-                if (date.getFullYear() !== selectedYear) return;
-                const monthIndex = date.getMonth();
-                const range = monthRanges.get(monthIndex);
-                if (!range) {
-                    monthRanges.set(monthIndex, { min: weekIndex, max: weekIndex });
-                } else {
-                    range.min = Math.min(range.min, weekIndex);
-                    range.max = Math.max(range.max, weekIndex);
-                }
-            });
-        });
-
-        monthRanges.forEach((range, monthIndex) => {
-            const centerIndex = Math.round((range.min + range.max) / 2);
-            const monthLabel = allMonths[monthIndex] ?? '';
-            labels.set(centerIndex, monthLabel);
-        });
-
-        return labels;
-    };
-    
-    const monthLabels = getMonthLabels();
-    const weeklyStrainData: WeeklyStrainData[] = getWeeklyStrainData();
-    const weeklyStrainByWeekIndex = new Map(weeklyStrainData.map(week => [week.weekIndex, week]));
-
-    // Calculate stats
-    const totalActiveDays = calendarData.filter(day => day.count > 0).length;
-    const strainDays = calendarData.filter(day => day.strain > 0);
-    const averageStrain = strainDays.length > 0 ? strainDays.reduce((sum, day) => sum + day.strain, 0) / strainDays.length : 0;
-    
-    // Calculate percentage of weeks that met the 10+ strain goal
-    const TARGET_STRAIN = 10;
-    const weeksAtGoal = weeklyStrainData.filter(week => week.averageStrain >= TARGET_STRAIN).length;
-    const totalWeeks = weeklyStrainData.length;
-    const weeklySuccessRate = totalWeeks > 0 ? (weeksAtGoal / totalWeeks) * 100 : 0;
-    
-    const availableYears = getAvailableYears();
-
-    // Event Handlers
-    const handleMouseEnter = (day: DayData, event: React.MouseEvent) => {
-        if (day.date && mainContainerRef.current) {
-            if (hoveredDay?.date !== day.date) {
-                setHoveredDay(day);
-
-                const containerRect = mainContainerRef.current.getBoundingClientRect();
-                const cellRect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-
-                // Calculate position relative to the container
-                const x = cellRect.left - containerRect.left + cellRect.width / 2;
-                const y = cellRect.top - containerRect.top;
-
-                setTooltipPosition({ x, y });
-            }
-        }
-    };
-
-    const handleMouseLeave = () => {
-        setHoveredDay(null);
-        setTooltipPosition(null);
-    };
-
-    const handleClick = (day: DayData) => {
-        if (day.date) {
-            setSelectedDay(prev => (prev?.date === day.date ? null : day));
-        }
-    };
-
-    // Effects for scrolling and tooltips
-    React.useEffect(() => {
-        const heatmapContainer = scrollContainerRef.current;
-        const weeklyContainer = weeklyChartScrollRef.current;
-        if (!heatmapContainer || !weeklyContainer) return;
-
-        let syncingFromHeatmap = false;
-        let syncingFromWeekly = false;
-
-        const getMaxScroll = () => Math.max(heatmapContainer.scrollWidth - heatmapContainer.clientWidth, 0);
-
-        const clampScroll = (value: number) => {
-            const maxScroll = getMaxScroll();
-            return Math.min(Math.max(value, 0), maxScroll);
-        };
-
-        const syncFromHeatmap = () => {
-            if (syncingFromWeekly) return;
-            syncingFromHeatmap = true;
-            const clamped = clampScroll(heatmapContainer.scrollLeft);
-            heatmapContainer.scrollLeft = clamped;
-            weeklyContainer.scrollLeft = clamped;
-            requestAnimationFrame(() => {
-                syncingFromHeatmap = false;
-            });
-        };
-
-        const syncFromWeekly = () => {
-            if (syncingFromHeatmap) return;
-            syncingFromWeekly = true;
-            const clamped = clampScroll(weeklyContainer.scrollLeft);
-            weeklyContainer.scrollLeft = clamped;
-            heatmapContainer.scrollLeft = clamped;
-            requestAnimationFrame(() => {
-                syncingFromWeekly = false;
-            });
-        };
-
-        heatmapContainer.addEventListener('scroll', syncFromHeatmap, { passive: true });
-        weeklyContainer.addEventListener('scroll', syncFromWeekly, { passive: true });
-
-        const targetScrollLeft = clampScroll(heatmapContainer.scrollWidth - heatmapContainer.clientWidth);
-        heatmapContainer.scrollLeft = targetScrollLeft;
-        weeklyContainer.scrollLeft = targetScrollLeft;
-
-        return () => {
-            heatmapContainer.removeEventListener('scroll', syncFromHeatmap);
-            weeklyContainer.removeEventListener('scroll', syncFromWeekly);
-        };
-    }, [weeks.length, weeklyStrainData.length, selectedYear]);
 
     return (
-        <div ref={mainContainerRef} className="panel relative bg-surface-2 border border-line rounded-xl p-8">
-            {/* Header, Year Selector, Stats Summary (Unchanged) */}
+        <div ref={card} className="panel fd-card relative" data-fd-heatmap data-palette={palette}>
+            <div className="fd-card-head-row">
+                <div className="fd-card-head">
+                    <p className="fd-method-label">Descriptive summary</p>
+                    <h3 className="title-sm fd-card-title">Daily strain calendar</h3>
+                </div>
+                <div className="fd-card-head-controls">
+                    <ChartYearPicker label="Heatmap year" options={years.map(year => [year, year] as const)} selected={selectedYear} onSelect={setSelectedYear} />
+                    <div className="fd-heat-palette">
+                        <span aria-hidden="true" />
+                        <select aria-label="Heatmap color palette" title="Heatmap color palette" value={palette}
+                            onChange={event => setPalette(PALETTES.find(name => name === event.target.value) ?? 'green')}>
+                            <option value="green">Green</option>
+                            <option value="blue">Blue</option>
+                            <option value="purple">Purple</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div className="fd-kpi-strip">
+                <div className="fd-kpi-cell">
+                    <div className="fd-kpi-val">{active.length}</div>
+                    <div className="fd-kpi-lbl">Active Days</div>
+                </div>
+                <div className="fd-kpi-cell">
+                    <div className="fd-kpi-val">{averageStrain.toFixed(1)}</div>
+                    <div className="fd-kpi-lbl">Avg Strain</div>
+                </div>
+                <div className="fd-kpi-cell">
+                    <div className="fd-kpi-val">{measuredWeeks}/{weeks.length}</div>
+                    <div className="fd-kpi-lbl">Measured Weeks</div>
+                    <div className="fd-kpi-sub">≥5 days logged</div>
+                </div>
+            </div>
 
-            <div className="mt-1 mb-3 flex items-center justify-center">
-                <div className="flex items-center gap-1 bg-surface-2 p-2 rounded-2xl">
-                    {availableYears.map(year => (
-                        <button key={year} onClick={() => setSelectedYear(year)} className={`px-4 py-2 rounded-xl text-sm ${selectedYear === year ? 'bg-ink text-page' : 'text-muted hover:bg-surface-2'}`}>
-                            {year}
-                        </button>
-                    ))}
-                </div>
-            </div>
-            <div className="grid grid-cols-3 gap-6 mb-8">
-                <div className="text-center"><div className="text-3xl font-light text-live">{totalActiveDays}</div><div className="text-muted text-sm">Active Days</div></div>
-                <div className="text-center"><div className="text-3xl font-light text-live">{(averageStrain || 0).toFixed(1)}</div><div className="text-muted text-sm">Avg Strain</div></div>
-                <div className="text-center">
-                    <div className="text-3xl font-light text-live">{weeklySuccessRate.toFixed(0)}%</div>
-                    <div className="text-muted text-sm">Weeks at Goal</div>
-                    <div className="text-muted text-xs mt-1">{weeksAtGoal}/{totalWeeks} weeks ≥10</div>
-                </div>
-            </div>
-            
-            {/* Calendar */}
-            <div ref={calendarContainerRef} className="relative overflow-hidden">
-                <div ref={scrollContainerRef} className="overflow-x-auto pb-4">
-                    <div className="inline-block mx-auto">
-                        {/* Heatmap Month labels - NOW perfectly aligned */}
-                        <div className="flex gap-1 mb-2 ml-[3.25rem] min-w-max">
-                            {weeks.map((_, weekIndex) => (
-                                <div key={weekIndex} className="w-3 text-xs text-muted text-left">
-                                    {monthLabels.get(weekIndex) || ''}
+            <div ref={scroller} className="fd-heat-scroll" tabIndex={0} aria-label="Activity heatmap">
+                <div className="fd-heat-grid">
+                    <div className="fd-heat-months">
+                        {weeks.map((_, column) => <div key={column}>{monthLabels.get(column) ?? ''}</div>)}
+                    </div>
+                    <div className="fd-heat-rows">
+                        <div className="fd-heat-weekdays">
+                            {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((name, index) => <div key={index}>{name}</div>)}
+                        </div>
+                        <div className="fd-heat-weeks">
+                            {weeks.map((week, column) => (
+                                <div key={column}>
+                                    {week.map((day, row) => {
+                                        if (!day.date) return <div key={row} className="fd-heat-cell" />;
+                                        const marked = hovered?.day.date === day.date || selectedDate === day.date;
+                                        return (
+                                            <div key={row} className={`fd-heat-cell rounded-sm cursor-pointer transition-transform hover:scale-125 ${day.strain === 0 ? 'border border-line' : ''} ${marked ? 'ring-2 ring-accent' : ''}`}
+                                                title={`${day.date}: strain ${day.strain}`} {...toneProps(day.strain)}
+                                                onMouseEnter={event => onEnter(day, event)} onMouseLeave={() => setHovered(null)}
+                                                onClick={() => setSelectedDate(current => current === day.date ? null : day.date)} />
+                                        );
+                                    })}
                                 </div>
                             ))}
                         </div>
-
-                        <div className="flex gap-1 min-w-max">
-                            {/* Weekday labels */}
-                            <div className="flex flex-col gap-1 mr-3 sticky left-0 z-10 bg-surface px-1.5 py-0.5 rounded-r-md shadow-lg">
-                                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, index) => (
-                                    <div key={index} className="w-6 h-3 flex items-center text-xs text-ink font-medium">
-                                        {(index === 1 && 'Mon') || (index === 3 && 'Wed') || (index === 5 && 'Fri')}
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Calendar grid */}
-                            <div className="flex gap-1 min-w-max">
-                                {weeks.map((week, weekIndex) => (
-                                    <div key={weekIndex} className="flex flex-col gap-1">
-                                        {week.map((day, dayIndex) => (
-                                            <div
-                                                key={`${weekIndex}-${dayIndex}`}
-                                                className={`w-3 h-3 rounded-sm transition-transform hover:scale-125 cursor-pointer ${day.date && day.strain === 0 ? 'border border-muted' : ''} ${hoveredDay?.date === day.date || selectedDay?.date === day.date ? 'ring-2 ring-accent' : ''}`}
-                                                style={{ backgroundColor: day.date ? getStrainColor(day.strain) : 'transparent' }}
-                                                title={day.date ? `${day.date}: strain ${day.strain}` : undefined}
-                                                onMouseEnter={e => handleMouseEnter(day, e)}
-                                                onMouseLeave={handleMouseLeave}
-                                                onClick={() => handleClick(day)}
-                                            />
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
                     </div>
                 </div>
-                
-                {/* Legend */}
-                <div className="flex items-center gap-3 mt-6 text-xs text-muted">
-                    <span className="font-light">Less</span>
-                    <div className="flex gap-0.5 relative">
-                        {[
-                            [0, '0'],
-                            [1, '1-2'],
-                            [3, '3-5'],
-                            [6, '6-7'],
-                            [8, '8-9'],
-                            [10, '10-11'],
-                            [12, '12-13'],
-                            [14, '14-15'],
-                            [16, '16-17'],
-                            [18, '18-19'],
-                            [20, '20-21'],
-                        ].map(([strain, range]) => (
-                            <div
-                                key={range}
-                                className={`w-2.5 h-2.5 rounded-sm cursor-help group ${strain === 0 ? 'border border-muted' : ''}`}
-                                style={{ backgroundColor: getStrainColor(Number(strain)) }}
-                                title={`${range}: ${getStrainLabel(Number(strain))}`}
-                            >
-                                <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-surface text-ink px-2 py-1 rounded text-xs whitespace-nowrap">
-                                    {range}: {getStrainLabel(Number(strain))}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                    <span className="font-light">More</span>
-                </div>
-
-                {/* Weekly Strain Chart */}
-                {weeklyStrainData && weeklyStrainData.length > 0 && (
-                    <div className="mt-8">
-                        <div className="text-center mb-4">
-                            <h3 className="text-lg text-ink">Weekly Average Strain: Chasing the 10 Goal ⚡</h3>
-                            <p className="text-sm text-muted">
-                                Each dot represents my weekly average strain. Consistency above 10 means optimal fitness growth.
-                            </p>
-                        </div>
-                        
-                        {/* Scrollable chart container */}
-                        <div ref={weeklyChartScrollRef} className="overflow-x-auto pb-4">
-                            <div className="inline-block min-w-full">
-                                <div className="h-32 relative min-w-max">
-                                    {/* Goal Line */}
-                                    <div className="absolute w-full border-t border-dashed border-warn" style={{ top: `${100 - (10 / 22) * 100}%`, left: '3.25rem', right: 0 }} />
-                                    
-                                    {/* Chart Data Points */}
-                                    <div className="absolute inset-0 flex gap-1 ml-[3.25rem] min-w-max">
-                                        {weeks.map((week, weekIndex) => {
-                                            const weekData = weeklyStrainByWeekIndex.get(weekIndex);
-
-                                            return (
-                                                <div key={weekIndex} className="w-3 h-full relative">
-                                                    {weekData && (
-                                                        <div
-                                                            className="absolute w-2 h-2 rounded-full cursor-pointer transition-transform hover:scale-150"
-                                                            style={{
-                                                                top: `calc(${100 - (weekData.averageStrain / 22) * 100}%)`,
-                                                                left: '2px', // Centered in the 3px week column
-                                                                transform: 'translateY(-50%)',
-                                                                backgroundColor: weekData.averageStrain >= 9.9 ? 'rgb(var(--live))' : 'rgb(var(--danger))'
-                                                            }}
-                                                            onMouseEnter={e => {
-                                                                if (mainContainerRef.current) {
-                                                                    const containerRect = mainContainerRef.current.getBoundingClientRect();
-                                                                    const dotRect = e.currentTarget.getBoundingClientRect();
-                                                                    const startDate = new Date(weekData.firstDate + 'T00:00:00');
-                                                                    const endDate = new Date(startDate);
-                                                                    endDate.setDate(startDate.getDate() + 6);
-                                                                    const weekLabel = `Week of ${startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-
-                                                                    // Calculate position relative to the container
-                                                                    const x = dotRect.left - containerRect.left + dotRect.width / 2;
-                                                                    const y = dotRect.top - containerRect.top;
-
-                                                                    setHoveredMonth({
-                                                                        label: weekLabel,
-                                                                        average_strain: weekData.averageStrain,
-                                                                        weekStart: weekData.firstDate,
-                                                                        weekEnd: endDate.toISOString().split('T')[0] ?? '',
-                                                                        x,
-                                                                        y
-                                                                    });
-                                                                }
-                                                            }}
-                                                            onMouseLeave={() => setHoveredMonth(null)}
-                                                        />
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                                
-                                {/* Chart Month labels - Aligned with heatmap */}
-                                <div className="flex gap-1 mt-2 ml-[3.25rem] min-w-max">
-                                   {weeks.map((_, weekIndex) => (
-                                        <div key={weekIndex} className="w-3 text-xs text-muted text-left">
-                                            {monthLabels.get(weekIndex) || ''}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Weekly Strain Legend and Stats */}
-                        <div className="mt-6 flex flex-col gap-4">
-                            {/* Legend */}
-                            <div className="flex justify-center items-center gap-6 p-4 bg-surface-2 rounded-xl">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-3 h-3 rounded-full bg-live"></div>
-                                    <span className="text-muted text-sm">Above Goal (10+)</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-3 h-3 rounded-full bg-danger"></div>
-                                    <span className="text-muted text-sm">Below Goal</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-4 h-0.5 bg-warn border-dashed"></div>
-                                    <span className="text-muted text-sm">Target (10)</span>
-                                </div>
-                            </div>
-
-                            {/* 3-Month Performance Stats */}
-                            {(() => {
-                                // Get last 12 weeks of data (approximately 3 months)
-                                const last12Weeks = weeklyStrainData.slice(-12);
-                                const totalWeeks = last12Weeks.length;
-                                const TARGET_STRAIN = 9.9;
-                                const successfulWeeks = last12Weeks.filter(week => week.averageStrain >= TARGET_STRAIN).length;
-                                const successRate = (successfulWeeks / totalWeeks) * 100;
-                                const averageStrain = last12Weeks.reduce((sum, week) => sum + week.averageStrain, 0) / totalWeeks;
-
-                                return (
-                                    <div className="flex justify-center items-center gap-8 p-4 bg-surface-2 rounded-xl">
-                                        <div className="text-center">
-                                            <div className="text-muted text-sm mb-1">Last 3 Months</div>
-                                            <div className="text-xl font-semibold text-ink">{successRate.toFixed(1)}%</div>
-                                            <div className="text-muted text-xs">Success Rate</div>
-                                        </div>
-                                        <div className="text-center">
-                                            <div className="text-muted text-sm mb-1">Weeks at Goal</div>
-                                            <div className="text-xl font-semibold text-ink">{successfulWeeks} of {totalWeeks}</div>
-                                            <div className="text-muted text-xs">Last 12 Weeks</div>
-                                        </div>
-                                        <div className="text-center">
-                                            <div className="text-muted text-sm mb-1">Average Strain</div>
-                                            <div className="text-xl font-semibold text-ink">
-                                                {averageStrain.toFixed(1)}
-                                            </div>
-                                            <div className={`text-xs ${averageStrain >= TARGET_STRAIN ? 'text-live' : 'text-danger'}`}>
-                                                {averageStrain >= TARGET_STRAIN ? 'At Goal! 🎯' : `${(TARGET_STRAIN - averageStrain).toFixed(1)} Below Goal`}
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })()}
-                        </div>
-                    </div>
-                )}
             </div>
 
-            {/* *************************************************************** */}
-            {/* ***** NEW, SIMPLIFIED & CORRECTED HEATMAP TOOLTIP ***** */}
-            {/* *************************************************************** */}
-            {hoveredDay && tooltipPosition && (
-                <div
-                    className="absolute pointer-events-none z-[9999]"
-                    style={{
-                        left: tooltipPosition.x,
-                        top: tooltipPosition.y,
-                        transform: 'translate(-50%, calc(-100% - 8px))',
-                    }}
-                >
+            <div className="flex items-center gap-3 mt-6 text-xs text-muted">
+                <span className="font-light">Less</span>
+                <div className="flex gap-0.5 relative">
+                    {LEGEND.map(([strain, range]) => (
+                        <div key={range} className={`w-2.5 h-2.5 rounded-sm cursor-help group ${strain === 0 ? 'border border-muted' : ''}`}
+                            title={`${range}: ${strainLabel(strain)}`} {...toneProps(strain)}>
+                            <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-surface text-ink px-2 py-1 rounded text-xs whitespace-nowrap">
+                                {range}: {strainLabel(strain)}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+                <span className="font-light">More</span>
+            </div>
+
+            {children}
+
+            {hovered && (
+                <div className="absolute pointer-events-none z-[9999]" style={{ left: hovered.x, top: hovered.y, transform: 'translate(-50%, calc(-100% - 8px))' }}>
                     <div className="bg-surface border border-line rounded-lg p-3 shadow-2xl min-w-[180px] max-w-[220px]">
                         <div className="text-ink text-sm font-medium mb-2">
-                            {new Date(hoveredDay.date + 'T00:00:00').toLocaleDateString('en-US', {
-                                weekday: 'short',
-                                month: 'short',
-                                day: 'numeric',
-                                year: 'numeric'
-                            })}
+                            {new Date(`${hovered.day.date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
                         </div>
                         <div className="border-t border-line pt-2">
-                            {hoveredDay.strain > 0 ? (
+                            {hovered.day.strain > 0 ? (
                                 <>
                                     <div className="flex items-center justify-between mb-1">
                                         <span className="text-muted text-sm">Strain:</span>
-                                        <span className="text-live text-lg font-bold">{hoveredDay.strain.toFixed(1)}</span>
+                                        <span className="text-live text-lg font-bold">{hovered.day.strain.toFixed(1)}</span>
                                     </div>
-                                    <div className="text-live text-xs font-medium">{getStrainLabel(hoveredDay.strain)}</div>
+                                    <div className="text-live text-xs font-medium">{strainLabel(hovered.day.strain)}</div>
                                 </>
                             ) : (
                                 <div className="text-muted text-sm text-center">No Activity</div>
                             )}
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Weekly Chart Tooltip */}
-            {hoveredMonth && (
-                <div
-                    className="absolute pointer-events-none z-[10000]"
-                    style={{
-                        left: hoveredMonth.x,
-                        top: hoveredMonth.y,
-                        transform: 'translate(-50%, calc(-100% - 8px))'
-                    }}
-                >
-                    <div className="bg-surface border border-line rounded-lg p-3 shadow-2xl min-w-[160px]">
-                        <div className="text-ink text-sm font-medium mb-1">
-                            {hoveredMonth.label}
-                        </div>
-                        <div className="text-xs text-muted mb-2">
-                            {new Date(hoveredMonth.weekStart + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                            {' → '}
-                            {new Date(hoveredMonth.weekEnd + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                        </div>
-                        <div className="flex items-center justify-between mb-2">
-                            <span className="text-muted text-sm">Average Strain:</span>
-                            <span className="text-warn text-lg font-bold">
-                                {hoveredMonth.average_strain.toFixed(1)}
-                            </span>
-                        </div>
-                        <div className="text-xs text-muted border-t border-line pt-2">
-                            Goal: 10.0+ strain per week
-                        </div>
-                        <div className="text-xs mt-1">
-                            {hoveredMonth.average_strain >= 9.9 ? 
-                                <span className="text-live">🎯 Goal Achieved!</span> :
-                                <span className="text-danger">📈 Below Goal ({(9.9 - hoveredMonth.average_strain).toFixed(1)} short)</span>
-                            }
                         </div>
                     </div>
                 </div>

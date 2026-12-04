@@ -1,14 +1,11 @@
-'use client'
-
-import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Brain } from 'lucide-react'
 import PageShell from '@/components/shared/page-shell'
 
+// The only build there is. Offer another platform here only once its file exists.
 const MAC_DOWNLOAD =
   'https://github.com/camilojourney/Focusing-App/releases/download/v1.0.0/Hyper.Awareness_1.0.0_aarch64.dmg'
-const WINDOWS_DOWNLOAD = '/downloads/focus-time-windows.exe'
 
 const features = [
   {
@@ -30,17 +27,13 @@ const features = [
 ]
 
 export default function FocusTimeDownloadPage() {
-  const [platform, setPlatform] = useState<'mac' | 'windows'>('mac')
-  const other = platform === 'mac' ? 'windows' : 'mac'
-  const label = (p: 'mac' | 'windows') => (p === 'mac' ? 'macOS' : 'Windows')
-
   return (
     <PageShell currentPage="apps" maxWidth="wide">
-      <Link href="/apps" className="link-quiet mobile-link-target inline-flex items-center gap-2 text-sm">
+      <Link href="/projects" className="link-quiet mobile-link-target inline-flex items-center gap-2 text-sm">
         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 19l-7-7 7-7" />
         </svg>
-        All apps
+        All projects
       </Link>
 
       <header className="rise-in mt-6 grid gap-10 border-b border-line pb-12 md:grid-cols-12 md:items-center md:gap-12 md:pb-16">
@@ -52,12 +45,9 @@ export default function FocusTimeDownloadPage() {
             integration, built for ADHD minds.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={platform === 'mac' ? MAC_DOWNLOAD : WINDOWS_DOWNLOAD} download className="btn-primary">
-              Download for {label(platform)}
+            <a href={MAC_DOWNLOAD} download className="btn-primary">
+              Download for macOS
             </a>
-            <button type="button" onClick={() => setPlatform(other)} className="btn-secondary">
-              Switch to {label(other)}
-            </button>
           </div>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
             <Link href="/projects/focus-time" className="link mobile-link-target">
@@ -73,7 +63,7 @@ export default function FocusTimeDownloadPage() {
             </a>
           </div>
         </div>
-        <div className="thumb thumb-contain aspect-square md:col-span-5">
+        <div className="thumb thumb-contain thumb-ink aspect-square md:col-span-5">
           <Image src="/images/previews_main/Hyper-awareness.png" alt="Focus Time logo" fill sizes="(min-width: 768px) 40vw, 100vw" priority />
         </div>
       </header>
@@ -114,7 +104,8 @@ export default function FocusTimeDownloadPage() {
         </dl>
       </section>
 
-      <section className="py-10 md:py-12" aria-label="Technology">
+      {/* The last section: the page shell sets the space under it. */}
+      <section className="pt-10 md:pt-12" aria-label="Technology">
         <p className="caption mb-3">Built with</p>
         <ul className="flex flex-wrap gap-2">
           {['Tauri 2', 'Rust', 'macOS', 'EventKit'].map((tech) => (

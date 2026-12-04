@@ -29,7 +29,9 @@ Use **ai-rules** when you want AI to operate autonomously with full context.
 | 5. Intent Review | `5-audit-intent.md` | After logic audit | Divergent (empathetic) | Yes, if time-constrained |
 | 6. Fix & Iterate | `6-fix-iterate.md` | After reviews | Convergent (precise) | Only if no issues found |
 
-**For bug fixes only:** See `hotfix.md` — skip phases 1-2.
+**For bug fixes only:** See `hotfix.md` - skip phases 1-2.
+
+**For local assistant quality:** See [chat-evaluation.md](chat-evaluation.md).
 
 ---
 

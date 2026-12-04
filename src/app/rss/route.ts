@@ -27,9 +27,9 @@ export async function GET() {
   const rssFeed = `<?xml version="1.0" encoding="UTF-8" ?>
   <rss version="2.0">
     <channel>
-        <title>Juan Camilo Martinez — Applied AI Engineer</title>
+        <title>Camilo Martinez</title>
         <link>${baseUrl}</link>
-        <description>Blog posts on audio/speech ML, multi-agent systems, and applied AI engineering by Juan Camilo Martinez.</description>
+        <description>Blog posts by Camilo Martinez.</description>
         ${itemsXml}
     </channel>
   </rss>`

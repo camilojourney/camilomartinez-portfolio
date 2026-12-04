@@ -10,8 +10,10 @@ pnpm dev:all  # Starts frontend:3005 + backend:8005
 
 **Env Setup**:
 - Copy `.env.example` → `.env`
-- Add `DATABASE_URL`, Strava/WHOOP OAuth creds, and one chat provider key:
-  `AI_PROXY_API_KEY`, `GROQ_API_KEY`, or `OPENAI_API_KEY`.
+- Add `DATABASE_URL` and the Strava/WHOOP OAuth creds.
+- The site assistant needs all four of `CHAT_GROQ_API_KEY`, `CHAT_GROQ_MODEL`,
+  `CHAT_DATABASE_URL` and `CHAT_VISITOR_SECRET`; with any unset it gives its offline
+  fallback. See [spec 008](008-public-chat.md).
 
 **DB**:
 ```bash
@@ -56,8 +58,8 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 2. **New Feature**:
    - Frontend: Add route group `src/app/(new)/page.tsx` + server action.
    - Backend: New router `backend/app/routers/new.py` → include in `main.py`.
-3. **Data Sources**: Extend `integrations.py` router, add OAuth in `.env`.
-4. **AI Prompts**: Customize in `backend/app/services/ai/` for backend RAG or `src/app/api/chat/route.ts` for the portfolio chat prompt.
+3. **Data Sources**: Add a router under `backend/app/routers/`, add OAuth in `.env`.
+4. **AI Prompts**: Customize in `backend/app/services/ai/` for backend RAG or `src/lib/chat/prompt.ts` for the site assistant's prompt.
 5. **Maps**: Update `pnpm map:setup` for custom GeoJSON (Astoria streets example).
 
 **Scripts**:

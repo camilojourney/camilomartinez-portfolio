@@ -20,7 +20,8 @@ export default function PageShell({ children, currentPage = 'home', maxWidth = '
   return (
     <>
       <SiteHeader currentPage={currentPage} />
-      <div className={`shell pb-20 pt-10 md:pb-28 md:pt-16 ${className}`}>
+      {/* Every page starts 24px under the header on a phone and 32px from a tablet up, and ends 32px and 40px above the footer. */}
+      <div className={`shell pb-8 pt-6 md:pb-10 md:pt-8 ${className}`}>
         <div className={`${widths[maxWidth]} w-full`}>{children}</div>
       </div>
     </>

@@ -1,0 +1,94 @@
+{
+  "invoz-ai": {
+    "file": "/images/board/invoz.webp",
+    "alt": "A woman speaks in a small team meeting while two colleagues listen; a faint ribbon of light carries her words across",
+    "sourceSHA256": "8461f772533133f2f535ff2bf8b30c3b9a868ff80f7d50cb0219996e80fc371e",
+    "webSHA256": "bff65dbac6e3cc52625de1bc3bf639149779218183087f90ac7a3200f8f41571"
+  },
+  "syncloom": {
+    "file": "/images/board/syncloom.webp",
+    "alt": "A person at a desk in the evening pushes one of three floating draft cards forward so it glows",
+    "sourceSHA256": "79606c82d312dded5674089c55b38c964d832ebc46d5eb96face22ddbea8cc0b",
+    "webSHA256": "1f2b4825452eea2c9fe6453780809e13e4bbc7def8552aefb208bb06c2d8b359"
+  },
+  "pilaster": {
+    "file": "/images/board/pilaster.webp",
+    "alt": "A creator holds a printed portrait with a card of colour swatches clipped to it, in front of a screen of nine variations with one outlined",
+    "sourceSHA256": "6d497c7b7fe0b178a0166f0a4bfd7b44da8c6dd659dfe1e2069f6b58c196f49b",
+    "webSHA256": "de7e6a2b9bf1830d7ed0efb7788ca49b5468c54ba58557a6b9df58accec78a68"
+  },
+  "fitness-dashboard": {
+    "file": "/images/board/fitness.webp",
+    "alt": "A clay-style gauge between a running shoe and a pillow, fed by a fitness band and a sports watch",
+    "sourceSHA256": "4baf250160ecbd9fb179cf8227e7f5932f00d98741b312400bd1349739b78944",
+    "webSHA256": "28dcdeb27427d3edca01c574498cc65af7d5594445c09221ddc5783b1c2df549"
+  },
+  "job-tracker": {
+    "file": "/images/board/job-tracker.webp",
+    "alt": "Many grey clay-style cards pour into a funnel; three blue cards with link icons stand on a podium and a hand takes the one under the star",
+    "sourceSHA256": "a95235264b33d6a4376a201ebc8c2e011fd45fa0a98e721dbb04cfa423558790",
+    "webSHA256": "3af88f58bcca382528a038d79682c6f3a46e8fa96f6f5d92e10806c10d8371c5"
+  },
+  "elucy": {
+    "file": "/images/board/elucy.webp",
+    "alt": "A person in a private study at night looks up at a glowing map of connected points above an open notebook",
+    "sourceSHA256": "7291693fd8c10179939e10a77a7b6d138d9eaea7ba2615d4b51e21e5154ac674",
+    "webSHA256": "91b933d3f2557578a9afd7be4ab1bdfe0803ca2f0b5d9533f1aa5cf94a176afd"
+  },
+  "uber-nyc-dashboard": {
+    "file": "/images/board/uber-nyc-dashboard.webp",
+    "alt": "An isometric clay city avenue with charcoal and cobalt sedans under a cobalt raincloud beside rising cobalt-and-charcoal demand bars",
+    "sourceSHA256": "1c0439227dffea47caa27828ff0a35ce5664a091ecba3cbd01931bd75a008449",
+    "webSHA256": "10a59131ec66f385d1eadc9c3b4ebb6594b8beab09186ab64d812a6af4a68cf7"
+  },
+  "nlp-data-science": {
+    "file": "/images/board/nlp-data-science.webp",
+    "alt": "A matte charcoal studio microphone emits rounded acoustic wave bars while a cobalt-rimmed magnifying glass highlights tall cobalt bars in the center",
+    "sourceSHA256": "f147bd0703f61678c6c4a6e608e0f2cdf277eec5b509423e62d070694262d6d1",
+    "webSHA256": "a1a3734a534f664308c6bd814e81b4af26ae18892d3b65ef98788111d7d8a2cf"
+  },
+  "interactive-chatbot": {
+    "file": "/images/board/interactive-chatbot.webp",
+    "alt": "A painted evening desk under a warm brass lamp where glowing cobalt threads rise from open notebooks and clipped note cards into a translucent speech bubble beside a golden lens ring",
+    "sourceSHA256": "a444f711f7ba14b41412414711de23540b81ad8c221327036f17b3b4bee7eee1",
+    "webSHA256": "cf56eb6fe3d698a4888c1b53e20d65a76d964c11842dd42b540d7fe1154c4eb9"
+  },
+  "genpeli": {
+    "file": "/images/board/genpeli.webp",
+    "alt": "A matte charcoal film reel unwinds through a cobalt slicing arch topped with scissors into three upright short-video cards with play triangles and blank caption bars, while a hand lifts the front clip",
+    "sourceSHA256": "e433a37ac305c68b603cd36f3cc0156a9d5c87f3722c9efcc15bcc8e3957f0b4",
+    "webSHA256": "317b862c58d6d974d672fa3136b3cbe4f2814c0ed9071948c894d1d04ff51b3f"
+  },
+  "ai-advisor-board": {
+    "file": "/images/board/ai-advisor-board.webp",
+    "alt": "Three faceless clay figures around a cream roundtable connect one question bubble to a single cobalt recommendation card",
+    "sourceSHA256": "a49efce4230fb85845f12d1c8bd87d3317f191db4ce167816a9fde8ffcb78d44",
+    "webSHA256": "5e54379b79f2d86de8b0e26653572b3b1123e3e0f8746340a0a1c0d852b5ded0",
+    "objectPosition": "50% 0%"
+  },
+  "focus-time": {
+    "file": "/images/board/focus-time.webp",
+    "alt": "A cream numberless timer with a cobalt quarter-circle wedge sits beside four check-in dots, a small chime and a charcoal padlock",
+    "sourceSHA256": "92e68481c48641ee93e32e3a93f1a6815586701630d1dc4eb8b00142c1a39cab",
+    "webSHA256": "ef95b688c250493878b1009c8c4c160634e786fa83b8b7a2689e5600c299f53f"
+  },
+  "astoria-conquest": {
+    "file": "/images/board/astoria-conquest.webp",
+    "alt": "A daylight flat lay pairs an unlabeled street map traced partly in cobalt with running shoes, a blank watch and a cobalt pen",
+    "sourceSHA256": "9985706f9f581ddc0382a040da164000842df7b268d49503b5634985897298eb",
+    "webSHA256": "472a15afbb5b03df489ca76a6fa79c2924382534a6eabbfed6d9a161960d0f37"
+  },
+  "hrv-research": {
+    "file": "/images/board/hrv-research.webp",
+    "alt": "A charcoal clay heart sends a cobalt pulse across variably spaced cream interval pillars beneath a magnifying lens",
+    "sourceSHA256": "dc73d9136175a426f61d3b839e2225dce9ed1845a2af0d978df1dde7265de041",
+    "webSHA256": "621afc570b63e282d40bbc679e0d20fdc675d88bc3c3ea1a6dd3e6f585f80e9a"
+  },
+  "accountability-partner": {
+    "file": "/images/board/accountability-partner.webp",
+    "alt": "Three cream weekly tracking columns topped by a running shoe, meditation stones and a moon hold cobalt beads with a few empty slots",
+    "sourceSHA256": "f773fb6768b2e046ab603d4012b45348be915453165e40229070d58f1238020b",
+    "webSHA256": "d21c5194b147afb30f6745edef1ed796aa115c2ee2a985c8467c6927ee55ee1f",
+    "destination": "/apps/accountability-partner"
+  }
+}

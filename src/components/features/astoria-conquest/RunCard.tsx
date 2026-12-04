@@ -1,101 +1,70 @@
 'use client';
 
 import { HEART_RATE_ZONE_DEFINITIONS } from '@/lib/astoria/zones'
-import type { RunCardData } from '@/types/astoria'
+import type { ExperimentRun } from '@/lib/astoria/experiment'
 
-interface RunCardProps {
-  run: RunCardData
-  isSelected: boolean
-  onClick: () => void
-}
+const formatDuration = (seconds: number) => (seconds < 60 ? `${seconds.toFixed(0)} sec` : `${(seconds / 60).toFixed(1)} min`)
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-export function RunCard({ run, isSelected, onClick }: RunCardProps) {
-  const date = new Date(run.date)
-
-  const formattedDate = (() => {
-    const month = MONTHS[date.getMonth()]
-    const day = date.getDate()
-    const year = date.getFullYear()
-    const hours = date.getHours()
-    const minutes = date.getMinutes()
-    const ampm = hours >= 12 ? 'PM' : 'AM'
-    const displayHours = hours % 12 || 12
-    const displayMinutes = minutes.toString().padStart(2, '0')
-    return `${month} ${day}, ${year} at ${displayHours}:${displayMinutes} ${ampm}`
-  })()
-
-  // Convert minutes to seconds for total run duration
-  const totalRunSeconds = run.duration_seconds
-
-  // Heart rate zones are already in minutes from the backend
-  const formatDuration = (minutes: number) => {
-    if (minutes < 1) {
-      return `${(minutes * 60).toFixed(0)} sec`
-    }
-    return `${minutes.toFixed(1)} min`
-  }
-
+/** One run in full: distance, time, speed, strain, heart rate and the time in each zone. Pressing it picks the run. */
+export function RunCard({ run, isSelected, onClick }: { run: ExperimentRun; isSelected: boolean; onClick: () => void }) {
   return (
     <div
-      className={`p-4 rounded-lg transition-all cursor-pointer ${isSelected ? 'border border-cyan-500' : 'bg-surface-2 hover:bg-surface-2'
-        }`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
+      className={`cursor-pointer rounded-lg border bg-surface-2 p-4 transition-colors ${isSelected ? 'border-accent' : 'border-transparent hover:border-line-strong'}`}
       onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        onClick()
+      }}
     >
-      <div className="flex justify-between items-start mb-2">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div>
-          <h3 className="font-medium text-ink">Run #{run.run_number}</h3>
+          <h3 className="font-medium text-ink">Run #{run.number}</h3>
           <p className="text-sm text-muted">{run.name}</p>
         </div>
-        <span className="text-sm text-muted">{formattedDate}</span>
+        <span className="text-sm text-muted">{run.startedAt}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-sm">
         <div>
           <span className="text-muted">Distance: </span>
-          <span className="text-ink">{(run.distance_meters / 1000).toFixed(2)} km</span>
+          <span className="text-ink">{(run.distanceMeters / 1000).toFixed(2)} km</span>
         </div>
         <div>
           <span className="text-muted">Time: </span>
           <span className="text-ink">
-            {Math.floor(run.duration_seconds / 60)}:{(run.duration_seconds % 60).toString().padStart(2, '0')}
+            {Math.floor(run.durationSeconds / 60)}:{(run.durationSeconds % 60).toString().padStart(2, '0')}
           </span>
         </div>
         <div>
           <span className="text-muted">Avg Speed: </span>
-          <span className="text-ink">{(run.average_speed_mps * 3.6).toFixed(1)} km/h</span>
-        </div>
-        <div>
-          <span className="text-muted">Suffer Score: </span>
-          <span className="text-ink">{run.suffer_score ?? 'N/A'}</span>
+          <span className="text-ink">{((run.distanceMeters / run.durationSeconds) * 3.6).toFixed(1)} km/h</span>
         </div>
         <div>
           <span className="text-muted">WHOOP Strain: </span>
-          <span className="text-ink">{run.whoop_strain ? run.whoop_strain.toFixed(1) : 'N/A'}</span>
+          <span className="text-ink">{run.whoopStrain ? run.whoopStrain.toFixed(1) : 'N/A'}</span>
         </div>
         <div>
           <span className="text-muted">Avg HR: </span>
-          <span className="text-ink">{run.avg_heart_rate ? `${run.avg_heart_rate} bpm` : 'N/A'}</span>
+          <span className="text-ink">{run.avgHeartRate ? `${run.avgHeartRate} bpm` : 'N/A'}</span>
         </div>
       </div>
 
       <div className="mt-3 space-y-2">
-        <div className="h-2 w-full rounded-full overflow-hidden bg-surface-2 flex">
+        <div className="flex h-2 w-full overflow-hidden rounded-full bg-surface">
           {HEART_RATE_ZONE_DEFINITIONS.map((zone) => {
-            const minutes = run.heart_rate_zones[zone.key]
-            if (!minutes || totalRunSeconds === 0) {
-              return null
-            }
-            // Calculate percentage based on total run duration
-            const zoneSeconds = minutes * 60
-            const percentage = (zoneSeconds / totalRunSeconds) * 100
+            const seconds = run.zones[zone.key]
+            if (!seconds) return null
+            const percentage = (seconds / run.durationSeconds) * 100
             return (
               <div
                 key={zone.key}
-                className={`${zone.barClass} h-full transition-all`}
+                className={`${zone.barClass} h-full`}
                 style={{ width: `${percentage}%` }}
-                title={`${zone.label}: ${formatDuration(minutes)} (${percentage.toFixed(1)}%)`}
+                title={`${zone.label}: ${formatDuration(seconds)} (${percentage.toFixed(1)}%)`}
               />
             )
           })}
@@ -107,9 +76,7 @@ export function RunCard({ run, isSelected, onClick }: RunCardProps) {
               <span className={`inline-flex h-2 w-2 rounded-full ${zone.barClass}`} aria-hidden />
               <span>
                 {zone.label} · {zone.name}{' '}
-                {run.heart_rate_zones[zone.key]
-                  ? `(${formatDuration(run.heart_rate_zones[zone.key])})`
-                  : ''}
+                {run.zones[zone.key] ? `(${formatDuration(run.zones[zone.key])})` : ''}
               </span>
             </div>
           ))}

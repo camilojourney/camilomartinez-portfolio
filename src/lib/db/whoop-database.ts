@@ -395,6 +395,34 @@ export class WhoopDatabaseService {
         return result.rows[0]?.week ?? null;
     }
 
+    /** Every stored week of habits, oldest first, with dates as written (YYYY-MM-DD) in any server time zone. */
+    async getWeeklyHabits(db = sql): Promise<WeeklyHabits[]> {
+        const result = await db`
+            SELECT
+                TO_CHAR(week_start_date, 'YYYY-MM-DD') AS week_start,
+                TO_CHAR(week_end_date, 'YYYY-MM-DD') AS week_end,
+                meditation_count, workout_count,
+                avg_wake_hour, std_wake_hour, avg_workout_hour, std_workout_hour,
+                avg_sleep_start_hour, std_sleep_start_hour
+            FROM weekly_habits_summary
+            ORDER BY week_start_date ASC;
+        `;
+        // Postgres hands numeric columns back as strings; a missing value stays missing.
+        const hours = (value: unknown) => (value === null || value === undefined || Number.isNaN(Number(value)) ? null : Number(value));
+        return result.rows.map((row) => ({
+            weekStart: String(row.week_start ?? ''),
+            weekEnd: String(row.week_end ?? ''),
+            meditationCount: Number(row.meditation_count) || 0,
+            trainingDays: Number(row.workout_count) || 0,
+            avgWakeHour: hours(row.avg_wake_hour),
+            stdWakeHour: hours(row.std_wake_hour),
+            avgWorkoutHour: hours(row.avg_workout_hour),
+            stdWorkoutHour: hours(row.std_workout_hour),
+            avgSleepStartHour: hours(row.avg_sleep_start_hour),
+            stdSleepStartHour: hours(row.std_sleep_start_hour),
+        }));
+    }
+
     /** Workouts and nights' sleeps from the day before `fromDay` (YYYY-MM-DD) on, which covers any time zone. */
     async getHabitRecords(fromDay: string, db = sql): Promise<{ workouts: HabitWorkout[]; sleeps: HabitSleep[] }> {
         const workouts = await db`

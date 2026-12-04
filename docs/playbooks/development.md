@@ -72,8 +72,8 @@ Copy `.env.example` to `.env.local`. Required:
 - `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`
 - `DATABASE_URL` — Vercel Postgres
 - `CRON_SECRET` — protects cron routes
-- For local chatbot testing, configure one chat provider key:
-  `AI_PROXY_API_KEY` (highest precedence), `GROQ_API_KEY`, or `OPENAI_API_KEY`.
-  Groq defaults to `llama-3.3-70b-versatile`; OpenAI defaults to `gpt-4.1-mini`.
+- For local assistant testing, set all four of `CHAT_GROQ_API_KEY`, `CHAT_GROQ_MODEL`,
+  `CHAT_DATABASE_URL` and `CHAT_VISITOR_SECRET`; with any unset the assistant gives its
+  offline fallback. See [spec 008](../../specs/008-public-chat.md).
 
 **Critical:** Never put secrets in `NEXT_PUBLIC_*` vars — they end up in the client bundle.

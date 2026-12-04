@@ -1,151 +1,96 @@
-import PageShell from '@/components/shared/page-shell'
+import { LegalContact, LegalPage } from '@/components/shared/legal-page'
 
 export default function PrivacyPolicyPage() {
   return (
-    <PageShell maxWidth="narrow">
-      <header className="rise-in border-b border-line pb-8 md:pb-10">
-        <h1 className="display">Privacy Policy</h1>
-        <p className="caption mt-4">Last Updated: August 19, 2025</p>
-      </header>
-      <div className="prose pt-8 md:pt-10">
-          <section>
-            <h2>1. Introduction</h2>
-            <p>
-              Welcome to Camilo Martinez's portfolio website. This Privacy Policy explains how we collect, use, disclose, 
-              and safeguard your information when you visit our website at camilomartinez.co, including any other media form, 
-              media channel, mobile website, or mobile application related or connected thereto (collectively, the "Site").
-            </p>
-            <p>
-              Please read this Privacy Policy carefully. If you do not agree with the terms of this Privacy Policy, please do not access the Site.
-            </p>
-          </section>
+    <LegalPage title="Privacy Policy" updated="30 November 2026">
+      <section>
+        <h2>1. The short version</h2>
+        <p>
+          This is the personal portfolio of Camilo Martinez. Visitors have no accounts here. There are no ads and
+          nothing is for sale. The site collects very little about you, and this page lists all of it.
+        </p>
+      </section>
 
-          <section>
-            <h2>2. Collection of Your Information</h2>
-            <p>
-              We may collect information about you in a variety of ways. The information we may collect via the Site includes:
-            </p>
-            <h3>Personal Data</h3>
-            <p>
-              Personally identifiable information, such as your name and email address, that you voluntarily give to us when you
-              choose to participate in various activities related to the Site, such as message boards, online chat, contact forms,
-              and surveys. You are under no obligation to provide us with personal information of any kind, however, your refusal
-              to do so may prevent you from using certain features of the Site.
-            </p>
+      <section>
+        <h2>2. What the site collects when you visit</h2>
+        <ul>
+          <li>
+            <strong>Visit counts.</strong> Vercel Web Analytics and Speed Insights count page views and measure
+            loading speed. They do not use cookies and do not identify you.
+          </li>
+          <li>
+            <strong>Server logs.</strong> The hosting companies keep standard request logs, which include your IP
+            address, for security and to fix problems.
+          </li>
+          <li>
+            <strong>Your theme choice.</strong> Light or dark is saved in your own browser. It is never sent to me.
+          </li>
+        </ul>
+      </section>
 
-            <h3>Derivative Data</h3>
-            <p>
-              Information our servers automatically collect when you access the Site, such as your IP address, your browser type,
-              your operating system, your access times, and the pages you have viewed directly before and after accessing the Site.
-            </p>
+      <section>
+        <h2>3. The chat</h2>
+        <p>
+          If you use the chat, the text you type is sent to an AI provider (Groq) to write the answer. The site
+          does not keep what you type. The chat does not ask who you are. To limit how many questions one visitor
+          can ask, the chat sets one cookie that lasts a week and keeps a scrambled count for that cookie and for
+          your network address. The count cannot be turned back into either one, and each count is deleted when
+          its period ends, a week at most. Please do not type anything private into the chat.
+        </p>
+      </section>
 
-            <h3>Third-Party Data</h3>
-            <p>
-              Information from third parties, such as personal information or network friends, if you connect your account to the third party
-              and grant the Site permission to access this information.
-            </p>
-          </section>
+      <section>
+        <h2>4. Email</h2>
+        <p>If you email me, I receive your address and what you write. I use it only to reply.</p>
+      </section>
 
-          <section>
-            <h2>3. Use of Your Information</h2>
-            <p>
-              Having accurate information about you permits us to provide you with a smooth, efficient, and customized experience.
-              Specifically, we may use information collected about you via the Site to:
-            </p>
+      <section>
+        <h2>5. The health and training data here is mine</h2>
+        <p>
+          The fitness dashboard, the habits board and the Astoria map show my own WHOOP and Strava data, which I
+          chose to publish. Only my own accounts can be connected to this site. It does not collect health or
+          activity data from visitors.
+        </p>
+      </section>
 
-            <ul>
-              <li>Create and manage your account</li>
-              <li>Compile anonymous statistical data and analysis for use internally</li>
-              <li>Deliver targeted advertising, newsletters, and other information regarding promotions and the Site to you</li>
-              <li>Email you regarding your account</li>
-              <li>Fulfill and manage purchases, orders, payments, and other transactions related to the Site</li>
-              <li>Generate a personal profile about you to make future visits to the Site more personalized</li>
-              <li>Increase the efficiency and operation of the Site</li>
-              <li>Notify you of updates to the Site</li>
-              <li>Offer new products, services, and/or recommendations to you</li>
-              <li>Perform other business activities as needed</li>
-              <li>Process payments and refunds</li>
-              <li>Resolve disputes and troubleshoot problems</li>
-              <li>Respond to product and customer service requests</li>
-              <li>Send you a newsletter</li>
-            </ul>
-          </section>
+      <section>
+        <h2>6. Focus Time</h2>
+        <p>The Focus Time app keeps its data on your computer. It sends nothing to this site.</p>
+      </section>
 
-          <section>
-            <h2>4. Disclosure of Your Information</h2>
-            <p>
-              We may share information we have collected about you in certain situations. Your information may be disclosed as follows:
-            </p>
+      <section>
+        <h2>7. Companies involved</h2>
+        <ul>
+          <li>Vercel: hosting and visit counts.</li>
+          <li>Render: the backend and the Uber NYC dashboard.</li>
+          <li>Groq: answers in the chat.</li>
+          <li>WHOOP and Strava: the source of my own data.</li>
+          <li>GitHub: the code and the Focus Time download.</li>
+        </ul>
+      </section>
 
-            <h3>By Law or to Protect Rights</h3>
-            <p>
-              If we believe the release of information about you is necessary to respond to legal process, to investigate or remedy potential
-              violations of our policies, or to protect the rights, property, and safety of others, we may share your information as permitted or
-              required by any applicable law, rule, or regulation.
-            </p>
+      <section>
+        <h2>8. Links to other sites</h2>
+        <p>Project pages link to other sites. Their privacy rules apply there, not this page.</p>
+      </section>
 
-            <h3>Third-Party Service Providers</h3>
-            <p>
-              We may share your information with third parties that perform services for us or on our behalf, including payment processing,
-              data analysis, email delivery, hosting services, customer service, and marketing assistance.
-            </p>
+      <section>
+        <h2>9. Your choices</h2>
+        <p>Ask me what I hold about you, or ask me to delete it, and I will answer by email.</p>
+      </section>
 
-            <h3>Online Postings</h3>
-            <p>
-              When you post comments, contributions or other content to the Site, your posts may be viewed by all users and may be publicly
-              distributed outside the Site in perpetuity.
-            </p>
-          </section>
+      <section>
+        <h2>10. Children</h2>
+        <p>
+          This site is not meant for children under 13 and does not knowingly collect information from them.
+        </p>
+      </section>
 
-          <section>
-            <h2>5. Security of Your Information</h2>
-            <p>
-              We use administrative, technical, and physical security measures to help protect your personal information.
-              While we have taken reasonable steps to secure the personal information you provide to us, please be aware that
-              despite our efforts, no security measures are perfect or impenetrable, and no method of data transmission can be
-              guaranteed against any interception or other type of misuse.
-            </p>
-          </section>
-
-          <section>
-            <h2>6. Policy for Children</h2>
-            <p>
-              We do not knowingly solicit information from or market to children under the age of 13. If you become aware of any
-              data we have collected from children under age 13, please contact us using the contact information provided below.
-            </p>
-          </section>
-
-          <section>
-            <h2>7. Controls for Do-Not-Track Features</h2>
-            <p>
-              Most web browsers and some mobile operating systems include a Do-Not-Track ("DNT") feature or setting you can
-              activate to signal your privacy preference not to have data about your online browsing activities monitored and collected.
-              No uniform technology standard for recognizing and implementing DNT signals has been finalized. As such, we do not currently
-              respond to DNT browser signals or any other mechanism that automatically communicates your choice not to be tracked online.
-            </p>
-          </section>
-
-          <section>
-            <h2>8. Changes to This Privacy Policy</h2>
-            <p>
-              We may update this Privacy Policy from time to time. The updated version will be indicated by an updated
-              "Last Updated" date and the updated version will be effective as soon as it is accessible. We encourage you to
-              review this Privacy Policy frequently to be informed of how we are protecting your information.
-            </p>
-          </section>
-
-          <section>
-            <h2>9. Contact Us</h2>
-            <p>
-              If you have questions or comments about this Privacy Policy, please contact us at:
-            </p>
-            <p>
-              Camilo Martinez<br />
-              Email: contact@camilomartinez.co<br />
-              Website: camilomartinez.co
-            </p>
-          </section>
-      </div>
-    </PageShell>
+      <section>
+        <h2>11. Changes and contact</h2>
+        <p>If this page changes, the date at the top changes with it.</p>
+        <LegalContact />
+      </section>
+    </LegalPage>
   )
 }

@@ -1,20 +1,9 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { CustomMDX } from '@/components/features/blog/mdx'
-import { formatDate, getBlogPosts } from '../utils'
+import { formatDate, getBlogPosts, getPostsNewestFirst, type BlogPost } from '../utils'
 import { baseUrl } from '@/lib/site'
 import PageShell from '@/components/shared/page-shell'
-
-interface BlogPost {
-  slug: string;
-  metadata: {
-    title: string;
-    publishedAt: string;
-    summary?: string;
-    image?: string;
-  };
-  content: string;
-}
 
 interface PageProps {
   params: Promise<{
@@ -79,9 +68,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function Blog({ params }: PageProps) {
   const { slug } = await params
-  const allPosts = getBlogPosts().sort((a, b) =>
-    new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt) ? -1 : 1
-  )
+  const allPosts = getPostsNewestFirst()
   const postIndex = allPosts.findIndex((post: BlogPost) => post.slug === slug)
 
   if (postIndex === -1) {
@@ -112,7 +99,7 @@ export default async function Blog({ params }: PageProps) {
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
               '@type': 'Person',
-              name: 'Juan Camilo Martinez',
+              name: 'Camilo Martinez',
             },
           }),
         }}
@@ -124,11 +111,17 @@ export default async function Blog({ params }: PageProps) {
         All posts
       </Link>
       <header className="rise-in mb-10 mt-6 border-b border-line pb-8">
-        <h1 className="display text-[clamp(2.25rem,5vw,3.75rem)]">{post.metadata.title}</h1>
+        <h1 className="display">{post.metadata.title}</h1>
         <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
           <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
           <span aria-hidden>·</span>
           <span>{readingTime} min read</span>
+          {post.topics.length > 0 && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="text-xs uppercase tracking-wide">{post.topics.join(' · ')}</span>
+            </>
+          )}
         </div>
       </header>
       <article className="prose">

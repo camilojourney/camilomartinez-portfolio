@@ -57,7 +57,7 @@
   border-radius: 0.75rem;
 }
 
-/* Counters and map reveal (dashboards) */
+/* Counters (dashboards) */
 @keyframes count-up {
   from {
     opacity: 0.001;
@@ -71,51 +71,6 @@
 
 .animate-count-up {
   animation: count-up 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes map-reveal {
-  from {
-    opacity: 0.001;
-    transform: scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.animate-map-reveal {
-  animation: map-reveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes conquest-loader-pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes conquest-loader-bar {
-  0% {
-    width: 0%;
-  }
-  50% {
-    width: 70%;
-  }
-  100% {
-    width: 100%;
-  }
-}
-
-.conquest-loader-pulse {
-  animation: conquest-loader-pulse 2s ease-in-out infinite;
-}
-
-.conquest-loader-bar {
-  animation: conquest-loader-bar 1.5s ease-in-out infinite;
 }
 
 .stat-card-hover {
@@ -135,10 +90,7 @@
   .animate-message-appear,
   .loading-skeleton,
   .chart-skeleton,
-  .animate-count-up,
-  .animate-map-reveal,
-  .conquest-loader-pulse,
-  .conquest-loader-bar {
+  .animate-count-up {
     animation: none !important;
     opacity: 1;
   }

@@ -1,81 +1,97 @@
+import Link from 'next/link'
 import PageShell from '@/components/shared/page-shell'
 import ScrollReveal from '@/components/shared/scroll-reveal'
-import { LINKEDIN, MAILTO } from '@/lib/site'
+import { SKILLS } from '@/data/profile'
+import { LINKEDIN, MAILTO, OPEN_TO, PLACE } from '@/lib/site'
 import Chat from './chat'
 
+/**
+ * Every fact on this page comes from the owner's public profile (identity, summary, experience,
+ * projects, education, skills). Add nothing here that the profile does not say.
+ */
 const timeline = [
     {
-        year: '2018',
-        title: 'Petroleum Engineering, Colombia',
-        description: 'Graduated. Learned to think in systems, constraints, and optimization under pressure.',
+        year: '2014 - 2021',
+        title: 'BS Petroleum Engineering',
+        description: 'Universidad Industrial de Santander, Colombia.',
     },
     {
-        year: '2022',
-        title: 'NYC, MS Business Analytics, Baruch',
-        description: 'Moved to New York with no safety net. Bartended four nights a week. Built ML projects every other waking hour.',
+        year: '2020 - 2021',
+        title: 'Data Research Analyst, Torre.ai',
+        description: 'Cleaned and validated professional-profile data for a recruiting marketplace and analyzed how users behaved on it.',
     },
     {
-        year: '2023',
-        title: 'Invoz.ai, from papers to production',
-        description: 'Read 46 research papers. Built a speech ML pipeline that scores pronunciation across 11 dimensions. First time I felt like a real engineer.',
+        year: '2021 - 2023',
+        title: 'Co-Founder, CPS Technology',
+        description: 'Ran the store and ads for a Mercado Libre computer-accessories business that reached about US$4K in monthly sales.',
     },
     {
-        year: '2024',
-        title: 'Holus, the systems problem',
-        description: 'Autonomous agents. Redis pub/sub. Silo isolation. Proved to myself that the hard part of AI is not the model. It is everything around it.',
+        year: '2023 - 2026',
+        title: 'MS Business Analytics, Baruch College',
+        description: 'Zicklin School of Business, New York. CUNY Startups Accelerator, Spring 2024.',
+    },
+    {
+        year: '2025 - 2026',
+        title: 'Invoz',
+        description: 'A dictation app and speaking coach for people who want to be understood at work.',
+    },
+    {
+        year: '2025 - 2026',
+        title: 'Syncloom',
+        description: 'Turn an idea into a draft, keep its edit history and approve the exact version before it can post.',
     },
     {
         year: 'Now',
-        title: 'Production AI systems, still hungry',
-        description: 'Shipping audio ML, agent infrastructure, and full-stack applications from Queens. Looking for a team that builds things that matter.',
-    },
-]
-
-const skills = [
-    {
-        title: 'Audio/Speech ML',
-        description: 'Whisper, wav2vec2, Parselmouth, Silero VAD. I built a production pronunciation scoring system, not a wrapper around an API.',
-    },
-    {
-        title: 'Multi-Agent Systems',
-        description: 'LangGraph orchestration, Redis event bus, health preflight, observability, silo isolation. I think about agent reliability the way SREs think about uptime.',
-    },
-    {
-        title: 'Full-Stack & Data',
-        description: 'TypeScript, Next.js, FastAPI, PostgreSQL, Redis. I build the entire stack because waiting for someone else to unblock you is a luxury early-stage does not have.',
-    },
-    {
-        title: 'Business-Aware Engineering',
-        description: 'MS in Business Analytics means I think about cost-per-inference and unit economics at the architecture stage. Not after launch.',
+        title: OPEN_TO,
+        description: `${PLACE}.`,
     },
 ]
 
 const values = [
-    { title: 'Systems over motivation', desc: 'I do not rely on feeling motivated. I build structures that produce output regardless: automated pipelines, daily commits, public accountability.' },
-    { title: 'Depth over breadth', desc: '46 papers for one feature. Agent orchestration for one system. I would rather master one hard problem than skim ten easy ones.' },
-    { title: 'Ship then measure', desc: 'Working software is the only credible argument. I ship first, measure impact, then iterate based on what actually happened, not what I imagined would happen.' },
-    { title: 'Honest about gaps', desc: 'I do not perform expertise I do not have. If I do not know something, I say so, then I go learn it. That is faster than pretending.' },
+    { title: 'The pass rule comes first', desc: 'I set the pass rule before the results come in, and I say so when a product does not pass.' },
+    { title: 'Autonomous when it is safe', desc: 'I let a workflow run on its own once it passes its tests, and keep a person\'s approval on the steps where a mistake would matter.' },
+    { title: 'Documentation before code', desc: 'I write each project\'s vision and specs, direct AI coding agents to build it, and test the result.' },
+    { title: 'Honest about gaps', desc: 'I do not perform expertise I do not have. If I do not know something, I say so, then I go learn it.' },
 ]
+
+/** A ruled section of the page: its heading, then whatever it holds. */
+/** A titled section. The last one on the page has no space under it: the page shell sets the space above the footer. */
+function Band({ id, title, last = false, children }: { id: string; title: string; last?: boolean; children: React.ReactNode }) {
+    return (
+        <ScrollReveal>
+            <section className={`border-t border-line ${last ? 'pt-12 md:pt-16' : 'py-12 md:py-16'}`} aria-labelledby={`${id}-heading`}>
+                <h2 id={`${id}-heading`} className="title-lg">{title}</h2>
+                {children}
+            </section>
+        </ScrollReveal>
+    )
+}
 
 export default function AboutPage() {
     return (
         <PageShell currentPage="about" maxWidth="wide">
             {/* Hero */}
-            <header className="rise-in grid gap-8 border-b border-line pb-12 md:grid-cols-12 md:gap-12 md:pb-16">
-                <div className="md:col-span-8">
+            {/* The title needs five of the twelve columns. The facts take the other seven, so they sit
+                beside it and each degree fits on one line. */}
+            <header className="rise-in grid gap-8 border-b border-line pb-12 md:grid-cols-12 md:gap-16 md:pb-16">
+                <div className="md:col-span-5">
                     <h1 className="display">About Camilo</h1>
-                    <p className="lede mt-6">
-                        Applied AI engineer. Immigrant. Runner. I build things that work and I do not stop until they ship.
-                    </p>
                 </div>
-                <dl className="facts self-end md:col-span-4">
+                <dl className="facts self-end md:col-span-7">
                     <dt>Based in</dt>
-                    <dd>Astoria, Queens, New York</dd>
+                    <dd>New York, NY</dd>
                     <dt>Education</dt>
-                    <dd>MS Business Analytics, Baruch College; BS Petroleum Engineering</dd>
+                    <dd>
+                        {/* Indented 14px, so the degrees start under the first letter of the Status line below. */}
+                        <ul className="list-disc space-y-1 pl-3.5 marker:text-muted">
+                            <li>MS Business Analytics, Baruch College</li>
+                            <li>BS Petroleum Engineering, Universidad Industrial de Santander</li>
+                        </ul>
+                    </dd>
                     <dt>Status</dt>
                     <dd>
-                        <span className="status status-live text-ink">Open to Applied AI Engineer roles</span>
+                        {/* The line wraps here, so the dot sits on its first line instead of the middle of the block. */}
+                        <span className="status status-live items-start text-ink before:mt-[0.4rem] before:shrink-0">{OPEN_TO}</span>
                     </dd>
                 </dl>
             </header>
@@ -84,22 +100,28 @@ export default function AboutPage() {
                 {/* Story */}
                 <ScrollReveal className="md:col-span-7">
                     <section aria-labelledby="story-heading">
-                        <h2 id="story-heading" className="title-lg">The real version</h2>
+                        <h2 id="story-heading" className="title-lg">How did I get here?</h2>
                         <div className="prose mt-6">
                             <p>
-                                I studied petroleum engineering in Colombia. Good at it, but knew I wanted something different. Moved to New York with a plan: get a master&apos;s degree, learn to build software, figure out the rest later.
+                                I studied petroleum engineering in Colombia. My first data job was at Torre.ai, a recruiting marketplace, where I cleaned and validated professional-profile data and analyzed how users behaved on it.
                             </p>
                             <p>
-                                &ldquo;Figure out the rest later&rdquo; turned out to mean bartending four nights a week at a cocktail bar in Manhattan while taking a full course load at Baruch. The other hours went to building things. Not tutorials. Not demos. <strong>Actual applications that real people use.</strong>
+                                Then I co-founded CPS Technology, a computer-accessories store on Mercado Libre that reached about US$4K in monthly sales. I ran the store and the ads, tested products with small ad budgets before buying stock, and reported sales, margin and ad spend to my co-founder, who planned inventory and logistics from it.
                             </p>
                             <p>
-                                The project that changed everything was <strong>Invoz</strong>. I wanted to build a speech scoring system, so I read 46 research papers on audio processing and taught myself signal processing from scratch. That project became an 11-dimension pronunciation scorer running Whisper, wav2vec2, Parselmouth, and Silero VAD in production. It taught me that going genuinely deep on a hard problem is more valuable than being broadly familiar with easy ones.
+                                In 2023 I started an MS in Business Analytics at Baruch College in New York and began building my own AI projects. <strong>I design AI products and test whether they work, with the pass rule set before the results come in, and I say so when they do not.</strong>
                             </p>
                             <p>
-                                Then I built <strong>Holus</strong>, an autonomous agent system with Redis pub/sub, silo isolation, guardrails, and self-improvement loops. That project confirmed what I suspected: <strong>the hard problems in AI are not the models. They are the systems around them.</strong> Orchestration, reliability, observability, failure recovery. The stuff that does not make good Twitter threads but determines whether your system works at 3 AM.
+                                With <strong>Invoz</strong>, I worked on speech recognition from the speaker&apos;s point of view: can I dictate into the app I already use, and which sounds make me harder to understand? My goal was a world where language is no longer a barrier.
                             </p>
                             <p>
-                                I ship production systems and keep improving them. I run regularly, I am trying to hit every street in Astoria, and I am looking for a team where the bar is high and the problems are real.
+                                <strong>Syncloom</strong> turns one written idea into posts in English or Spanish. Nothing is published until I approve the exact version, so a draft I edit needs my approval again. Its first version also scored every post with LLM judges and rubrics before it reached me.
+                            </p>
+                            <p>
+                                I build these with AI coding agents. I write the vision and the specs, review what the agents produce and add human review before anything goes out.
+                            </p>
+                            <p>
+                                Outside of work, I play sports: mainly running, boxing and lifting. I read a lot. I consider myself ambitious, willing to take risks and learn, and I am always trying to get better.
                             </p>
                         </div>
                     </section>
@@ -111,11 +133,11 @@ export default function AboutPage() {
                         <h2 id="timeline-heading" className="title-lg">Timeline</h2>
                         <ol className="row-list mt-6">
                             {timeline.map((item) => (
-                                <li key={item.year} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-4 py-4">
+                                <li key={item.title} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-4 py-4">
                                     <span className="pt-0.5 text-sm font-medium tabular-nums text-muted">{item.year}</span>
                                     <div>
-                                        <h3 className="title-sm text-base">{item.title}</h3>
-                                        <p className="body-muted mt-1 text-sm">{item.description}</p>
+                                        <h3 className="title-sm">{item.title}</h3>
+                                        <p className="body-muted mt-1">{item.description}</p>
                                     </div>
                                 </li>
                             ))}
@@ -125,34 +147,39 @@ export default function AboutPage() {
             </div>
 
             {/* Skills */}
-            <ScrollReveal>
-                <section className="border-t border-line py-12 md:py-16" aria-labelledby="skills-heading">
-                    <h2 id="skills-heading" className="title-lg">What I build with</h2>
-                    <dl className="row-list mt-6">
-                        {skills.map((skill) => (
-                            <div key={skill.title} className="grid gap-2 py-5 md:grid-cols-12 md:gap-8">
-                                <dt className="title-sm md:col-span-4">{skill.title}</dt>
-                                <dd className="body-muted md:col-span-8">{skill.description}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                </section>
-            </ScrollReveal>
+            <Band id="skills" title="What I build with">
+                <dl className="row-list mt-6">
+                    {SKILLS.map((skill) => (
+                        <div key={skill.title} className="grid gap-2 py-5 md:grid-cols-12 md:gap-8">
+                            <dt className="title-sm md:col-span-4">{skill.title}</dt>
+                            <dd className="body-muted md:col-span-8">{skill.description}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </Band>
 
             {/* Values */}
-            <ScrollReveal>
-                <section className="border-t border-line py-12 md:py-16" aria-labelledby="values-heading">
-                    <h2 id="values-heading" className="title-lg">How I work</h2>
-                    <div className="mt-6 grid gap-x-12 gap-y-8 sm:grid-cols-2">
-                        {values.map((v) => (
-                            <div key={v.title}>
-                                <h3 className="title-sm">{v.title}</h3>
-                                <p className="body-muted mt-2 text-[0.9375rem]">{v.desc}</p>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            </ScrollReveal>
+            <Band id="values" title="How I work">
+                <div className="mt-6 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+                    {values.map((v) => (
+                        <div key={v.title}>
+                            <h3 className="title-sm">{v.title}</h3>
+                            <p className="body-muted mt-2">{v.desc}</p>
+                        </div>
+                    ))}
+                </div>
+            </Band>
+
+            {/* Bookshelf */}
+            <Band id="bookshelf" title="Bookshelf">
+                {/* The button sits to the right of the sentence, and under it when they do not fit on one line. */}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                    <p className="body-muted max-w-xl">Books that shaped my thinking on AI, data science, systems thinking, and personal growth.</p>
+                    <Link href="/bookshelf" className="btn-secondary">
+                        Open my bookshelf
+                    </Link>
+                </div>
+            </Band>
 
             {/* Chat */}
             <ScrollReveal>
@@ -168,20 +195,17 @@ export default function AboutPage() {
             </ScrollReveal>
 
             {/* CTA */}
-            <ScrollReveal>
-                <section className="border-t border-line py-12 md:py-16" aria-labelledby="cta-heading">
-                    <h2 id="cta-heading" className="title-lg">Looking for Applied AI Engineer roles</h2>
-                    <p className="body-muted mt-3 max-w-xl">Available now. Based in New York City, open to US remote.</p>
-                    <div className="mt-6 flex flex-wrap gap-3">
-                        <a href={MAILTO} className="btn-primary">
-                            Send email
-                        </a>
-                        <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="btn-secondary">
-                            Connect on LinkedIn
-                        </a>
-                    </div>
-                </section>
-            </ScrollReveal>
+            <Band id="cta" title={OPEN_TO} last>
+                <p className="body-muted mt-3 max-w-xl">Available now. {PLACE}.</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                    <a href={MAILTO} className="btn-primary">
+                        Send email
+                    </a>
+                    <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                        Connect on LinkedIn
+                    </a>
+                </div>
+            </Band>
         </PageShell>
     )
 }

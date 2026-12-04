@@ -1,0 +1,56 @@
+{
+  "invoz-ai": {
+    "title": "Invoz",
+    "dates": "2025 - 2026",
+    "bullets": [
+      "Built Invoz, an app that turns speech into text in any app and helps people improve how they speak at work.",
+      "Designed it to help people be understood, not to change their accent, with a Rust backend and native Swift apps for Mac and iPhone.",
+      "Developed feedback on the sounds that most hurt understanding, and designed a path of words to practice next.",
+      "Created a benchmark that counts the words Invoz gets wrong for speakers of different first languages."
+    ]
+  },
+  "syncloom": {
+    "title": "Syncloom",
+    "dates": "2025 - 2026",
+    "bullets": [
+      "Built Syncloom in Rust with AI coding agents, turning one written idea into English or Spanish posts for review.",
+      "Enforced approval rules so nothing posts until the exact version is approved, and saved every edit for future tuning.",
+      "Scored posts with LLM judges and rubrics before my review in the first version, and paused it after three failed runs."
+    ]
+  },
+  "pilaster": {
+    "title": "Pilaster",
+    "dates": "2025 - 2026",
+    "bullets": [
+      "Built Pilaster, which saves the exact recipe behind each AI image or video so creators can reuse what worked.",
+      "Created an AI assistant that reads past results and recommends the setting changes to try next, with reasons."
+    ]
+  },
+  "fitness-dashboard": {
+    "title": "Personal Fitness Analytics System",
+    "dates": "2025",
+    "bullets": [
+      "Built a live dashboard that combines WHOOP and Strava data to show whether to train hard or recover today.",
+      "Automated the daily pull of my WHOOP recovery, sleep and strain data and my Strava runs into one Postgres database.",
+      "Added a chat assistant that answers anyone from my real data, and built an AI grader that scores answers."
+    ]
+  },
+  "job-tracker": {
+    "title": "Job Tracker",
+    "dates": "2026",
+    "bullets": [
+      "Built a job-search assistant that pulls roles from company career systems through their APIs and ranks them by fit.",
+      "Classified each role with an LLM, and kept the ranking rule-based so the model could not override the evidence.",
+      "Showed the reason and official link behind every recommendation, and left each application and message in my hands."
+    ]
+  },
+  "elucy": {
+    "title": "Elucy",
+    "dates": "2026",
+    "bullets": [
+      "Built Elucy, a private learning app that teaches any topic a person chooses and saves their progress.",
+      "Implemented a Rust decision log that records each gut estimate, computed odds, final choice and review date.",
+      "Designing a layer that maps a person's projects to the knowledge they need and helps close their gaps."
+    ]
+  }
+}

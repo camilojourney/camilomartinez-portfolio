@@ -3,8 +3,6 @@
  * Strava Monday sync cron job
  * Syncs new Strava activities for all users
  * Triggered every Monday at 1 PM
- *
- * Note: Astoria Conquest map update runs separately on Render via its own cron job
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -59,13 +57,12 @@ export async function POST(request: NextRequest) {
         dryRun: true,
         schedule: 'Every Monday at 1 PM',
         includes: ['strava-weekly-sync'],
-        note: 'Astoria map update runs separately on Render via cron',
         timestamp: new Date().toISOString()
       });
     }
 
     console.log('🗓️ Starting Strava Monday sync cron job...');
-    console.log('📋 Task: Strava weekly sync (Astoria update handled by Render cron)');
+    console.log('📋 Task: Strava weekly sync');
 
     // ============================================
     // STRAVA WEEKLY SYNC
@@ -128,7 +125,6 @@ export async function POST(request: NextRequest) {
     console.log(`\n${stravaResult.success ? '✅' : '❌'} Strava sync completed in ${totalDuration}s`);
     console.log('📊 Summary:');
     console.log(`   - Strava: ${stravaResult.success ? '✅' : '❌'} (${stravaResult.durationSeconds}s)`);
-    console.log(`   - Note: Astoria map update runs separately on Render`);
 
     return NextResponse.json(response, {
       status: stravaResult.success ? 200 : 500
@@ -163,11 +159,8 @@ export async function GET() {
           duration: 'Typically 10-30 seconds'
         }
       ],
-      note: 'Astoria Conquest map update runs separately on Render via its own cron job',
       endpoints: {
-        cronEndpoint: 'POST /api/cron/strava-monday-sync (requires CRON_SECRET)',
-        manualStravaSync: 'POST /api/strava/sync/weekly (requires authentication)',
-        stravaSyncStatus: 'GET /api/strava/sync-status'
+        cronEndpoint: 'POST /api/cron/strava-monday-sync (requires CRON_SECRET)'
       },
       environment: process.env.NODE_ENV,
       isProduction: process.env.VERCEL === '1',

@@ -9,21 +9,34 @@
    Values are RGB triplets so Tailwind opacity modifiers work.
    ============================================================ */
 :root {
-  --page: 247 246 242;
+  --page: 248 247 243;
   --surface: 255 255 255;
   --surface-2: 240 239 234;
-  --ink: 23 23 23;
-  --muted: 91 90 85;
-  --line: 217 214 204;
-  --line-strong: 138 136 128;
-  --accent: 31 58 147;
+  --ink: 20 20 20;
+  --muted: 70 69 63;
+  --line: 214 211 200;
+  --line-strong: 110 108 100;
+  --accent: 30 58 138;
   --accent-ink: 255 255 255;
-  --live: 21 110 66;
+  --live: 17 98 54;
   --warn: 143 87 5;
   --danger: 185 28 28;
-  --map-covered: 92 203 138;
 
   --radius: 0.5rem;
+
+  /* Shared by editorial pages, app dashboards and Tailwind utilities. */
+  --type-chart: .8125rem;
+  --type-caption: .875rem;
+  --type-small: 1rem;
+  --type-body: 1.125rem;
+  --type-lead: 1.375rem;
+  --type-subheading: clamp(1.625rem, 1.45rem + .7vw, 2rem);
+  --type-heading: clamp(2rem, 1.75rem + 1vw, 2.625rem);
+  --type-display: clamp(2.75rem, 2rem + 3.5vw, 4.75rem);
+  --leading-display: 1.04;
+  --leading-heading: 1.16;
+  --leading-compact: 1.45;
+  --leading-body: 1.6;
 
   /* Syntax highlighting (sugar-high) */
   --sh-class: #1f3a93;
@@ -39,17 +52,19 @@
   color-scheme: light;
 }
 
-html[data-theme='dark'] {
-  --page: 19 19 17;
-  --surface: 27 27 24;
-  --surface-2: 36 36 32;
-  --ink: 237 235 228;
-  --muted: 166 164 156;
-  --line: 43 43 39;
-  --line-strong: 104 103 97;
-  --accent: 157 178 255;
-  --accent-ink: 19 19 17;
-  --live: 92 203 138;
+/* .theme-dark gives one part of a page the dark tokens whatever the site theme is. */
+html[data-theme='dark'],
+.theme-dark {
+  --page: 20 20 18;
+  --surface: 28 28 25;
+  --surface-2: 38 38 31;
+  --ink: 238 236 230;
+  --muted: 186 184 175;
+  --line: 51 51 46;
+  --line-strong: 133 131 122;
+  --accent: 168 187 255;
+  --accent-ink: 20 20 18;
+  --live: 111 214 154;
   --warn: 245 181 68;
   --danger: 248 113 113;
 
@@ -75,10 +90,10 @@ html[data-theme='dark'] {
   }
 
   body {
-    @apply bg-page text-ink font-sans antialiased;
+    @apply bg-page text-base text-ink font-sans antialiased;
     min-width: 320px;
     font-feature-settings: 'cv11', 'ss01', 'calt';
-    line-height: 1.6;
+    line-height: var(--leading-body);
   }
 
   h1,
@@ -87,7 +102,7 @@ html[data-theme='dark'] {
   h4 {
     text-wrap: balance;
     letter-spacing: -0.02em;
-    line-height: 1.1;
+    line-height: var(--leading-heading);
   }
 
   p {
@@ -166,36 +181,36 @@ html[data-theme='dark'] {
   /* Type */
   .display {
     @apply font-serif font-normal text-ink;
-    font-size: clamp(2.75rem, 6vw, 4.75rem);
-    line-height: 0.98;
+    font-size: var(--type-display);
+    line-height: var(--leading-display);
     letter-spacing: -0.01em;
   }
 
   .title-lg {
     @apply font-serif font-normal text-ink;
-    font-size: clamp(1.75rem, 3vw, 2.375rem);
-    line-height: 1.1;
+    font-size: var(--type-heading);
+    line-height: var(--leading-heading);
     letter-spacing: -0.01em;
   }
 
   .title-md {
     @apply font-serif font-normal text-ink;
-    font-size: clamp(1.5rem, 2.4vw, 1.875rem);
-    line-height: 1.15;
+    font-size: var(--type-subheading);
+    line-height: var(--leading-heading);
     letter-spacing: -0.01em;
   }
 
   .title-sm {
     @apply font-sans font-semibold text-ink;
-    font-size: 1.125rem;
-    line-height: 1.3;
+    font-size: var(--type-lead);
+    line-height: var(--leading-compact);
     letter-spacing: -0.01em;
   }
 
   .lede {
     @apply text-ink;
-    font-size: clamp(1.125rem, 1.8vw, 1.375rem);
-    line-height: 1.45;
+    font-size: var(--type-lead);
+    line-height: var(--leading-compact);
     max-width: 32em;
   }
 
@@ -203,15 +218,14 @@ html[data-theme='dark'] {
   .serif-em {
     @apply font-serif not-italic;
     font-style: italic;
-    font-size: 1.06em;
   }
 
   .body-muted {
-    @apply text-muted leading-relaxed;
+    @apply text-muted;
   }
 
   .caption {
-    @apply text-sm text-muted;
+    @apply text-xs text-muted;
   }
 
   /* Links */
@@ -230,7 +244,7 @@ html[data-theme='dark'] {
 
   /* Buttons */
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2.5 text-[0.9375rem] font-medium transition-colors;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-colors;
   }
 
   .btn-primary {
@@ -243,6 +257,30 @@ html[data-theme='dark'] {
 
   .btn-accent {
     @apply btn bg-accent text-accent-ink hover:bg-ink hover:text-page;
+  }
+
+  /* Brushed blue metal, for the one action that hands over the contact card. Lighter steel on dark. */
+  .btn-metal {
+    @apply btn border text-white;
+    border-color: #4a7693;
+    background: linear-gradient(165deg, #456e8f, #214761 48%, #305c7e);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+    transition: filter 150ms ease-out;
+  }
+
+  html[data-theme='dark'] .btn-metal,
+  .theme-dark .btn-metal {
+    border-color: #b7d2e5;
+    background: linear-gradient(165deg, #accbe2, #8aafcc 52%, #9cbed5);
+    color: #102b40;
+  }
+
+  .btn-metal:hover {
+    filter: brightness(1.12);
+  }
+
+  .btn-metal:active {
+    filter: brightness(0.94);
   }
 
   .btn-sm {
@@ -258,6 +296,7 @@ html[data-theme='dark'] {
     .btn-primary,
     .btn-secondary,
     .btn-accent,
+    .btn-metal,
     .btn-sm,
     .btn-icon {
       min-height: 44px;
@@ -302,7 +341,7 @@ html[data-theme='dark'] {
 
   /* Definition-list facts (hero, case studies) */
   .facts {
-    @apply grid text-[0.9375rem];
+    @apply grid text-sm;
     grid-template-columns: max-content minmax(0, 1fr);
     column-gap: 1.5rem;
   }
@@ -345,6 +384,65 @@ html[data-theme='dark'] {
     @apply object-contain p-[6%];
   }
 
+  /* Black line art on a white sheet (the Focus Time logo). The sheet drops out, and the lines turn light in the dark theme. */
+  .thumb-ink img {
+    mix-blend-mode: multiply;
+  }
+
+  html[data-theme='dark'] .thumb-ink img {
+    filter: invert(1);
+    mix-blend-mode: screen;
+  }
+
+  /* Contact: two actions that stay side by side when the row of actions wraps. */
+  .contact-pair {
+    @apply inline-flex flex-wrap items-stretch;
+    gap: 0.55rem;
+  }
+
+  /* On a phone the two are drawn a little tighter, so they still fit on one line. */
+  @media (max-width: 430px) {
+    .contact-pair {
+      gap: 0.45rem;
+    }
+
+    .contact-pair > :is(a, button) {
+      padding-inline: 0.72rem;
+      font-size: 0.9rem;
+    }
+  }
+
+  /* Popup (Contact: Save my contact). The dialog fills the screen so a click beside the card closes it. */
+  .contact-popup {
+    @apply m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-transparent p-3 text-ink sm:p-4;
+  }
+
+  .contact-popup[open] {
+    @apply grid;
+  }
+
+  .contact-popup::backdrop {
+    background: rgb(var(--ink) / 0.55);
+  }
+
+  html[data-theme='dark'] .contact-popup::backdrop {
+    background: rgb(0 0 0 / 0.7);
+  }
+
+  /* Auto margins centre the card and, unlike centring the grid, keep its top reachable on a short screen. */
+  .contact-popup-body {
+    @apply m-auto w-full max-w-md rounded-xl border border-line bg-page p-3 pb-5 sm:p-4 md:p-6;
+  }
+
+  html:has(.contact-popup[open]) {
+    overflow: hidden;
+  }
+
+  /* The contact card's stage: dark, with the linked points drawn behind the card. */
+  .connect-stage {
+    @apply relative isolate overflow-hidden bg-page text-ink;
+  }
+
   /* Skip link */
   .skip-link {
     @apply sr-only;
@@ -365,21 +463,40 @@ html[data-theme='dark'] {
     }
   }
 
-  /* Entangled Bloch spheres (home Selected work header) */
-  .entangled-head {
+  /* Home hero: the claim beside one line on what teams struggle with, then the entangled pair */
+  .hero-top {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    align-items: center;
+    gap: 2rem;
   }
 
   @media (min-width: 900px) {
-    .entangled-head {
-      grid-template-columns: max-content minmax(0, 1fr) max-content;
-      gap: 2rem;
+    .hero-top {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 4rem;
+      align-items: end;
     }
   }
 
+  .hero-problem {
+    @apply font-serif text-ink;
+    font-size: var(--type-subheading);
+    line-height: var(--leading-compact);
+    letter-spacing: -0.01em;
+    max-width: 24em;
+  }
+
+  .hero-spheres {
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .hero-spheres {
+      margin-top: 3.5rem;
+    }
+  }
+
+  /* Entangled Bloch spheres (home hero) */
   .entangled-pair {
     display: block;
     width: 100%;
@@ -438,7 +555,7 @@ html[data-theme='dark'] {
 
   .entangled-pole {
     font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px;
+    font-size: var(--type-caption);
     fill: rgb(var(--muted));
     transition: fill 160ms ease;
   }
@@ -460,7 +577,7 @@ html[data-theme='dark'] {
 
   .entangled-name {
     font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
+    font-size: var(--type-caption);
     fill: rgb(var(--muted));
   }
 
@@ -470,9 +587,28 @@ html[data-theme='dark'] {
     justify-content: space-between;
     gap: 0.25rem 1rem;
     margin-top: 0.5rem;
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    font-size: var(--type-caption);
+    line-height: var(--leading-compact);
     color: rgb(var(--muted));
+  }
+
+  /* Draft marker: copy the owner has not signed off (src/data/hero-copy.ts) */
+  .draft-tag {
+    @apply font-sans;
+    display: inline-block;
+    margin-left: 0.35em;
+    padding: 0 0.35em;
+    border: 1px dashed rgb(var(--accent));
+    border-radius: 4px;
+    color: rgb(var(--accent));
+    font-size: var(--type-caption);
+    font-style: normal;
+    font-weight: 500;
+    line-height: var(--leading-compact);
+    letter-spacing: 0;
+    text-transform: none;
+    vertical-align: 0.15em;
+    white-space: nowrap;
   }
 }
 
@@ -482,8 +618,8 @@ html[data-theme='dark'] {
 .prose {
   @apply text-ink;
   max-width: 68ch;
-  font-size: 1.0625rem;
-  line-height: 1.75;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
 }
 
 .prose :where(p, ul, ol, blockquote, pre, table, figure) {
@@ -493,29 +629,29 @@ html[data-theme='dark'] {
 .prose :where(h1, h2, h3, h4) {
   @apply font-serif font-normal text-ink;
   letter-spacing: -0.01em;
-  line-height: 1.15;
+  line-height: var(--leading-heading);
 }
 
 .prose h1 {
-  font-size: 2.25rem;
+  font-size: var(--type-display);
   margin-top: 0;
   margin-bottom: 0.5em;
 }
 
 .prose h2 {
-  font-size: 1.75rem;
+  font-size: var(--type-heading);
   margin-top: 2em;
   margin-bottom: 0.6em;
 }
 
 .prose h3 {
-  font-size: 1.375rem;
+  font-size: var(--type-subheading);
   margin-top: 1.6em;
   margin-bottom: 0.5em;
 }
 
 .prose h4 {
-  font-size: 1.125rem;
+  font-size: var(--type-lead);
   margin-top: 1.4em;
   margin-bottom: 0.4em;
 }
@@ -559,7 +695,7 @@ html[data-theme='dark'] {
 }
 
 .prose code {
-  @apply rounded-sm border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.875em] text-ink;
+  @apply rounded-sm border border-line bg-surface px-1.5 py-0.5 font-mono text-sm text-ink;
 }
 
 .prose pre {
@@ -574,7 +710,7 @@ html[data-theme='dark'] {
 }
 
 .prose table {
-  @apply w-full border-collapse text-[0.9375rem];
+  @apply w-full border-collapse text-sm;
 }
 
 .prose th {

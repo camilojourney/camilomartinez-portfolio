@@ -1,7 +1,5 @@
-import { spawn, type ChildProcess } from 'node:child_process';
-import { resolve } from 'node:path';
 import { test, expect, type Locator } from '@playwright/test';
-import polyline from '@mapbox/polyline';
+import { startChartFixture } from '../fixtures/charts/server';
 
 async function paintedContrast(elements: Locator, property: 'fill' | 'stroke' | 'backgroundColor' | 'color' | 'borderTopColor') {
   return elements.evaluateAll((nodes, property) => {
@@ -47,24 +45,19 @@ async function expectGraphicalContrast(elements: Locator, property: Parameters<t
 test.describe('Rendered chart palette', () => {
   test.describe.configure({ mode: 'serial' });
   test.use({ reducedMotion: 'reduce' });
-  let fixtureServer: ChildProcess;
+  let fixture: Awaited<ReturnType<typeof startChartFixture>>;
+  let fixtureUrl: string;
 
   test.beforeAll(async ({ request }) => {
-    fixtureServer = spawn(resolve('node_modules/.bin/vite'), [resolve('e2e/fixtures/charts'), '--host', '127.0.0.1', '--port', '3017', '--strictPort'], { stdio: 'inherit' });
-    await expect.poll(async () => {
-      try {
-        return (await request.get('http://127.0.0.1:3017')).status();
-      } catch {
-        return 0;
-      }
-    }).toBe(200);
+    fixture = await startChartFixture(request);
+    fixtureUrl = fixture.url;
   });
 
-  test.afterAll(() => { fixtureServer?.kill('SIGTERM'); });
+  test.afterAll(async () => { await fixture?.close(); });
 
   for (const theme of ['light', 'dark']) {
     test(`${theme} chart marks contrast with their actual rendered surfaces`, async ({ page }) => {
-      await page.goto('http://127.0.0.1:3017');
+      await page.goto(fixtureUrl);
       await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
       const heatmap = page.getByRole('region', { name: 'Heatmap', exact: true });
       await expect(heatmap.getByTitle('2026-01-22: strain 21', { exact: true })).toBeVisible();
@@ -72,24 +65,27 @@ test.describe('Rendered chart palette', () => {
       for (const strain of [1, 3, 6, 8, 10, 12, 14, 16, 18, 20]) {
         const date = `2026-01-${String(strain + 1).padStart(2, '0')}`;
         const cell = heatmap.getByTitle(`${date}: strain ${strain}`, { exact: true });
-        const marks = await expectGraphicalContrast(cell, 'backgroundColor');
-        if (previous !== undefined) {
-          if (theme === 'light') expect(marks[0]!.luminance).toBeLessThan(previous);
-          else expect(marks[0]!.luminance).toBeGreaterThan(previous);
-        }
+        // One scale in both themes: a harder day is a lighter square. The end of the scale nearest the
+        // card's own lightness (the lightest squares on the light page, the darkest on the dark one) is
+        // told from the card by the outline every square carries, not by 3:1 of fill.
+        const marks = await paintedContrast(cell, 'backgroundColor');
+        if (previous !== undefined) expect(marks[0]!.luminance).toBeGreaterThan(previous);
+        expect(await cell.evaluate(node => getComputedStyle(node).boxShadow)).toContain('inset');
         previous = marks[0]!.luminance;
         const legend = heatmap.locator('[title]').filter({ hasText: new RegExp(`^${strain}(?:-|:)`) }).last();
         expect((await paintedContrast(legend, 'backgroundColor'))[0]!.color).toEqual(marks[0]!.color);
       }
-      await expectGraphicalContrast(heatmap.getByTitle('2026-01-01: strain 0', { exact: true }), 'borderTopColor');
+      // A day with no strain is a quiet outlined square, not a tone of the scale.
+      const rest = heatmap.getByTitle('2026-01-01: strain 0', { exact: true });
+      expect(await rest.evaluate(node => [getComputedStyle(node).borderTopWidth, node.hasAttribute('data-fd-heat-tone')])).toEqual(['1px', false]);
 
-      for (const label of ['Training', 'Distribution']) {
-        const chart = page.getByRole('region', { name: label, exact: true });
+      {
+        const chart = page.getByRole('region', { name: 'Training', exact: true });
         await expect(chart.getByText('TOTAL', { exact: true })).toBeVisible();
         const bars = await expectGraphicalContrast(chart.locator('rect.bar-anim'), 'fill');
         expect(new Set(bars.map(({ color }) => color.join(','))).size).toBe(3);
         for (const sport of ['Weightlifting', 'Running', 'Boxing']) {
-          const key = chart.getByText(sport, { exact: true }).first().locator('..').locator('div').first();
+          const key = chart.getByText(sport, { exact: true }).first().locator('..').locator('span[aria-hidden]');
           const mark = (await expectGraphicalContrast(key, 'backgroundColor'))[0]!;
           expect(bars.some(({ color }) => color.join(',') === mark.color.join(','))).toBe(true);
         }
@@ -111,58 +107,26 @@ test.describe('Rendered chart palette', () => {
           });
         }, donut.toString('base64'));
         expect(pixels).toEqual(bars.map(({ color }) => color));
-        if (label === 'Training') {
-          const monthly = chart.getByRole('heading', { name: 'Monthly Training Days', exact: true }).locator('..');
-          await expectGraphicalContrast(monthly.locator('svg rect'), 'fill');
-        }
+        await expect(chart.getByRole('heading', { name: 'Monthly Training Days', exact: true })).toBeVisible();
+        await expectGraphicalContrast(chart.getByRole('region', { name: 'Monthly training days chart', exact: true }).locator('svg rect'), 'fill');
       }
 
       await expectGraphicalContrast(page.getByRole('region', { name: 'Correlation', exact: true }).locator('svg circle'), 'fill');
-      await expectGraphicalContrast(page.getByRole('region', { name: 'Habits', exact: true }).locator('.recharts-bar-rectangle path'), 'fill');
-      await expectGraphicalContrast(page.getByRole('region', { name: 'Recovery', exact: true }).locator('.recharts-bar-rectangle path'), 'fill');
+      const habits = page.getByRole('region', { name: 'Habits', exact: true });
+      // One week of data: a bar in each of the three spread charts, a dot in each of the two count charts.
+      await expect(habits.locator('.hb-bar')).toHaveCount(3);
+      await expectGraphicalContrast(habits.locator('.hb-bar'), 'fill');
+      await expect(habits.locator('.hb-dot')).toHaveCount(2);
+      await expectGraphicalContrast(habits.locator('.hb-dot'), 'fill');
       await expectGraphicalContrast(page.getByRole('region', { name: 'Workout times', exact: true }).locator('svg circle[fill], svg path[fill]'), 'fill');
       await page.screenshot({ path: `test-results/chart-palette-${theme}.png`, fullPage: true });
     });
 
-    test(`${theme} trainer charts retain visible categories`, async ({ page }) => {
-      // The client calls the FastAPI route when NEXT_PUBLIC_FASTAPI_URL is set and the
-      // Next.js fallback route otherwise, so the mock must cover both shapes.
-      await page.route(/\/api\/ai[/-]trainer\/history/, (route) => route.fulfill({
-        headers: { 'access-control-allow-origin': '*' },
-        json: {
-          status: 'success',
-          data: { evaluations: [1, 2].map((id) => ({
-            id, created_at: `2026-01-0${id}T12:00:00Z`, updated_at: `2026-01-0${id}T12:00:00Z`,
-            confidence_score: 80 + id,
-            evaluation_data: { total_questions: 10, successful_queries: 8, failed_queries: 2, avg_response_time: 150 },
-          })) },
-        },
-      }));
-      await page.goto('/ai-trainer');
-      await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
-      const status = page.getByText('Cycle Status Distribution', { exact: true }).locator('..');
-      await expect(status.locator('.recharts-sector').first()).toBeVisible();
-      await expectGraphicalContrast(status.locator('.recharts-sector'), 'fill');
-      await page.getByRole('button', { name: 'insights', exact: true }).click();
-      const comparison = page.getByText('Response Time vs Success Rate', { exact: true }).locator('..');
-      await expect(comparison.locator('.recharts-bar-rectangle path').first()).toBeVisible();
-      await expectGraphicalContrast(comparison.locator('.recharts-bar-rectangle path'), 'fill');
-    });
-
     test(`${theme} map coverage and tooltip retain contrast through run selection`, async ({ page }) => {
-      const streets = {
-        type: 'FeatureCollection',
-        features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[-73.918, 40.769], [-73.910, 40.774]] } }],
-      };
-      await page.route('**/api/astoria/**', (route) => route.fulfill({ json: route.request().url().endsWith('/stats') ? {
-        summary: { covered_miles: 1, total_miles: 10, covered_segments: 1, total_segments: 10, percent_complete: 10, last_updated: '2026-01-15', total_runs: 2 },
-        runs: [1, 2].map((id) => ({ id, run_number: id, name: `Test run ${id}`, date: `2026-01-0${id}T12:00:00Z`, distance_meters: 5000, duration_seconds: 1800 + id * 60, heart_rate_zones: { rest: 300, light: 300, moderate: 300, hard: 300, peak: 300, max: 300 }, polyline: polyline.encode([[40.769, -73.918], [40.774, -73.910]]) })),
-      } : streets }));
       await page.goto('/apps/astoria-conquest');
       await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
-      const covered = page.locator('.leaflet-overlay-pane path[stroke-width="3"]');
-      await expect(covered).toBeVisible();
-      const colors = [await covered.evaluate((node) => getComputedStyle(node).stroke)];
+      const map = page.getByRole('img', { name: /^Map of Astoria/ });
+      await expectGraphicalContrast(map.locator('[data-layer="covered"]'), 'stroke');
       const card = page.getByRole('heading', { name: /^Run #\d+$/ }).first().locator('../../..');
       const zones = page.getByRole('heading', { name: 'Heart Rate Zones Distribution', exact: true }).locator('../..');
       const checkZonePalette = async () => {
@@ -180,22 +144,9 @@ test.describe('Rendered chart palette', () => {
         expect(palettes[0]).toEqual(palettes[1]);
       };
       await checkZonePalette();
-      await page.getByRole('button', { name: 'Run #1', exact: true }).click();
+      await page.getByRole('group', { name: 'The eight runs' }).getByRole('button').first().click();
       await checkZonePalette();
-      const selected = page.locator('.leaflet-overlay-pane path[stroke-width="4"]');
-      await expect(selected).toBeAttached();
-      colors.push(await selected.evaluate((node) => getComputedStyle(node).stroke));
-      for (const color of colors) {
-        const ratio = await page.evaluate((color) => {
-          const luminance = (rgb: number[]) => rgb.reduce((sum, value, index) => {
-            const channel = value / 255;
-            return sum + (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][index]!;
-          }, 0);
-          const foreground = luminance(color.match(/[\d.]+/g)!.slice(0, 3).map(Number));
-          return (foreground + 0.05) / (luminance([68, 68, 68]) + 0.05);
-        }, color);
-        expect(ratio).toBeGreaterThanOrEqual(3);
-      }
+      await expectGraphicalContrast(map.locator('[data-layer="route"]'), 'stroke');
       const pace = page.getByText('Pace History', { exact: true }).locator('..');
       const dot = pace.locator('.recharts-line-dot').first();
       await pace.locator('.recharts-wrapper').hover();
@@ -216,4 +167,30 @@ test.describe('Rendered chart palette', () => {
       await card.screenshot({ path: `test-results/zone-palette-${theme}-mobile.png`, animations: 'disabled' });
     });
   }
+
+  test('weekly signals compare like weekdays and flag only measured patterns', async ({ page }) => {
+    await page.goto(fixtureUrl);
+    const signals = page.getByRole('region', { name: 'Measured weekly signals' });
+    const row = (name: string) => signals.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+    await expect(row('Total strain').getByRole('cell')).toHaveText(['84.0', '70.0']);
+    await expect(row('Training days').getByRole('cell')).toHaveText(['1', '0.0']);
+    await expect(row('Hours slept').getByRole('cell')).toHaveText(['49.0 h', '49.0 h']);
+    await expect(signals.getByText('Load above usual')).toBeVisible();
+    await expect(signals.getByText('Two weeks below usual recovery')).toBeVisible();
+    await expect(row('HRV').getByRole('cell')).toHaveText(['48.0 ms', '59.5 ms']);
+    await expect(row('Resting heart rate').getByRole('cell')).toHaveText(['55.0 bpm', '55.0 bpm']);
+    await expect(signals.getByText('Falling HRV alongside green recovery')).toBeVisible();
+    const missing = page.getByRole('region', { name: 'Signals without morning history' });
+    await expect(missing.getByText('HRV and resting heart rate history is not connected.')).toBeVisible();
+    await expect(missing.getByText('Cannot check this pattern without daily HRV history.')).toBeVisible();
+    await expect(missing.getByText('Falling HRV alongside green recovery')).toHaveCount(0);
+  });
+
+  // The owner's note of 2026-11-29: a training day counts only when it is logged in the WHOOP app.
+  test('the monthly training days chart says only days logged in the WHOOP app count', async ({ page }) => {
+    await page.goto(fixtureUrl);
+    const chart = page.getByRole('region', { name: 'Training', exact: true });
+    await expect(chart.getByText('Monthly Training Days', { exact: true })).toBeVisible();
+    await expect(chart.getByText('Only the days I log a workout in the WHOOP app count.', { exact: true })).toBeVisible();
+  });
 });

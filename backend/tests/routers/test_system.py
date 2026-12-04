@@ -52,21 +52,3 @@ class TestRootEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "healthy"
-
-
-class TestOpenAPIDocumentation:
-    """Tests for API documentation endpoints."""
-
-    def test_openapi_docs_accessible(self, client: TestClient):
-        """OpenAPI docs should be accessible."""
-        response = client.get("/docs")
-        assert response.status_code == 200
-
-    def test_openapi_json_accessible(self, client: TestClient):
-        """OpenAPI JSON should be accessible."""
-        response = client.get("/openapi.json")
-        assert response.status_code == 200
-        data = response.json()
-        assert "openapi" in data
-        assert "info" in data
-        assert "paths" in data

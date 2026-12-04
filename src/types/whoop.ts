@@ -119,18 +119,6 @@ export interface DashboardStrainData {
     strain: number;
 }
 
-export interface DashboardMonthlyStrainData {
-    month: string;
-    average_strain: number;
-    days_count: number;
-}
-
-export interface DashboardStrainRecoveryData {
-    strain_date: string;
-    strain: number;
-    recovery_score: number;
-}
-
 export interface DashboardWorkoutTimeData {
     date: string;
     time: string;

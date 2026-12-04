@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { EMAIL, GITHUB, LINKEDIN, MAILTO, X_PROFILE } from '@/lib/site'
+import { EMAIL, GITHUB, IDENTITY, LINKEDIN, MAILTO, OPEN_TO, SITE_NAME, X_PROFILE } from '@/lib/site'
 
 const pages = [
   { href: '/projects', label: 'Work' },
@@ -20,19 +20,17 @@ export default function Footer() {
   return (
     <footer className="border-t border-line" role="contentinfo">
       <div className="shell py-12 md:py-16">
-        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
-          <div className="md:col-span-6">
-            <p className="font-serif text-2xl text-ink">Juan Camilo Martinez</p>
-            <p className="mt-2 max-w-xs text-sm text-muted">
-              Applied AI engineer in New York. Audio and speech ML pipelines, multi-agent systems, production
-              infrastructure.
-            </p>
-            <p className="status status-live mt-4">Open to Applied AI Engineer roles</p>
+        {/* On a phone the two link lists sit side by side. The first is as wide as its longest link, which leaves the second room for the email address on one line. */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-8 gap-y-10 md:grid-cols-12 md:gap-8">
+          <div className="col-span-2 md:col-span-6">
+            <p className="font-serif text-2xl text-ink">{SITE_NAME}</p>
+            <p className="mt-2 max-w-xs text-sm text-muted">{IDENTITY}</p>
+            <p className="status status-live mt-4">{OPEN_TO}</p>
           </div>
 
           <div className="md:col-span-3">
             <p className="text-sm font-semibold text-ink">Pages</p>
-            <nav className="mt-3 flex flex-col gap-2" aria-label="Footer navigation">
+            <nav className="mt-3 flex flex-col md:gap-2" aria-label="Footer navigation">
               {pages.map((p) => (
                 <Link key={p.href} href={p.href} className="mobile-link-target w-fit text-sm text-muted hover:text-ink">
                   {p.label}
@@ -43,7 +41,7 @@ export default function Footer() {
 
           <div className="md:col-span-3">
             <p className="text-sm font-semibold text-ink">Connect</p>
-            <div className="mt-3 flex flex-col gap-2">
+            <div className="mt-3 flex flex-col md:gap-2">
               {connect.map((c) => (
                 <a
                   key={c.href}
@@ -59,7 +57,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <span>&copy; {new Date().getFullYear()} Juan Camilo Martinez</span>
+          <span>&copy; {new Date().getFullYear()} {SITE_NAME}</span>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             <Link href="/privacy-policy" className="mobile-link-target hover:text-ink">
               Privacy

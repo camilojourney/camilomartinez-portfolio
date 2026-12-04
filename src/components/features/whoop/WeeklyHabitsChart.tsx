@@ -1,430 +1,202 @@
-'use client';
-
-import React from 'react';
+import { HabitChart } from './HabitChart';
+import { InfoPopover } from './InfoPopover';
 import {
-    LineChart,
-    Line,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    ResponsiveContainer,
-    BarChart,
-    Bar,
-} from 'recharts';
-import { format, parseISO } from 'date-fns';
+    HABITS, average, change, comparisonWindows, direction, formatChange, formatDay, formatLevel, formatPercent, monthSpan,
+    yearAnchor, yearOf, type Average, type Change, type Habit, type HabitKey, type WeeklyHabits,
+} from './habit-stats';
 
-interface WeeklyHabitsData {
-    weekStart: string;
-    weekEnd: string;
-    meditationCount: number;
-    trainingDays: number;
-    avgWakeHour: number | null;
-    stdWakeHour: number | null;
-    avgWorkoutHour: number | null;
-    stdWorkoutHour: number | null;
-    avgSleepStartHour: number | null;
-    stdSleepStartHour: number | null;
+const CHARTS: Record<HabitKey, { title: string; desc: string; legend: string; what: string; valueName: string; records?: string }> = {
+    sleep: {
+        title: 'Sleep Consistency', desc: 'Recovery routine stability - lower variance is better',
+        legend: 'Weekly bedtime spread (SD, minutes)', what: 'bedtime', valueName: 'Std Dev', records: 'nights',
+    },
+    meditation: {
+        title: 'Meditation Sessions per Week', desc: 'Mental clarity for problem-solving',
+        legend: 'Logged meditation sessions per week', what: 'meditation sessions', valueName: 'Meditation Sessions',
+    },
+    workout: {
+        title: 'Workout Consistency', desc: 'Reliable routine = reliable output - lower variance is better',
+        legend: 'Weekly workout start-time spread (SD, minutes)', what: 'workout start-time', valueName: 'Std Dev', records: 'workouts',
+    },
+    training: {
+        title: 'Training Days per Week', desc: 'Building strength for longevity',
+        legend: 'Logged training days per week', what: 'training days', valueName: 'Training Days',
+    },
+    wake: {
+        title: 'Wake Stability', desc: 'Consistent morning routine - lower variance is better',
+        legend: 'Weekly wake-time spread (SD, minutes)', what: 'wake-time', valueName: 'Std Dev', records: 'nights',
+    },
+};
+
+const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+
+interface CardStats {
+    year: number;
+    yearToDate: boolean;
+    /** Every week of the year, the running one included. */
+    yearWeeks: WeeklyHabits[];
+    whole: Average;
+    /** The last four ended weeks and the 24 before them. */
+    recent: WeeklyHabits[];
+    baseline: WeeklyHabits[];
+    recentAverage: Average;
+    baselineAverage: Average;
+    diff: Change | null;
+}
+
+/** The chart read out in one sentence, for people who do not see it. */
+function spokenChart(habit: Habit, stats: CardStats): string {
+    const { year, yearWeeks, whole, recent, recentAverage, baselineAverage, diff, baseline } = stats;
+    const { what, records } = CHARTS[habit.key];
+    const spread = habit.kind === 'spread';
+    const level = (mean: number) => (spread ? `${Math.round(mean)} minutes` : formatLevel(habit, mean, true));
+    let sentence = spread
+        ? `Bar chart of weekly ${what} spread (sample SD in minutes) across ${plural(whole.weeks, 'tracked week')} of ${year}`
+        : `Line chart of weekly logged ${what} across ${plural(whole.weeks, 'week')} of ${year} (${formatDay(yearWeeks[0]?.weekStart ?? '')} to ${formatDay(yearWeeks[yearWeeks.length - 1]?.weekStart ?? '')})`;
+    if (whole.mean !== null) sentence += `, averaging ${spread ? 'plus or minus ' : ''}${level(whole.mean)}${spread ? '' : ' per week'}`;
+    if (recentAverage.mean !== null) {
+        sentence += `, ${level(recentAverage.mean)} over the last 4 weeks`;
+        if (recentAverage.weeks < recent.length) sentence += ` (${plural(recentAverage.weeks, 'week')} with 2+ ${records})`;
+        if (diff && baselineAverage.mean !== null) {
+            const way = direction(habit, diff.delta);
+            const printed = formatChange(habit, diff.delta, true);
+            const word = !spread || way === 'flat' ? '' : way === 'up' ? ' wider' : ' tighter';
+            sentence += ` versus a prior 6-month ${monthSpan(baseline, true)} baseline of ${level(baselineAverage.mean)} (${printed}${word})`;
+        }
+    }
+    return `${sentence}.`;
+}
+
+function LastFourChange({ habit, stats }: { habit: Habit; stats: CardStats }) {
+    const { diff, recent, recentAverage } = stats;
+    if (!diff) return null;
+    const way = direction(habit, diff.delta);
+    const spread = habit.kind === 'spread';
+    // Tighter timing and more logged activity read as good; the reverse as a caution.
+    const good = spread ? way === 'down' : way === 'up';
+    const tone = way === 'flat' ? '' : good ? ' hb-delta-pos' : ' hb-delta-neg';
+    const word = !spread || way === 'flat' ? 'vs 6m' : way === 'up' ? 'wider' : 'tighter';
+    const partial = recentAverage.weeks < recent.length ? `· ${recentAverage.weeks} of ${recent.length} wks` : '';
+    return (
+        <p className={`hb-stat-delta${tone}`}>
+            {way !== 'flat' && <span className={`hb-arrow hb-arrow-${way}`} aria-hidden="true" />}
+            {formatChange(habit, diff.delta)}{diff.percent === null ? '' : ` (${formatPercent(diff.percent)})`}{' '}
+            <span className="hb-delta-note">{word}</span>
+            {partial && <>{' '}<span className="hb-delta-note hb-nowrap">{partial}</span></>}
+        </p>
+    );
+}
+
+function HabitCard({ habit, stats }: { habit: Habit; stats: CardStats }) {
+    const { year, yearToDate, yearWeeks, whole, baseline, recentAverage, baselineAverage } = stats;
+    const chart = CHARTS[habit.key];
+    const spread = habit.kind === 'spread';
+    const titleId = `hb-chart-${habit.key}-title`;
+    const measure = spread ? 'spread in minutes (SD)' : `${habit.unit}s / week`;
+    return (
+        <article className="hb-card" data-habit={habit.key} aria-labelledby={titleId}>
+            <div className="hb-card-eyebrow">
+                <p className="hb-method-label">Descriptive summary</p>
+                <p className="hb-scope-meta">{year} · {plural(whole.weeks, 'week')} · {measure}</p>
+            </div>
+            <div className="hb-card-title-row">
+                <span className="hb-title-chip" aria-hidden="true" />
+                <h3 id={titleId} className="hb-card-title">{chart.title}</h3>
+            </div>
+            <p className="hb-card-desc">{chart.desc}</p>
+
+            <div className="hb-stat-strip">
+                <div className="hb-stat-item">
+                    <p className="hb-stat-label">{spread ? 'Average Spread (SD)' : 'Weekly Average'}</p>
+                    <p className="hb-stat-value hb-stat-value-primary">{formatLevel(habit, whole.mean, true)}</p>
+                    <p className="hb-stat-sub">{yearToDate ? `${year} YTD` : `${year} full year`}</p>
+                </div>
+                <div className="hb-stat-item">
+                    <p className="hb-stat-label">Last 4 Weeks</p>
+                    <p className="hb-stat-value">{formatLevel(habit, recentAverage.mean, true)}</p>
+                    <LastFourChange habit={habit} stats={stats} />
+                </div>
+                <div className="hb-stat-item">
+                    <p className="hb-stat-label">Prior 6-Mo Baseline</p>
+                    <p className="hb-stat-value">{formatLevel(habit, baselineAverage.mean, true)}</p>
+                    <p className="hb-stat-sub">
+                        {baselineAverage.weeks ? `${monthSpan(baseline)} · ${baselineAverage.weeks} ${baselineAverage.weeks === 1 ? 'wk' : 'wks'}` : 'No earlier weeks'}
+                    </p>
+                </div>
+                <div className="hb-stat-item">
+                    <p className="hb-stat-label">Weeks Tracked</p>
+                    <p className="hb-stat-value hb-stat-value-muted">{whole.weeks}</p>
+                    <p className="hb-stat-sub">{spread ? `of ${yearWeeks.length} wks` : monthSpan(yearWeeks)}</p>
+                </div>
+            </div>
+
+            <div className="hb-chart-scroll" tabIndex={0} role="region" aria-label={`${chart.title} chart, scrollable on narrow screens`}>
+                <HabitChart habit={habit} weeks={yearWeeks} mean={whole.mean} label={spokenChart(habit, stats)} valueName={chart.valueName} />
+            </div>
+
+            <div className="hb-chart-legend" aria-hidden="true">
+                <span className="hb-legend-item"><span className={spread ? 'hb-swatch-bar' : 'hb-swatch-line'} />{chart.legend}</span>
+                {whole.mean !== null && (
+                    <span className="hb-legend-item">
+                        <span className="hb-swatch-avg" />
+                        {year} {spread ? 'average spread' : 'weekly average'} ({formatLevel(habit, whole.mean, true)})
+                    </span>
+                )}
+            </div>
+        </article>
+    );
 }
 
 interface WeeklyHabitsChartProps {
-    data: WeeklyHabitsData[];
-    selectedYear: number;
+    /** Every stored week, oldest first. */
+    weeks: WeeklyHabits[];
+    year: number;
+    /** The start of the newest week that has ended, YYYY-MM-DD. */
+    lastCompleted: string;
+    /** False once the year is over. */
+    yearToDate: boolean;
 }
 
-// Format standard deviation in minutes
-const formatStdDev = (stdHour: number | null): string => {
-    if (stdHour === null) return 'N/A';
-    const minutes = Math.round(stdHour * 60);
-    return `±${minutes} min`;
-};
-
-// Summary Stats Component - shows metrics below each chart (pull-focused, no success rates)
-interface SummaryStatsProps {
-    avgValue: string;
-    avgLabel: string;
-    last4WeeksAvg: string;
-    totalCount: number;
-}
-
-const SummaryStats = ({ avgValue, avgLabel, last4WeeksAvg, totalCount }: SummaryStatsProps) => (
-    <div className="flex justify-center gap-8 mt-4 pt-4 border-t border-line">
-        <div className="text-center">
-            <p className="text-xs text-muted">{avgLabel}</p>
-            <p className="text-lg font-semibold text-accent">{avgValue}</p>
-        </div>
-        <div className="text-center">
-            <p className="text-xs text-muted">Last 4 Weeks</p>
-            <p className="text-lg font-semibold text-ink">{last4WeeksAvg}</p>
-        </div>
-        <div className="text-center">
-            <p className="text-xs text-muted">Weeks Tracked</p>
-            <p className="text-lg font-semibold text-muted">{totalCount}</p>
-        </div>
-    </div>
-);
-
-// Stability Stats Component - for std dev charts
-interface StabilityStatsProps {
-    avgStdDev: string;
-    last4WeeksAvg: string;
-    totalCount: number;
-}
-
-const StabilityStats = ({ avgStdDev, last4WeeksAvg, totalCount }: StabilityStatsProps) => (
-    <div className="flex justify-center gap-8 mt-4 pt-4 border-t border-line">
-        <div className="text-center">
-            <p className="text-xs text-muted">Average Variance</p>
-            <p className="text-lg font-semibold text-accent">{avgStdDev}</p>
-        </div>
-        <div className="text-center">
-            <p className="text-xs text-muted">Last 4 Weeks</p>
-            <p className="text-lg font-semibold text-ink">{last4WeeksAvg}</p>
-        </div>
-        <div className="text-center">
-            <p className="text-xs text-muted">Weeks Tracked</p>
-            <p className="text-lg font-semibold text-muted">{totalCount}</p>
-        </div>
-    </div>
-);
-
-const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-        return (
-            <div className="bg-surface p-4 border border-line rounded shadow-lg">
-                <p className="font-semibold text-sm text-muted">
-                    Week of {format(parseISO(label), 'MMM d, yyyy')}
-                </p>
-                {payload.map((entry: any, index: number) => {
-                    return (
-                        <p key={index} className="text-sm text-ink">
-                            {entry.name}: <span className="font-semibold">{entry.value}</span>
-                        </p>
-                    );
-                })}
-            </div>
-        );
-    }
-    return null;
-};
-
-// Tooltip for standard deviation charts
-const StdDevTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-        return (
-            <div className="bg-surface p-3 border border-line rounded shadow-lg">
-                <p className="font-semibold text-xs text-muted">
-                    Week of {format(parseISO(label), 'MMM d')}
-                </p>
-                {payload.map((entry: any, index: number) => {
-                    const minutes = Math.round((entry.value || 0) * 60);
-                    return (
-                        <p key={index} className="text-xs text-ink">
-                            Std Dev: <span className="font-semibold">±{minutes} min</span>
-                        </p>
-                    );
-                })}
-            </div>
-        );
-    }
-    return null;
-};
-
-export function WeeklyHabitsChart({ data, selectedYear }: WeeklyHabitsChartProps) {
-    // Filter for selected year data only
-    const yearData = data.filter(item => {
-        try {
-            const date = parseISO(item.weekStart);
-            return date.getFullYear() === selectedYear;
-        } catch {
-            return false;
-        }
-    });
-
-    // Format data for X-axis labels
-    const formatXAxis = (tickItem: string) => {
-        try {
-            return format(parseISO(tickItem), 'MMM d');
-        } catch {
-            return tickItem;
-        }
-    };
-
-    // Use selected year data
-    const recentData = yearData;
-
-    // Get last 4 weeks of data (most recent)
-    const last4Weeks = recentData.slice(-4);
-
-    // Calculate summary statistics (pull-focused, no success rates)
-    const calcTrainingStats = () => {
-        const validWeeks = recentData.filter(d => d.trainingDays !== null && d.trainingDays !== undefined);
-        const total = validWeeks.length;
-        const avg = total > 0 ? validWeeks.reduce((sum, d) => sum + d.trainingDays, 0) / total : 0;
-
-        // Last 4 weeks average
-        const last4Valid = last4Weeks.filter(d => d.trainingDays !== null && d.trainingDays !== undefined);
-        const last4Avg = last4Valid.length > 0
-            ? last4Valid.reduce((sum, d) => sum + d.trainingDays, 0) / last4Valid.length
-            : 0;
-
-        return { avg: avg.toFixed(1), last4Avg: `${last4Avg.toFixed(1)} days`, total };
-    };
-
-    const calcMeditationStats = () => {
-        const validWeeks = recentData.filter(d => d.meditationCount !== null && d.meditationCount !== undefined);
-        const total = validWeeks.length;
-        const avg = total > 0 ? validWeeks.reduce((sum, d) => sum + d.meditationCount, 0) / total : 0;
-
-        // Last 4 weeks average
-        const last4Valid = last4Weeks.filter(d => d.meditationCount !== null && d.meditationCount !== undefined);
-        const last4Avg = last4Valid.length > 0
-            ? last4Valid.reduce((sum, d) => sum + d.meditationCount, 0) / last4Valid.length
-            : 0;
-
-        return { avg: avg.toFixed(1), last4Avg: `${last4Avg.toFixed(1)} sessions`, total };
-    };
-
-    const calcWakeTimeStats = () => {
-        const validWeeks = recentData.filter(d => d.stdWakeHour !== null && d.stdWakeHour !== undefined);
-        const total = validWeeks.length;
-        const avgStd = total > 0 ? validWeeks.reduce((sum, d) => sum + (d.stdWakeHour || 0), 0) / total : null;
-
-        // Last 4 weeks average
-        const last4Valid = last4Weeks.filter(d => d.stdWakeHour !== null && d.stdWakeHour !== undefined);
-        const last4Avg = last4Valid.length > 0
-            ? last4Valid.reduce((sum, d) => sum + (d.stdWakeHour || 0), 0) / last4Valid.length
-            : null;
-
-        return { avgStd: formatStdDev(avgStd), last4Avg: formatStdDev(last4Avg), total };
-    };
-
-    const calcWorkoutTimeStats = () => {
-        const validWeeks = recentData.filter(d => d.stdWorkoutHour !== null && d.stdWorkoutHour !== undefined);
-        const total = validWeeks.length;
-        const avgStd = total > 0 ? validWeeks.reduce((sum, d) => sum + (d.stdWorkoutHour || 0), 0) / total : null;
-
-        // Last 4 weeks average
-        const last4Valid = last4Weeks.filter(d => d.stdWorkoutHour !== null && d.stdWorkoutHour !== undefined);
-        const last4Avg = last4Valid.length > 0
-            ? last4Valid.reduce((sum, d) => sum + (d.stdWorkoutHour || 0), 0) / last4Valid.length
-            : null;
-
-        return { avgStd: formatStdDev(avgStd), last4Avg: formatStdDev(last4Avg), total };
-    };
-
-    const calcSleepTimeStats = () => {
-        const validWeeks = recentData.filter(d => d.stdSleepStartHour !== null && d.stdSleepStartHour !== undefined);
-        const total = validWeeks.length;
-        const avgStd = total > 0 ? validWeeks.reduce((sum, d) => sum + (d.stdSleepStartHour || 0), 0) / total : null;
-
-        // Last 4 weeks average
-        const last4Valid = last4Weeks.filter(d => d.stdSleepStartHour !== null && d.stdSleepStartHour !== undefined);
-        const last4Avg = last4Valid.length > 0
-            ? last4Valid.reduce((sum, d) => sum + (d.stdSleepStartHour || 0), 0) / last4Valid.length
-            : null;
-
-        return { avgStd: formatStdDev(avgStd), last4Avg: formatStdDev(last4Avg), total };
-    };
-
-    const trainingStats = calcTrainingStats();
-    const meditationStats = calcMeditationStats();
-    const wakeStats = calcWakeTimeStats();
-    const workoutStats = calcWorkoutTimeStats();
-    const sleepStats = calcSleepTimeStats();
+/** One chart per habit for a year, each with its average, its last four weeks and the 6 months before them. */
+export function WeeklyHabitsChart({ weeks, year, lastCompleted, yearToDate }: WeeklyHabitsChartProps) {
+    const yearWeeks = weeks.filter(week => yearOf(week.weekStart) === year);
+    const anchor = yearAnchor(weeks, year, lastCompleted);
+    const { recent, baseline } = anchor ? comparisonWindows(weeks, anchor) : { recent: [], baseline: [] };
 
     return (
-        <div className="space-y-8">
-            {/* Training Days Chart */}
-            <div className="bg-surface-2 border rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-ink mb-2">Training Days per Week</h3>
-                <p className="text-sm text-muted mb-4">Building strength for longevity</p>
-                <ResponsiveContainer width="100%" height={250}>
-                    <LineChart data={recentData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
-                        <XAxis
-                            dataKey="weekStart"
-                            tickFormatter={formatXAxis}
-                            tick={{ fontSize: 12, fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                            interval="preserveStartEnd"
-                        />
-                        <YAxis
-                            domain={[0, 7]}
-                            ticks={[0, 1, 2, 3, 4, 5, 6, 7]}
-                            tick={{ fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                        />
-                        <Tooltip content={<CustomTooltip metric="count" />} isAnimationActive={false} />
-                        <Line
-                            type="monotone"
-                            dataKey="trainingDays"
-                            stroke="rgb(var(--accent))"
-                            strokeWidth={2}
-                            dot={{ fill: 'rgb(var(--accent))', r: 4 }}
-                            name="Training Days"
-                            isAnimationActive={false}
-                        />
-                    </LineChart>
-                </ResponsiveContainer>
-                <SummaryStats
-                    avgValue={`${trainingStats.avg} days`}
-                    avgLabel="Weekly Average"
-                    last4WeeksAvg={trainingStats.last4Avg}
-                    totalCount={trainingStats.total}
-                />
+        <section className="hb-section border-t border-line" aria-labelledby="hb-timing-heading">
+            <div className="hb-section-head">
+                <div className="hb-section-title-col">
+                    <p className="hb-kicker">How steady were my daily anchor times?</p>
+                    <h2 id="hb-timing-heading" className="title-lg">Timing through the week</h2>
+                </div>
+                <div className="hb-section-desc-col hb-desc-more">
+                    <p className="hb-section-desc">
+                        One chart per habit, week by week across {year}. Shorter bars mean a steadier routine; higher lines mean more logged activity.
+                    </p>
+                    <InfoPopover label="More information" iconOnly className="hb-more">
+                        <p>
+                            <strong>Bars (sleep, workout, wake):</strong> how much that time of day moved around within the week, in minutes (sample standard deviation, SD). Weeks with fewer than two records are left out rather than drawn as zero.
+                        </p>
+                        <p>
+                            <strong>Lines (meditation, training):</strong> sessions and days per week, using only workouts and sessions recorded in WHOOP or Strava. An unlogged day shows as zero rather than proof of rest.
+                        </p>
+                    </InfoPopover>
+                </div>
             </div>
 
-            {/* Meditation Sessions Chart */}
-            <div className="bg-surface-2 border rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-ink mb-2">Meditation Sessions per Week</h3>
-                <p className="text-sm text-muted mb-4">Mental clarity for problem-solving</p>
-                <ResponsiveContainer width="100%" height={250}>
-                    <LineChart data={recentData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
-                        <XAxis
-                            dataKey="weekStart"
-                            tickFormatter={formatXAxis}
-                            tick={{ fontSize: 12, fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                            interval="preserveStartEnd"
-                        />
-                        <YAxis
-                            domain={[0, 15]}
-                            ticks={[0, 3, 6, 9, 12, 15]}
-                            tick={{ fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                        />
-                        <Tooltip content={<CustomTooltip metric="count" />} isAnimationActive={false} />
-                        <Line
-                            type="monotone"
-                            dataKey="meditationCount"
-                            stroke="rgb(var(--accent))"
-                            strokeWidth={2}
-                            dot={{ fill: 'rgb(var(--accent))', r: 4 }}
-                            name="Meditation Sessions"
-                            isAnimationActive={false}
-                        />
-                    </LineChart>
-                </ResponsiveContainer>
-                <SummaryStats
-                    avgValue={`${meditationStats.avg} sessions`}
-                    avgLabel="Weekly Average"
-                    last4WeeksAvg={meditationStats.last4Avg}
-                    totalCount={meditationStats.total}
-                />
+            <div className="hb-card-stack">
+                {HABITS.map(habit => {
+                    const recentAverage = average(recent, habit);
+                    const baselineAverage = average(baseline, habit);
+                    return (
+                        <HabitCard key={`${year}-${habit.key}`} habit={habit} stats={{
+                            year, yearToDate, yearWeeks, whole: average(yearWeeks, habit), recent, baseline,
+                            recentAverage, baselineAverage, diff: change(recentAverage.mean, baselineAverage.mean),
+                        }} />
+                    );
+                })}
             </div>
-
-            {/* Wake Stability Chart (Std Dev only) */}
-            <div className="bg-surface-2 border rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-ink mb-2">Wake Stability</h3>
-                <p className="text-sm text-muted mb-4">Consistent morning routine - lower variance is better</p>
-                <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={recentData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
-                        <XAxis
-                            dataKey="weekStart"
-                            tickFormatter={formatXAxis}
-                            tick={{ fontSize: 12, fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                            interval="preserveStartEnd"
-                        />
-                        <YAxis
-                            domain={[0, 2]}
-                            ticks={[0, 0.5, 1, 1.5, 2]}
-                            tickFormatter={(v) => `±${Math.round(v * 60)}m`}
-                            tick={{ fontSize: 12, fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                        />
-                        <Tooltip content={<StdDevTooltip />} isAnimationActive={false} />
-                        <Bar
-                            dataKey="stdWakeHour"
-                            fill="rgb(var(--accent))"
-                            name="Variance"
-                            isAnimationActive={false}
-                        />
-                    </BarChart>
-                </ResponsiveContainer>
-                <StabilityStats
-                    avgStdDev={wakeStats.avgStd}
-                    last4WeeksAvg={wakeStats.last4Avg}
-                    totalCount={wakeStats.total}
-                />
-            </div>
-
-            {/* Workout Consistency Chart (Std Dev only) */}
-            <div className="bg-surface-2 border rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-ink mb-2">Workout Consistency</h3>
-                <p className="text-sm text-muted mb-4">Reliable routine = reliable output - lower variance is better</p>
-                <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={recentData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
-                        <XAxis
-                            dataKey="weekStart"
-                            tickFormatter={formatXAxis}
-                            tick={{ fontSize: 12, fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                            interval="preserveStartEnd"
-                        />
-                        <YAxis
-                            domain={[0, 3]}
-                            ticks={[0, 1, 2, 3]}
-                            tickFormatter={(v) => `±${Math.round(v * 60)}m`}
-                            tick={{ fontSize: 12, fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                        />
-                        <Tooltip content={<StdDevTooltip />} isAnimationActive={false} />
-                        <Bar
-                            dataKey="stdWorkoutHour"
-                            fill="rgb(var(--live))"
-                            name="Variance"
-                            isAnimationActive={false}
-                        />
-                    </BarChart>
-                </ResponsiveContainer>
-                <StabilityStats
-                    avgStdDev={workoutStats.avgStd}
-                    last4WeeksAvg={workoutStats.last4Avg}
-                    totalCount={workoutStats.total}
-                />
-            </div>
-
-            {/* Sleep Consistency Chart (Std Dev only) */}
-            <div className="bg-surface-2 border rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-ink mb-2">Sleep Consistency</h3>
-                <p className="text-sm text-muted mb-4">Recovery routine stability - lower variance is better</p>
-                <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={recentData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
-                        <XAxis
-                            dataKey="weekStart"
-                            tickFormatter={formatXAxis}
-                            tick={{ fontSize: 12, fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                            interval="preserveStartEnd"
-                        />
-                        <YAxis
-                            domain={[0, 2]}
-                            ticks={[0, 0.5, 1, 1.5, 2]}
-                            tickFormatter={(v) => `±${Math.round(v * 60)}m`}
-                            tick={{ fontSize: 12, fill: 'rgb(var(--muted))' }}
-                            stroke="rgb(var(--line))"
-                        />
-                        <Tooltip content={<StdDevTooltip />} isAnimationActive={false} />
-                        <Bar
-                            dataKey="stdSleepStartHour"
-                            fill="rgb(var(--accent))"
-                            name="Variance"
-                            isAnimationActive={false}
-                        />
-                    </BarChart>
-                </ResponsiveContainer>
-                <StabilityStats
-                    avgStdDev={sleepStats.avgStd}
-                    last4WeeksAvg={sleepStats.last4Avg}
-                    totalCount={sleepStats.total}
-                />
-            </div>
-        </div>
+        </section>
     );
 }
