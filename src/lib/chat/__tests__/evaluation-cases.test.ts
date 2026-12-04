@@ -27,6 +27,13 @@ describe('evaluation case sheet', () => {
     expect(checkAnswer(sheet.every, roles, 'He is looking for work.')).toHaveLength(2);
   });
 
+  it('compares required and forbidden phrases using the same plain characters', () => {
+    const every = { ...draftCases().every, mustNot: [] };
+    expect(checkAnswer(every, { must: [['full-time'], ['New York'], ['"yes"'], ["it's"]], mustNot: [] }, 'full\u2011time in New\u202fYork: \u201cyes\u201d, it\u2019s fine.')).toEqual([]);
+    expect(checkAnswer(every, { must: [], mustNot: ['a-b'] }, 'a\u2014b')).toEqual([{ kind: 'forbidden', detail: 'a-b' }]);
+    expect(checkAnswer(every, { must: [['full-time']], mustNot: [] }, 'part-time')).toEqual([{ kind: 'missing', detail: 'full-time' }]);
+  });
+
   it('flags stale sources and missing prepared questions before running', () => {
     const sheet = draftCases();
     const first = sheet.cases[0]!;

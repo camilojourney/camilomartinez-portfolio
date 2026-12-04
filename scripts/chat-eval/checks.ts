@@ -1,3 +1,4 @@
+import { plainCharacters } from '../../src/lib/chat/plain-characters';
 import type { CaseSheet, EvalCase } from './types';
 
 /** What code can decide about an answer without reading it for meaning. */
@@ -6,7 +7,7 @@ export interface Failure {
   detail: string;
 }
 
-const holds = (text: string, phrase: string) => text.toLowerCase().includes(phrase.toLowerCase());
+const holds = (text: string, phrase: string) => plainCharacters(text).toLowerCase().includes(plainCharacters(phrase).toLowerCase());
 
 /** Checks the last answer of a case against the sheet's lists. An empty result means code found nothing wrong. */
 export function checkAnswer(every: CaseSheet['every'], evalCase: Pick<EvalCase, 'must' | 'mustNot'>, answer: string): Failure[] {

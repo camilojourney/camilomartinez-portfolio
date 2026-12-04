@@ -35,6 +35,8 @@ vi.mock('../charts', () => ({ weeklySummaries: vi.fn(async () => '') }));
 
 import { weeklySummaries } from '../charts';
 import { askAssistant, assistantStatus } from '../assistant';
+import { GET } from '@/app/api/chat/route';
+import { STATUS_READ_LIMIT } from '../policy';
 
 const quota = { remainingDay: 9, remainingWeek: 29, dayReset: '2026-12-01T00:00:00.000Z', weekReset: '2026-12-07T00:00:00.000Z' };
 const admitted: Admission = { admitted: true, reservationId: 'reservation-1', quota };
@@ -269,8 +271,39 @@ describe('what is released after a call', () => {
 
 describe('what a visitor has left', () => {
   it('reports the ledger\'s status with the visitor\'s cookie', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2030, 0, 1));
     ledger.readStatus.mockResolvedValue({ quota, budgetSpent: false, weekReset: quota.weekReset });
     expect(await assistantStatus(request())).toEqual({ quota, budgetSpent: false, weekReset: quota.weekReset, cookie: expect.stringMatching(/^chat_visitor=/) });
     expect(ledger.readStatus).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ visitorKey: expect.any(String) }), 'openai/gpt-oss-20b');
+  });
+
+  it('admits only the configured number of status reads in a window and recovers at reset', async () => {
+    const now = Date.UTC(2030, 0, 2);
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const get = () => GET(new Request('https://example.test/api/chat'));
+    ledger.readStatus.mockResolvedValue({ quota, budgetSpent: false, weekReset: quota.weekReset });
+    for (let i = 0; i < STATUS_READ_LIMIT.count; i++) {
+      const response = await get();
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ quota, limit: null });
+    }
+    const limited = await get();
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('10');
+    expect(limited.headers.get('cache-control')).toBe('no-store');
+    expect(ledger.readStatus).toHaveBeenCalledTimes(STATUS_READ_LIMIT.count);
+    expect(ledger.admit).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+
+    vi.stubEnv('CHAT_GROQ_API_KEY', '');
+    expect((await get()).status).toBe(503);
+    vi.stubEnv('CHAT_GROQ_API_KEY', 'test-key');
+    clock.mockReturnValue(now + STATUS_READ_LIMIT.windowMs);
+    expect((await get()).status).toBe(200);
+    expect(ledger.readStatus).toHaveBeenCalledTimes(STATUS_READ_LIMIT.count + 1);
+
+    ledger.readStatus.mockRejectedValueOnce(new Error('connection refused'));
+    expect((await get()).status).toBe(503);
+    expect((await get()).status).toBe(200);
   });
 });

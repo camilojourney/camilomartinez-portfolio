@@ -1,7 +1,7 @@
 import type { ChatLimitReason, ChatQuota, ChatTurn } from '@/types/chat';
 import { admit, chatDatabase, readStatus, settle, type ChatDatabase } from './accounting';
 import { weeklySummaries } from './charts';
-import { MAX_COMPLETION_TOKENS } from './policy';
+import { MAX_COMPLETION_TOKENS, STATUS_READ_LIMIT } from './policy';
 import { buildMessages } from './prompt';
 import { chatProvider, createChatClient, type ChatProvider } from './provider';
 import { identifyVisitor, type Visitor } from './visitor';
@@ -174,9 +174,30 @@ export interface AssistantStatus {
   cookie: string;
 }
 
-/** What the visitor has left before asking, or null when the assistant is not set up. */
-export async function assistantStatus(request: Request): Promise<AssistantStatus | null> {
+// This is a process-local load bound, not a shared visitor quota. Keep one pool slot available
+// for question admission and avoid retaining request identities or queueing status reads.
+let statusWindowEnd = 0;
+let statusReads = 0;
+let statusReading = false;
+
+/** What the visitor has left, a local retry interval, or null when not configured. */
+export async function assistantStatus(request: Request): Promise<AssistantStatus | { retryAfter: number } | null> {
   const ready = setup(request);
   if (!ready) return null;
-  return { ...(await readStatus(ready.database, ready.visitor, ready.provider.model)), cookie: ready.visitor.cookie };
+  const now = Date.now();
+  if (now >= statusWindowEnd || now < statusWindowEnd - STATUS_READ_LIMIT.windowMs) {
+    statusWindowEnd = now + STATUS_READ_LIMIT.windowMs;
+    statusReads = 0;
+  }
+  if (statusReads >= STATUS_READ_LIMIT.count) {
+    return { retryAfter: Math.max(1, Math.ceil((statusWindowEnd - now) / 1_000)) };
+  }
+  if (statusReading) return { retryAfter: 1 };
+  statusReads++;
+  statusReading = true;
+  try {
+    return { ...(await readStatus(ready.database, ready.visitor, ready.provider.model)), cookie: ready.visitor.cookie };
+  } finally {
+    statusReading = false;
+  }
 }

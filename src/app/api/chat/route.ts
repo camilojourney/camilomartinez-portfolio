@@ -3,6 +3,7 @@ import { after } from 'next/server';
 import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/profile';
 import { askAssistant, assistantStatus } from '@/lib/chat/assistant';
 import { VISITOR_LIMITS } from '@/lib/chat/policy';
+import { plainCharacters } from '@/lib/chat/plain-characters';
 import { HISTORY_MAX_MESSAGES, MESSAGE_MAX_CHARS } from '@/lib/chat/prompt';
 import { QUOTA_HEADER } from '@/lib/chat/quota';
 import { EMAIL } from '@/lib/site';
@@ -60,7 +61,7 @@ function answerEvents(text: ReadableStream<string>): ReadableStream<Uint8Array> 
       try {
         const { done, value } = await reader.read();
         if (!done) {
-          controller.enqueue(encoder.encode(frame({ content: value })));
+          controller.enqueue(encoder.encode(frame({ content: plainCharacters(value) })));
           return;
         }
       } catch {
@@ -99,6 +100,11 @@ const errorCode = (error: unknown) => (error instanceof Error && /^[a-z_]+$/.tes
 export async function GET(request: Request) {
   try {
     const status = await assistantStatus(request);
+    if (status && 'retryAfter' in status) {
+      const result = headers();
+      result.set('Retry-After', String(status.retryAfter));
+      return Response.json({ error: 'status_limit' }, { status: 429, headers: result });
+    }
     if (status) {
       const { quota, budgetSpent, weekReset, cookie } = status;
       const limit = budgetSpent ? limitNotice('weekly_budget', weekReset)

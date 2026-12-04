@@ -136,6 +136,12 @@ describe('POST /api/chat: what the visitor gets back', () => {
     expect(kept).toEqual([finished]);
   });
 
+  it('streams plain punctuation without changing chunk order or other characters', async () => {
+    assistant.askAssistant.mockResolvedValue({ status: 'answering', quota, cookie, text: textStream(['\u201cfull\u2011time', '\u201d\u00a0in New\u202fYork', '\u2014it\u2019s café.']), finished: Promise.resolve() });
+    const response = await post({ message: 'Hi' });
+    expect(await events(response)).toEqual([{ content: '"full-time' }, { content: '" in New York' }, { content: "-it's café." }, { done: true }]);
+  });
+
   it('follows a cut-off answer with the fallback, so the visitor is never left with half', async () => {
     assistant.askAssistant.mockResolvedValue({ status: 'answering', quota, cookie, text: textStream(['Half an '], new Error('answer_incomplete')), finished: Promise.resolve() });
     const response = await post({ message: 'What did you build?' });

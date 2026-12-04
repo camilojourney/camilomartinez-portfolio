@@ -9,6 +9,9 @@ export const VISITOR_LIMITS = { perMinute: 3, perDay: 10, perWeek: 30 } as const
 /** A looser ceiling per network address, for a visitor who clears the cookie that identifies them. */
 export const ADDRESS_LIMITS = { perDay: 30, perWeek: 100 } as const;
 
+/** Local admission for status reads, independent of the durable question allowances. */
+export const STATUS_READ_LIMIT = { count: 10, windowMs: 10_000 } as const;
+
 /**
  * The most the assistant may cost in one week: 2 US dollars. Money is counted in micro-dollars
  * (millionths of a dollar) and a week runs Monday 00:00 UTC to the next, with nothing carried over.
