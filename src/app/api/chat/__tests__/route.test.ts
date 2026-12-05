@@ -119,6 +119,19 @@ describe('POST /api/chat: what reaches the assistant', () => {
   });
 });
 
+describe('POST /api/chat: an approved FAQ answer', () => {
+  it('streams the answer as one frame, then done, with the cookie and no quota', async () => {
+    assistant.askAssistant.mockResolvedValue({ status: 'direct', cookie, text: 'Yes. He is available immediately, full time.' });
+    const response = await post({ message: 'Is he available, and when can he start?' });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('text/event-stream');
+    expect(response.headers.get('set-cookie')).toBe(cookie);
+    expect(response.headers.get(QUOTA_HEADER)).toBeNull();
+    expect(await events(response)).toEqual([{ content: 'Yes. He is available immediately, full time.' }, { done: true }]);
+    expect(kept).toEqual([]);
+  });
+});
+
 describe('POST /api/chat: what the visitor gets back', () => {
   it('streams the answer, then says it is done, with the quota and the cookie', async () => {
     const finished = Promise.resolve();

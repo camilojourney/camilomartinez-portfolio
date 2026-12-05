@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 import { SYSTEM_PROMPT } from '@/lib/chat/prompt';
 import { parseSheet } from './cli';
+import { judgeFacts } from './judge';
 import { gradeWithProxy } from './proxy';
 import { reviewPage } from './review';
 import { assess } from './score';
@@ -33,7 +34,7 @@ async function grade(sheet: CaseSheet, run: RunRecord, output: string) {
   for (const item of pending) {
     const evalCase = sheet.cases.find(value => value.id === item.id)!;
     const record = run.cases.find(value => value.id === item.id)!;
-    grades.push(await gradeWithProxy(evalCase, record, SYSTEM_PROMPT, token));
+    grades.push(await gradeWithProxy(evalCase, record, judgeFacts(), token));
     await writeFile(output, JSON.stringify(grades, null, 2) + '\n');
   }
   console.log(`Recorded ${grades.length} independent Claude grades`);

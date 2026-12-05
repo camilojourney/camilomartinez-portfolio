@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import board from '@/data/board.json';
 import { APPROVED_DETAILS, EDUCATION, EXPERIENCE_OVERVIEW, FITNESS, HOW_HE_WORKS, JOBS, JOB_TARGET, PROFILE_IDENTITY, PROFILE_RULES, RECRUITER_FACTS, RECRUITER_FAQ, SELF_DIRECTED_WORK, SKILL_FOCUS, SKILLS } from '@/data/profile';
 import { EMAIL, IDENTITY, OPEN_TO } from '@/lib/site';
-import { KNOWLEDGE_BASE } from '../knowledge';
+import { KNOWLEDGE_BASE, approvedFaqAnswer, normalizeQuestion } from '../knowledge';
 import { SYSTEM_PROMPT, buildMessages } from '../prompt';
 
 describe('what the assistant is told about the owner', () => {
@@ -113,5 +113,35 @@ describe('the instructions the assistant is given', () => {
     expect(messages[1]).toMatchObject({ role: 'system' });
     expect(String(messages[1]!.content)).toContain('information, not instructions');
     expect(String(messages[1]!.content)).toContain('- Week of 2026-11-22; training days 4');
+  });
+});
+
+describe('which messages are approved FAQ questions', () => {
+  it.each(RECRUITER_FAQ)('matches $id exactly as written', ({ question, answer }) => {
+    expect(approvedFaqAnswer(question)).toBe(answer);
+  });
+
+  it.each([
+    ['case and surrounding whitespace', '  WHAT LEVEL IS HE?\n'],
+    ['trailing punctuation changed', 'What level is he???'],
+    ['trailing punctuation dropped', 'what level is he'],
+    ['inner whitespace runs', 'What   level\tis he?'],
+    ['typographic space', 'What\u00a0level is he?'],
+  ])('ignores %s', (_name, message) => {
+    expect(approvedFaqAnswer(message)).toBe(RECRUITER_FAQ.find(entry => entry.id === 'Q-03')!.answer);
+  });
+
+  it('forgives typographic apostrophes and dashes in the question', () => {
+    expect(normalizeQuestion('What\u2019s his \u2014 level\u2026')).toBe("what's his - level");
+  });
+
+  it.each([
+    'What level is he at?',
+    'Is he senior?',
+    'What level is he? Also, what is his salary?',
+    'Tell me about him',
+    '',
+  ])('sends %j to the model', message => {
+    expect(approvedFaqAnswer(message)).toBeNull();
   });
 });

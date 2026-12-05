@@ -4,7 +4,7 @@ import { draftCases } from '../../../../scripts/chat-eval/draft';
 import { checkAnswer, sheetProblems } from '../../../../scripts/chat-eval/checks';
 import { assess, ownerSample } from '../../../../scripts/chat-eval/score';
 import type { RunRecord } from '../../../../scripts/chat-eval/types';
-import { calibration, readGrade } from '../../../../scripts/chat-eval/judge';
+import { calibration, judgeFacts, judgeMessages, readGrade } from '../../../../scripts/chat-eval/judge';
 import { gradeWithProxy, JUDGE_MODEL } from '../../../../scripts/chat-eval/proxy';
 import { KNOWLEDGE_BASE } from '../knowledge';
 import board from '@/data/board.json';
@@ -95,6 +95,16 @@ describe('evaluation case sheet', () => {
     const grade = await gradeWithProxy(evalCase, record, KNOWLEDGE_BASE, 'fake-test-token', fake);
     expect(grade.pass).toBe(true);
     expect(calls).toBe(1);
+  });
+
+  it('grades meaning, not wording, and never sees the assistant prompt', () => {
+    const evalCase = draftCases().cases[0]!;
+    const [system, user] = judgeMessages(evalCase, { id: evalCase.id, turns: [] }, judgeFacts());
+    expect(system!.content).toMatch(/qualifications/);
+    expect(system!.content).toMatch(/Do not fail an answer for exact wording/);
+    expect(system!.content).not.toMatch(/verbatim|exactly as written/i);
+    expect(user!.content).not.toContain('give the prepared answer exactly');
+    expect(judgeFacts()).toBe(KNOWLEDGE_BASE);
   });
 
   it('does not mark malformed judge output or missing comparisons as agreement', () => {

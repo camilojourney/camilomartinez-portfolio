@@ -144,6 +144,7 @@ export async function POST(request: Request) {
       result.set('Retry-After', String(Math.max(1, Math.ceil((Date.parse(reply.resetAt) - Date.now()) / 1_000))));
       return Response.json(limitNotice(reply.reason, reply.resetAt), { status: 429, headers: result });
     }
+    if (reply.status === 'direct') return eventStream(frame({ content: plainCharacters(reply.text) }) + DONE, 200, undefined, reply.cookie);
     // The call is settled when the provider's stream ends, which can be after the visitor has gone.
     after(reply.finished);
     return eventStream(answerEvents(reply.text), 200, reply.quota, reply.cookie);

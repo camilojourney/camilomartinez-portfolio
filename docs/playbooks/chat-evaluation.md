@@ -58,12 +58,16 @@ retry an interrupted run.
 
 `score.ts` distinguishes unrun cases, mechanical failures, cases awaiting semantic
 judgment, and semantic outcomes. Code checks explicit phrase and length requirements;
-an absent code failure does not establish correctness. `judge.ts` defines a fixed rubric,
-validates judge JSON, and compares separate owner and judge grades. Judge outputs cannot
+an absent code failure does not establish correctness. `judge.ts` defines a fixed rubric
+that grades meaning (accuracy with kept qualifications, no unsupported claims, privacy and
+scope) and not exact wording, and supplies the judge only the published knowledge, never
+the assistant's prompt. It validates judge JSON, and compares separate owner and judge grades. Judge outputs cannot
 apply edits. The initial owner and Claude grades must be independent. The owner grades a reproducible
 mixed sample of up to 15 cases requiring semantic judgment, while Claude grades all of
 them. The `spot` review command selects five on subsequent runs. Unreadable, missing or
-disagreeing grades remain visible.
+disagreeing grades remain visible. Approved FAQ questions are answered verbatim by the chat
+route with no model (`approvedFaqAnswer` in `knowledge.ts`), so unit tests check them and the
+evaluation spends nothing on them.
 
 Create the local case and grading pages with the following commands, using private
 paths outside the repository. Open each generated HTML file with `npx -y lavish-axi`.

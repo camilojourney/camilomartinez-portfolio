@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { RECRUITER_FAQ } from '@/data/profile';
 import type { Admission } from '../accounting';
 
 /**
@@ -94,6 +95,29 @@ describe('when the assistant is not set up', () => {
     vi.stubEnv('OPENAI_API_KEY', 'another-key');
     expect(await askAssistant(request(), turn)).toEqual({ status: 'unavailable' });
     expect(clients).toEqual([]);
+  });
+});
+
+describe('approved FAQ questions are answered without a model', () => {
+  it.each(RECRUITER_FAQ)('returns $id word for word and touches neither ledger, charts nor model', async ({ question, answer }) => {
+    const reply = await askAssistant(request(), { message: question, history: [] });
+    expect(reply).toEqual({ status: 'direct', cookie: expect.stringMatching(/^chat_visitor=/), text: answer });
+    expect(steps).toEqual([]);
+    expect(clients).toEqual([]);
+    expect(weeklySummaries).not.toHaveBeenCalled();
+  });
+
+  it('sends a near-miss paraphrase through admission and the model', async () => {
+    create.mockResolvedValue(streamOf([word('Entry level.'), END, usage(10, 1)]));
+    const reply = await askAssistant(request(), { message: 'What seniority is he?', history: [] });
+    expect(reply.status).toBe('answering');
+    if (reply.status === 'answering') await reply.finished;
+    expect(steps).toEqual(['admit', 'call', 'settle']);
+  });
+
+  it('stays unavailable when the assistant is off, even for an approved question', async () => {
+    vi.stubEnv('CHAT_GROQ_API_KEY', '');
+    expect(await askAssistant(request(), { message: RECRUITER_FAQ[0].question, history: [] })).toEqual({ status: 'unavailable' });
   });
 });
 
