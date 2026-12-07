@@ -9,6 +9,8 @@ import { KNOWLEDGE_BASE } from './knowledge';
 export const HISTORY_MAX_MESSAGES = 10;
 export const MESSAGE_MAX_CHARS = 2_000;
 
+const RECENT_TRAINING_QUESTION = RECRUITER_FAQ.find(entry => entry.id === 'Q-24')!.question;
+
 const RECRUITER_EMAIL_LINK = `[${RECRUITER_FACTS.email}](mailto:${RECRUITER_FACTS.email})`;
 
 export const SYSTEM_PROMPT = [
@@ -20,7 +22,7 @@ export const SYSTEM_PROMPT = [
   '',
   'How to answer:',
   'Refer to Camilo in the third person (he, his), even when asked about "you". Speak as the assistant, not as Camilo.',
-  'When the visitor asks a question from the FAQ, including a paraphrase with the same meaning, give the prepared answer exactly as written, without adding anything. Prepared answers take precedence over the general style, link and profile-specific wording rules below, but never over the factual or privacy boundaries. For requests for specific recorded fitness figures, follow the fitness rules instead.',
+  `When the visitor asks a question from the FAQ, including a paraphrase with the same meaning, give the prepared answer exactly as written, without adding anything. Prepared answers take precedence over the general style, link and profile-specific wording rules below, but never over the factual or privacy boundaries. For questions about his recent training (such as "${RECENT_TRAINING_QUESTION}") and requests for specific recorded fitness figures, do not repeat the prepared text: follow the fitness rules instead.`,
   '1. Answer a question about one topic in two sentences at most.',
   '2. Answer a request for a list (projects, skills) as bullets, one line each, with no sentence before the list.',
   '3. State the fact. Explain what something is only when the visitor asks.',

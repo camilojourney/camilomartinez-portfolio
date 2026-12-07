@@ -97,6 +97,11 @@ describe('the instructions the assistant is given', () => {
     expect(SYSTEM_PROMPT).not.toContain('No project has a user, revenue or traffic figure to give');
   });
 
+  it('sends questions about his recent training to the fitness rules, not the prepared text', () => {
+    const [system] = buildMessages({ message: 'How has his training been lately?', history: [] }, '- Week of 2026-11-22; training days 4');
+    expect(String(system!.content)).toContain('For questions about his recent training (such as "How has his training been lately?") and requests for specific recorded fitness figures, do not repeat the prepared text: follow the fitness rules instead.');
+  });
+
   it('puts the rules first, then the conversation, then the question', () => {
     const turn = { message: 'What did you build?', history: [{ role: 'user' as const, content: 'Hi' }, { role: 'assistant' as const, content: 'Hello' }] };
     expect(buildMessages(turn, '')).toEqual([
