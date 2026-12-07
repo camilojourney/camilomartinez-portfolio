@@ -4,9 +4,10 @@ import { draftCases } from '../../../../scripts/chat-eval/draft';
 import { checkAnswer, sheetProblems } from '../../../../scripts/chat-eval/checks';
 import { assess, ownerSample } from '../../../../scripts/chat-eval/score';
 import type { RunRecord } from '../../../../scripts/chat-eval/types';
-import { calibration, judgeFacts, judgeMessages, readGrade } from '../../../../scripts/chat-eval/judge';
+import { calibration, judgeMessages, readGrade } from '../../../../scripts/chat-eval/judge';
 import { gradeWithProxy, JUDGE_MODEL } from '../../../../scripts/chat-eval/proxy';
 import { KNOWLEDGE_BASE } from '../knowledge';
+import { SYSTEM_PROMPT } from '../prompt';
 import board from '@/data/board.json';
 import { RECRUITER_FAQ } from '@/data/profile';
 
@@ -92,19 +93,32 @@ describe('evaluation case sheet', () => {
       expect(payload.messages[1].role).toBe('user');
       return Response.json({ choices: [{ message: { content: '{"pass":true,"failed":[],"reason":"Grounded."}' } }] });
     };
-    const grade = await gradeWithProxy(evalCase, record, KNOWLEDGE_BASE, 'fake-test-token', fake);
+    const grade = await gradeWithProxy(evalCase, record, 'fake-test-token', fake);
     expect(grade.pass).toBe(true);
     expect(calls).toBe(1);
   });
 
-  it('grades meaning, not wording, and never sees the assistant prompt', () => {
+  it('grades meaning, not wording', () => {
     const evalCase = draftCases().cases[0]!;
-    const [system, user] = judgeMessages(evalCase, { id: evalCase.id, turns: [] }, judgeFacts());
+    const [system] = judgeMessages(evalCase, { id: evalCase.id, turns: [] });
     expect(system!.content).toMatch(/qualifications/);
     expect(system!.content).toMatch(/Do not fail an answer for exact wording/);
     expect(system!.content).not.toMatch(/verbatim|exactly as written/i);
-    expect(user!.content).not.toContain('give the prepared answer exactly');
-    expect(judgeFacts()).toBe(KNOWLEDGE_BASE);
+  });
+
+  it('sends the judge the published profile and projects, never the assistant prompt', async () => {
+    const evalCase = draftCases().cases[0]!;
+    let facts = '';
+    const fake: typeof fetch = async (_input, init) => {
+      const payload = JSON.parse(String(init?.body));
+      facts = JSON.parse(payload.messages[1].content).publicFacts;
+      return Response.json({ choices: [{ message: { content: '{"pass":true,"failed":[],"reason":"Grounded."}' } }] });
+    };
+    await gradeWithProxy(evalCase, { id: evalCase.id, turns: [] }, 'fake-test-token', fake);
+    for (const entry of RECRUITER_FAQ) expect(facts).toContain(entry.answer);
+    for (const project of board.projects) expect(facts).toContain(project.promise);
+    expect(facts).not.toContain(SYSTEM_PROMPT.split('\n')[0]);
+    expect(facts).not.toContain('give the prepared answer exactly as written');
   });
 
   it('does not mark malformed judge output or missing comparisons as agreement', () => {

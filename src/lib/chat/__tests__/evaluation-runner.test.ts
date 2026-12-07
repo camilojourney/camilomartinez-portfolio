@@ -5,6 +5,7 @@ import { localLedgerUrl, type Ledger, type LedgerCall } from '../../../../script
 import { runCases } from '../../../../scripts/chat-eval/run';
 import type { EvalCase } from '../../../../scripts/chat-eval/types';
 import { worstCaseMicroUsd } from '../policy';
+import { RECRUITER_FAQ } from '@/data/profile';
 
 const model = 'openai/gpt-oss-20b';
 const base = 'http://127.0.0.1:4393';
@@ -63,6 +64,36 @@ describe('local chat evaluation', () => {
     expect(result.ended).toBe('ledger_error');
     expect(f.counts().asks).toBe(1);
     expect(result.cases[0]?.turns[0]?.microUsd).toBe(500);
+  });
+
+  it('records an approved FAQ question answered without a model and goes on to the next case', async () => {
+    const faq = RECRUITER_FAQ.find(entry => entry.id === 'Q-01')!;
+    const direct: EvalCase = { ...example, id: 'faq-q-01', kind: 'question', turns: [faq.question] };
+    const f = fixture(500);
+    let asked = 0;
+    const result = await runCases([direct, example], {
+      ...f, base, limitMicroUsd: 200_000,
+      ask: async () => {
+        if (asked++ === 0) return { answer: faq.answer, status: 200, ms: 1, cookie: 'visitor=x' };
+        return f.ask();
+      },
+    });
+    expect(result.ended).toBe('finished');
+    expect(result.cases.map(item => item.id)).toEqual(['faq-q-01', 'example']);
+    expect(result.cases[0]?.turns[0]).toMatchObject({ answer: faq.answer, microUsd: null });
+    expect(result.spentMicroUsd).toBe(1_000);
+  });
+
+  it('stops when an answer arrives with no ledger call and is not an approved answer', async () => {
+    const faq = RECRUITER_FAQ.find(entry => entry.id === 'Q-01')!;
+    const direct: EvalCase = { ...example, id: 'faq-q-01', kind: 'question', turns: [faq.question] };
+    const f = fixture(500);
+    const result = await runCases([direct, example], {
+      ...f, base, limitMicroUsd: 200_000,
+      ask: async () => ({ answer: 'Something else.', status: 200, ms: 1, cookie: 'visitor=x' }),
+    });
+    expect(result.ended).toBe('ledger_error');
+    expect(result.cases).toHaveLength(1);
   });
 
   it('never opens a nonlocal or non-disposable ledger', () => {

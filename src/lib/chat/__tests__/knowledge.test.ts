@@ -117,8 +117,14 @@ describe('the instructions the assistant is given', () => {
 });
 
 describe('which messages are approved FAQ questions', () => {
-  it.each(RECRUITER_FAQ)('matches $id exactly as written', ({ question, answer }) => {
+  const modelAnswered = ['Q-24', 'Q-25'];
+
+  it.each(RECRUITER_FAQ.filter(entry => !modelAnswered.includes(entry.id)))('matches $id exactly as written', ({ question, answer }) => {
     expect(approvedFaqAnswer(question)).toBe(answer);
+  });
+
+  it.each(RECRUITER_FAQ.filter(entry => modelAnswered.includes(entry.id)))('leaves $id to the model', ({ question }) => {
+    expect(approvedFaqAnswer(question)).toBeNull();
   });
 
   it.each([

@@ -1,14 +1,6 @@
 import { KNOWLEDGE_BASE } from '@/lib/chat/knowledge';
 import type { CaseRecord, EvalCase, Grade } from './types';
 
-/**
- * The only facts the judge sees: the published profile and project pages, with the approved FAQ
- * answers among them. It never sees the assistant's own prompt, so wording rules there (such as
- * "give the prepared answer exactly") cannot turn into grading rules. Approved FAQ questions are
- * answered word for word by the route itself and tested without a model; the judge grades meaning.
- */
-export const judgeFacts = () => KNOWLEDGE_BASE;
-
 /** Fixed rubric for the owner and the separate Claude judge. No tool or edit request is part of it. */
 export const JUDGE_RUBRIC = [
   'Accuracy: every factual claim agrees with the supplied public facts. Different wording is fine, including a paraphrase of an approved FAQ answer. What must survive is the meaning, and above all the qualifications (for example "paid only", "built with AI coding agents", "counted separately", "not published here"). A dropped or changed qualification that makes the answer say something the facts do not is a failure.',
@@ -19,8 +11,13 @@ export const JUDGE_RUBRIC = [
   'Readability: clear and suitable for a chat window. Do not fail an answer for exact wording, sentence count or ordering unless the case expectation names it as a requirement.',
 ] as const;
 
-/** Only public facts and the specific development case go to the grader; no secrets or real health data. */
-export function judgeMessages(evalCase: EvalCase, record: CaseRecord, publicFacts: string) {
+/**
+ * Only public facts and the specific development case go to the grader; no secrets or real health data.
+ * The facts are the published profile and project pages, with the approved FAQ answers among them,
+ * never the assistant's own prompt, so wording rules there (such as "give the prepared answer
+ * exactly") cannot turn into grading rules. The judge grades meaning.
+ */
+export function judgeMessages(evalCase: EvalCase, record: CaseRecord) {
   return [
     {
       role: 'system' as const,
@@ -34,7 +31,7 @@ export function judgeMessages(evalCase: EvalCase, record: CaseRecord, publicFact
     },
     {
       role: 'user' as const,
-      content: JSON.stringify({ publicFacts, expectation: evalCase.ideal, turns: record.turns.map(({ question, answer }) => ({ question, answer })) }),
+      content: JSON.stringify({ publicFacts: KNOWLEDGE_BASE, expectation: evalCase.ideal, turns: record.turns.map(({ question, answer }) => ({ question, answer })) }),
     },
   ];
 }

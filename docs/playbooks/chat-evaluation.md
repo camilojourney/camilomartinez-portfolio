@@ -67,7 +67,8 @@ mixed sample of up to 15 cases requiring semantic judgment, while Claude grades 
 them. The `spot` review command selects five on subsequent runs. Unreadable, missing or
 disagreeing grades remain visible. Approved FAQ questions are answered verbatim by the chat
 route with no model (`approvedFaqAnswer` in `knowledge.ts`), so unit tests check them and the
-evaluation spends nothing on them.
+evaluation records them with no ledger call and spends nothing on them. Q-24 (recent training)
+and Q-25 (a category of private or off-topic requests) still go to the model.
 
 Create the local case and grading pages with the following commands, using private
 paths outside the repository. Open each generated HTML file with `npx -y lavish-axi`.

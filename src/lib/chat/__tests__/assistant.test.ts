@@ -99,12 +99,22 @@ describe('when the assistant is not set up', () => {
 });
 
 describe('approved FAQ questions are answered without a model', () => {
-  it.each(RECRUITER_FAQ)('returns $id word for word and touches neither ledger, charts nor model', async ({ question, answer }) => {
+  const modelAnswered = ['Q-24', 'Q-25'];
+
+  it.each(RECRUITER_FAQ.filter(entry => !modelAnswered.includes(entry.id)))('returns $id word for word and touches neither ledger, charts nor model', async ({ question, answer }) => {
     const reply = await askAssistant(request(), { message: question, history: [] });
     expect(reply).toEqual({ status: 'direct', cookie: expect.stringMatching(/^chat_visitor=/), text: answer });
     expect(steps).toEqual([]);
     expect(clients).toEqual([]);
     expect(weeklySummaries).not.toHaveBeenCalled();
+  });
+
+  it.each(RECRUITER_FAQ.filter(entry => modelAnswered.includes(entry.id)))('sends $id through admission and the model', async ({ question }) => {
+    create.mockResolvedValue(streamOf([word('Not published here.'), END, usage(10, 1)]));
+    const reply = await askAssistant(request(), { message: question, history: [] });
+    expect(reply.status).toBe('answering');
+    if (reply.status === 'answering') await reply.finished;
+    expect(steps).toEqual(['admit', 'call', 'settle']);
   });
 
   it('sends a near-miss paraphrase through admission and the model', async () => {
