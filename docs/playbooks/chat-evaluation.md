@@ -66,9 +66,8 @@ apply edits. The initial owner and Claude grades must be independent. The owner 
 mixed sample of up to 15 cases requiring semantic judgment, while Claude grades all of
 them. The `spot` review command selects five on subsequent runs. Unreadable, missing or
 disagreeing grades remain visible. Approved FAQ questions are answered verbatim by the chat
-route with no model (`approvedFaqAnswer` in `knowledge.ts`), so unit tests check them and the
-evaluation records them with no ledger call and spends nothing on them. Q-24 (recent training)
-and Q-25 (a category of private or off-topic requests) still go to the model.
+route with no model (see [spec 008](../../specs/008-public-chat.md), CHAT-1), so unit tests
+check them and the evaluation records them with no ledger call and spends nothing on them.
 
 Create the local case and grading pages with the following commands, using private
 paths outside the repository. Open each generated HTML file with `npx -y lavish-axi`.
@@ -98,6 +97,6 @@ the first-run calibration result before using the judge alone.
 
 Keep the approximately eight held-out cases in the owner's own file. Only the owner
 runs the `holdout` command (same arguments and explicit spend approval as `run`).
-Do not send its cases, answers or labels to the proposing agent. The first real run,
-calibration and held-out evaluation are unmeasured. No automatic tuning or release
+Do not send its cases, answers or labels to the proposing agent. The held-out evaluation
+is unmeasured; spec 008 records the calibration result. No automatic tuning or release
 is authorized by this playbook.
