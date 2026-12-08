@@ -9,7 +9,6 @@ const JUDGE_URL = 'http://127.0.0.1:8080/v1/chat/completions';
 export async function gradeWithProxy(
   evalCase: EvalCase,
   record: CaseRecord,
-  publicFacts: string,
   token: string,
   fetcher: typeof fetch = fetch,
 ): Promise<Grade> {
@@ -17,7 +16,7 @@ export async function gradeWithProxy(
   const response = await fetcher(JUDGE_URL, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(125_000),
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-    body: JSON.stringify({ model: JUDGE_MODEL, messages: judgeMessages(evalCase, record, publicFacts), stream: false }),
+    body: JSON.stringify({ model: JUDGE_MODEL, messages: judgeMessages(evalCase, record), stream: false }),
   });
   if (!response.ok) return { id: evalCase.id, pass: null, failed: [], reason: `Judge refused the request (HTTP ${response.status}).` };
   const result = await response.json() as { choices?: { message?: { content?: unknown } }[] };

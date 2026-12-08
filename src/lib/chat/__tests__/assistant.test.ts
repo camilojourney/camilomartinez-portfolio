@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { RECRUITER_FAQ } from '@/data/profile';
 import type { Admission } from '../accounting';
 
 /**
@@ -35,6 +36,8 @@ vi.mock('../charts', () => ({ weeklySummaries: vi.fn(async () => '') }));
 
 import { weeklySummaries } from '../charts';
 import { askAssistant, assistantStatus } from '../assistant';
+import { GET } from '@/app/api/chat/route';
+import { STATUS_READ_LIMIT } from '../policy';
 
 const quota = { remainingDay: 9, remainingWeek: 29, dayReset: '2026-12-01T00:00:00.000Z', weekReset: '2026-12-07T00:00:00.000Z' };
 const admitted: Admission = { admitted: true, reservationId: 'reservation-1', quota };
@@ -92,6 +95,39 @@ describe('when the assistant is not set up', () => {
     vi.stubEnv('OPENAI_API_KEY', 'another-key');
     expect(await askAssistant(request(), turn)).toEqual({ status: 'unavailable' });
     expect(clients).toEqual([]);
+  });
+});
+
+describe('approved FAQ questions are answered without a model', () => {
+  const modelAnswered = ['Q-24', 'Q-25'];
+
+  it.each(RECRUITER_FAQ.filter(entry => !modelAnswered.includes(entry.id)))('returns $id word for word and touches neither ledger, charts nor model', async ({ question, answer }) => {
+    const reply = await askAssistant(request(), { message: question, history: [] });
+    expect(reply).toEqual({ status: 'direct', cookie: expect.stringMatching(/^chat_visitor=/), text: answer });
+    expect(steps).toEqual([]);
+    expect(clients).toEqual([]);
+    expect(weeklySummaries).not.toHaveBeenCalled();
+  });
+
+  it.each(RECRUITER_FAQ.filter(entry => modelAnswered.includes(entry.id)))('sends $id through admission and the model', async ({ question }) => {
+    create.mockResolvedValue(streamOf([word('Not published here.'), END, usage(10, 1)]));
+    const reply = await askAssistant(request(), { message: question, history: [] });
+    expect(reply.status).toBe('answering');
+    if (reply.status === 'answering') await reply.finished;
+    expect(steps).toEqual(['admit', 'call', 'settle']);
+  });
+
+  it('sends a near-miss paraphrase through admission and the model', async () => {
+    create.mockResolvedValue(streamOf([word('Entry level.'), END, usage(10, 1)]));
+    const reply = await askAssistant(request(), { message: 'What seniority is he?', history: [] });
+    expect(reply.status).toBe('answering');
+    if (reply.status === 'answering') await reply.finished;
+    expect(steps).toEqual(['admit', 'call', 'settle']);
+  });
+
+  it('stays unavailable when the assistant is off, even for an approved question', async () => {
+    vi.stubEnv('CHAT_GROQ_API_KEY', '');
+    expect(await askAssistant(request(), { message: RECRUITER_FAQ[0].question, history: [] })).toEqual({ status: 'unavailable' });
   });
 });
 
@@ -269,8 +305,39 @@ describe('what is released after a call', () => {
 
 describe('what a visitor has left', () => {
   it('reports the ledger\'s status with the visitor\'s cookie', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2030, 0, 1));
     ledger.readStatus.mockResolvedValue({ quota, budgetSpent: false, weekReset: quota.weekReset });
     expect(await assistantStatus(request())).toEqual({ quota, budgetSpent: false, weekReset: quota.weekReset, cookie: expect.stringMatching(/^chat_visitor=/) });
     expect(ledger.readStatus).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ visitorKey: expect.any(String) }), 'openai/gpt-oss-20b');
+  });
+
+  it('admits only the configured number of status reads in a window and recovers at reset', async () => {
+    const now = Date.UTC(2030, 0, 2);
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const get = () => GET(new Request('https://example.test/api/chat'));
+    ledger.readStatus.mockResolvedValue({ quota, budgetSpent: false, weekReset: quota.weekReset });
+    for (let i = 0; i < STATUS_READ_LIMIT.count; i++) {
+      const response = await get();
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ quota, limit: null });
+    }
+    const limited = await get();
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('10');
+    expect(limited.headers.get('cache-control')).toBe('no-store');
+    expect(ledger.readStatus).toHaveBeenCalledTimes(STATUS_READ_LIMIT.count);
+    expect(ledger.admit).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+
+    vi.stubEnv('CHAT_GROQ_API_KEY', '');
+    expect((await get()).status).toBe(503);
+    vi.stubEnv('CHAT_GROQ_API_KEY', 'test-key');
+    clock.mockReturnValue(now + STATUS_READ_LIMIT.windowMs);
+    expect((await get()).status).toBe(200);
+    expect(ledger.readStatus).toHaveBeenCalledTimes(STATUS_READ_LIMIT.count + 1);
+
+    ledger.readStatus.mockRejectedValueOnce(new Error('connection refused'));
+    expect((await get()).status).toBe(503);
+    expect((await get()).status).toBe(200);
   });
 });

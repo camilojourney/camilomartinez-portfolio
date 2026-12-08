@@ -1,7 +1,8 @@
 import type { ChatLimitReason, ChatQuota, ChatTurn } from '@/types/chat';
 import { admit, chatDatabase, readStatus, settle, type ChatDatabase } from './accounting';
 import { weeklySummaries } from './charts';
-import { MAX_COMPLETION_TOKENS } from './policy';
+import { approvedFaqAnswer } from './knowledge';
+import { MAX_COMPLETION_TOKENS, STATUS_READ_LIMIT } from './policy';
 import { buildMessages } from './prompt';
 import { chatProvider, createChatClient, type ChatProvider } from './provider';
 import { identifyVisitor, type Visitor } from './visitor';
@@ -20,6 +21,8 @@ export type AssistantReply =
   | { status: 'unavailable'; quota?: ChatQuota; cookie?: string }
   /** A limit was reached, so the model was not called. */
   | { status: 'limited'; reason: ChatLimitReason; resetAt: string; quota: ChatQuota; cookie: string }
+  /** The message was an approved FAQ question: its answer, word for word. No model was called and no budget was spent. */
+  | { status: 'direct'; cookie: string; text: string }
   | {
     status: 'answering';
     quota: ChatQuota;
@@ -129,6 +132,10 @@ export async function askAssistant(
   const { provider, database, visitor } = ready;
   const { cookie } = visitor;
 
+  // Still behind setup, so a site with the assistant off stays off. Before admission: the ledger is not touched.
+  const direct = approvedFaqAnswer(turn.message);
+  if (direct !== null) return { status: 'direct', cookie, text: direct };
+
   const admission = await admit(database, visitor, provider.model);
   if (!admission.admitted) return { status: 'limited', reason: admission.reason, resetAt: admission.resetAt, quota: admission.quota, cookie };
   const { quota, reservationId } = admission;
@@ -174,9 +181,30 @@ export interface AssistantStatus {
   cookie: string;
 }
 
-/** What the visitor has left before asking, or null when the assistant is not set up. */
-export async function assistantStatus(request: Request): Promise<AssistantStatus | null> {
+// This is a process-local load bound, not a shared visitor quota. Keep one pool slot available
+// for question admission and avoid retaining request identities or queueing status reads.
+let statusWindowEnd = 0;
+let statusReads = 0;
+let statusReading = false;
+
+/** What the visitor has left, a local retry interval, or null when not configured. */
+export async function assistantStatus(request: Request): Promise<AssistantStatus | { retryAfter: number } | null> {
   const ready = setup(request);
   if (!ready) return null;
-  return { ...(await readStatus(ready.database, ready.visitor, ready.provider.model)), cookie: ready.visitor.cookie };
+  const now = Date.now();
+  if (now >= statusWindowEnd || now < statusWindowEnd - STATUS_READ_LIMIT.windowMs) {
+    statusWindowEnd = now + STATUS_READ_LIMIT.windowMs;
+    statusReads = 0;
+  }
+  if (statusReads >= STATUS_READ_LIMIT.count) {
+    return { retryAfter: Math.max(1, Math.ceil((statusWindowEnd - now) / 1_000)) };
+  }
+  if (statusReading) return { retryAfter: 1 };
+  statusReads++;
+  statusReading = true;
+  try {
+    return { ...(await readStatus(ready.database, ready.visitor, ready.provider.model)), cookie: ready.visitor.cookie };
+  } finally {
+    statusReading = false;
+  }
 }

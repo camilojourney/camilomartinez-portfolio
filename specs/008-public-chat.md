@@ -3,7 +3,7 @@
 **Status:** implementing
 **Depends on:** backend migration 0020_public_chat, which is written and tested but not applied to the live database
 **Created:** 2026-11-30
-**Updated:** 2026-11-30
+**Updated:** 2026-12-07
 
 Replaces the public assistant planned in Spec 007. It does not change data ingestion or the private analytics backend.
 
@@ -36,7 +36,7 @@ ChatWidget (every page)  ->  /api/chat  ->  src/lib/chat/assistant.ts
                                               4. settle what it cost    accounting.ts
 ```
 
-`assistant.ts` is the only file that creates a model client, so no call can skip step 2.
+`assistant.ts` is the only file that creates a model client, so no call can skip step 2. An approved FAQ question (CHAT-1) is answered after step 1 and never reaches steps 2 to 4.
 
 ### What it knows (CHAT-1)
 
@@ -45,7 +45,7 @@ Two files, read when the server starts:
 - `src/data/profile.ts`: the owner-approved Job Tracker profile (blocks 1 to 12), approved public contact and work-authorization fields, education, jobs, self-directed work, skills, how he works, and 28 normal recruiter and visitor questions with their answers. The owner's final choices determine which profile-specific instructions remain; the general factual and privacy boundaries still hold.
 - `src/data/board.json`: the six projects on the shelf, with every line of their pages and only the links those pages give.
 
-`src/lib/chat/knowledge.ts` joins them into the prompt, with the rules and this fixed text first and the visitor's question last, which is the order Groq's prompt cache needs. The About page lists skills from the same `profile.ts`. The nine other project pages, which the Work page lists on its second shelf, are not in the assistant's knowledge.
+`src/lib/chat/knowledge.ts` joins them into the prompt, with the rules and this fixed text first and the visitor's question last, which is the order Groq's prompt cache needs. When a message is exactly one of the approved FAQ questions (`approvedFaqAnswer` in the same file defines what "exactly" forgives), the route returns that answer word for word with no model call, no ledger entry and no use of the visitor's allowance. Q-24 (recent training) and Q-25 (a category of requests, not a question) always go to the model, as does every other message. The About page lists skills from the same `profile.ts`. The nine other project pages, which the Work page lists on its second shelf, are not in the assistant's knowledge.
 
 Acceptance:
 - [x] Every line of `profile.ts` and every project line of `board.json` is in the prompt (`knowledge.test.ts`).
@@ -76,9 +76,10 @@ Acceptance:
 
 - 10 questions a day and 30 a week for each visitor, and 3 a minute.
 - 30 a day and 100 a week for each network address, for a visitor who clears their cookie.
+- Reading the remaining count (`GET /api/chat`) is bounded per server process, one read at a time and `STATUS_READ_LIMIT` per window (`src/lib/chat/policy.ts`), so status reads cannot crowd out question admission. Over it, the route answers 429 `status_limit` with `Retry-After`.
 - A visitor is a signed, HttpOnly cookie. The ledger stores keyed hashes of the cookie id and the address, never the values, and deletes a count once its window has closed.
 - The address is trusted only from Vercel's own header. Anywhere else all requests share one bucket.
-- Every reply carries the visitor's remaining questions. The widget shows them with a countdown to the reset, locks the input when none are left, and unlocks by the visitor's own clock.
+- Every model reply and refusal carries the visitor's remaining questions; a direct FAQ answer spends none and carries no count. The widget shows them with a countdown to the reset, locks the input when none are left, and unlocks by the visitor's own clock.
 
 Acceptance:
 - [x] Each limit is refused at the right count with the right reset time (`ledger.db.test.ts`).
@@ -149,7 +150,7 @@ All four are server-side. With any missing the assistant shows the fallback.
 - `pnpm test:run`: prompt, policy, visitor, weekly figures, assistant and route tests, with the ledger and provider replaced where noted in each file.
 - `CHAT_TEST_DATABASE_URL=<local Postgres> pnpm test:run`: also runs `ledger.db.test.ts` against the migration's statements. CI runs it with a Postgres service.
 - `pnpm exec playwright test e2e/acceptance/about-chatbot.spec.ts e2e/acceptance/chat-limits.spec.ts`: the one-assistant flow and the limits, with the chat route replaced.
-- The repeatable [local evaluation playbook](../docs/playbooks/chat-evaluation.md) drafts cases from this profile and the project catalog, runs the approved model once per case through the real local route under a $0.20 run ceiling, and supports independent code checks, owner grading, and a fixed-rubric Claude judge with human approval for fixes. The first evaluation and judge calibration require separate authorization and are not yet measured.
+- The repeatable [local evaluation playbook](../docs/playbooks/chat-evaluation.md) drafts cases from this profile and the project catalog, runs the approved model once per case through the real local route under a $0.20 run ceiling, and supports independent code checks, owner grading, and a fixed-rubric Claude judge with human approval for fixes. Each run and each judge calibration requires separate authorization. On a 40-answer calibration sample the owner graded on 2026-12-07, the meaning-based judge agreed with his own calls on 30 (75%).
 - Not covered by the automated test suite: a real Groq call, real answer quality, and the migration on the live schema.
 
 ## Alternatives Considered

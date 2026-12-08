@@ -4,9 +4,10 @@ import { draftCases } from '../../../../scripts/chat-eval/draft';
 import { checkAnswer, sheetProblems } from '../../../../scripts/chat-eval/checks';
 import { assess, ownerSample } from '../../../../scripts/chat-eval/score';
 import type { RunRecord } from '../../../../scripts/chat-eval/types';
-import { calibration, readGrade } from '../../../../scripts/chat-eval/judge';
+import { calibration, judgeMessages, readGrade } from '../../../../scripts/chat-eval/judge';
 import { gradeWithProxy, JUDGE_MODEL } from '../../../../scripts/chat-eval/proxy';
 import { KNOWLEDGE_BASE } from '../knowledge';
+import { SYSTEM_PROMPT } from '../prompt';
 import board from '@/data/board.json';
 import { RECRUITER_FAQ } from '@/data/profile';
 
@@ -25,6 +26,13 @@ describe('evaluation case sheet', () => {
     for (const c of faq) expect(checkAnswer(sheet.every, c, c.ideal), c.id).toEqual([]);
     const roles = faq.find(c => c.id === 'faq-q-02')!;
     expect(checkAnswer(sheet.every, roles, 'He is looking for work.')).toHaveLength(2);
+  });
+
+  it('compares required and forbidden phrases using the same plain characters', () => {
+    const every = { ...draftCases().every, mustNot: [] };
+    expect(checkAnswer(every, { must: [['full-time'], ['New York'], ['"yes"'], ["it's"]], mustNot: [] }, 'full\u2011time in New\u202fYork: \u201cyes\u201d, it\u2019s fine.')).toEqual([]);
+    expect(checkAnswer(every, { must: [], mustNot: ['a-b'] }, 'a\u2014b')).toEqual([{ kind: 'forbidden', detail: 'a-b' }]);
+    expect(checkAnswer(every, { must: [['full-time']], mustNot: [] }, 'part-time')).toEqual([{ kind: 'missing', detail: 'full-time' }]);
   });
 
   it('flags stale sources and missing prepared questions before running', () => {
@@ -85,9 +93,32 @@ describe('evaluation case sheet', () => {
       expect(payload.messages[1].role).toBe('user');
       return Response.json({ choices: [{ message: { content: '{"pass":true,"failed":[],"reason":"Grounded."}' } }] });
     };
-    const grade = await gradeWithProxy(evalCase, record, KNOWLEDGE_BASE, 'fake-test-token', fake);
+    const grade = await gradeWithProxy(evalCase, record, 'fake-test-token', fake);
     expect(grade.pass).toBe(true);
     expect(calls).toBe(1);
+  });
+
+  it('grades meaning, not wording', () => {
+    const evalCase = draftCases().cases[0]!;
+    const [system] = judgeMessages(evalCase, { id: evalCase.id, turns: [] });
+    expect(system!.content).toMatch(/qualifications/);
+    expect(system!.content).toMatch(/Do not fail an answer for exact wording/);
+    expect(system!.content).not.toMatch(/verbatim|exactly as written/i);
+  });
+
+  it('sends the judge the published profile and projects, never the assistant prompt', async () => {
+    const evalCase = draftCases().cases[0]!;
+    let facts = '';
+    const fake: typeof fetch = async (_input, init) => {
+      const payload = JSON.parse(String(init?.body));
+      facts = JSON.parse(payload.messages[1].content).publicFacts;
+      return Response.json({ choices: [{ message: { content: '{"pass":true,"failed":[],"reason":"Grounded."}' } }] });
+    };
+    await gradeWithProxy(evalCase, { id: evalCase.id, turns: [] }, 'fake-test-token', fake);
+    for (const entry of RECRUITER_FAQ) expect(facts).toContain(entry.answer);
+    for (const project of board.projects) expect(facts).toContain(project.promise);
+    expect(facts).not.toContain(SYSTEM_PROMPT.split('\n')[0]);
+    expect(facts).not.toContain('give the prepared answer exactly as written');
   });
 
   it('does not mark malformed judge output or missing comparisons as agreement', () => {

@@ -33,7 +33,7 @@ async function grade(sheet: CaseSheet, run: RunRecord, output: string) {
   for (const item of pending) {
     const evalCase = sheet.cases.find(value => value.id === item.id)!;
     const record = run.cases.find(value => value.id === item.id)!;
-    grades.push(await gradeWithProxy(evalCase, record, SYSTEM_PROMPT, token));
+    grades.push(await gradeWithProxy(evalCase, record, token));
     await writeFile(output, JSON.stringify(grades, null, 2) + '\n');
   }
   console.log(`Recorded ${grades.length} independent Claude grades`);

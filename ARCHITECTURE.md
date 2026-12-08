@@ -185,7 +185,8 @@ Visitor's question
   → ChatWidget (mounted once in the root layout; the About page opens the same one)
     → /api/chat
       → src/lib/chat/assistant.ts, the only place a model client is created
-        1. identify the visitor (signed cookie)
+        1. identify the visitor (signed cookie); an approved FAQ question is answered
+           word for word here, with no model call (spec 008, CHAT-1)
         2. admit the call in the Postgres ledger: weekly cap and visitor allowances
         3. call Groq once, with the prompt built from profile.ts and board.json
         4. settle what the call cost

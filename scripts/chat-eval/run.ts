@@ -1,4 +1,6 @@
 import type { ChatTurn } from '@/types/chat';
+import { approvedFaqAnswer } from '@/lib/chat/knowledge';
+import { plainCharacters } from '@/lib/chat/plain-characters';
 import { worstCaseMicroUsd } from '@/lib/chat/policy';
 
 import type { Asked } from './ask';
@@ -43,13 +45,19 @@ async function askOnce(settings: RunSettings, question: string, history: ChatTur
   }
 }
 
+/** An approved FAQ question answered word for word by the route, which makes no model call. */
+function answeredDirectly(question: string, asked: Asked): boolean {
+  const approved = approvedFaqAnswer(question);
+  return approved !== null && !asked.error && asked.answer === plainCharacters(approved);
+}
+
 /** Keep a late settlement's credit out of this run's allowance. */
-async function recordSpend(calls: LedgerCall[], budget: RunBudget, settings: RunSettings, asked: Asked): Promise<RunEnd> {
+async function recordSpend(question: string, calls: LedgerCall[], budget: RunBudget, settings: RunSettings, asked: Asked): Promise<RunEnd> {
   budget.spent += calls.reduce((sum, item) => sum + item.microUsd, 0);
   const ledgerIncrease = (await settings.ledger.totalMicroUsd()) - budget.before;
   const invalid = calls.length > 1 || calls.some(call => call.model !== EVAL_MODEL)
     || !Number.isSafeInteger(budget.spent) || ledgerIncrease > budget.spent
-    || budget.spent > settings.limitMicroUsd || (!calls.length && !asked.error);
+    || budget.spent > settings.limitMicroUsd || (!calls.length && !asked.error && !answeredDirectly(question, asked));
   if (invalid) return 'ledger_error';
   return asked.error ? 'assistant_unavailable' : 'finished';
 }
@@ -76,7 +84,7 @@ async function runCase(evalCase: EvalCase, budget: RunBudget, settings: RunSetti
     const call = calls.length === 1 ? calls[0] : undefined;
     budget.model = call?.model ?? budget.model;
     record.turns.push(turnRecord(question, asked, call));
-    const ended = await recordSpend(calls, budget, settings, asked);
+    const ended = await recordSpend(question, calls, budget, settings, asked);
     if (ended !== 'finished') return { record, ended };
     history.push({ role: 'user', content: question }, { role: 'assistant', content: asked.answer });
   }
