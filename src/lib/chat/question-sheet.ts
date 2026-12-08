@@ -133,7 +133,8 @@ function steadiness(weeks: readonly WeeklySummary[], last: WeeklySummary): strin
     const values = present(weeks.slice(-SPREAD_MONTH_WEEKS).map(read));
     return values.length >= 2 ? [`${short} ±${Math.round(mean(values))}`] : [];
   });
-  if (month.length) lines.push(`Averaged over the last ${SPREAD_MONTH_WEEKS} weeks: ${month.join(', ')}.`);
+  const span = Math.min(SPREAD_MONTH_WEEKS, weeks.length);
+  if (month.length) lines.push(`Averaged over the last ${span} weeks: ${month.join(', ')}.`);
   return lines;
 }
 
@@ -153,11 +154,11 @@ export function renderTraining(weeks: readonly WeeklySummary[], now: Date): stri
   const full = weeks.filter(week => !week.inProgress);
   const last = full.at(-1);
   if (!last || (last.trainingDays === null && last.averageStrain === null && last.averageRecovery === null && !last.sports.length)) return null;
-  const trained = last.trainingDays === null ? 'training days were not recorded' : `he trained ${plural(last.trainingDays, 'day')}`;
+  const trained = last.trainingDays === null ? 'training days were not recorded; ' : `he trained ${plural(last.trainingDays, 'day')}: `;
   const strain = last.averageStrain === null ? 'not recorded' : `${plain(last.averageStrain)} out of 21`;
   const recovery = last.averageRecovery === null ? 'not recorded' : `${plain(last.averageRecovery)}%`;
   return [
-    `Last full week (${day(last.weekStart)} to ${day(addDays(last.weekStart, 6))}) ${trained}: ${sportsLine(last)}.`,
+    `Last full week (${day(last.weekStart)} to ${day(addDays(last.weekStart, 6))}) ${trained}${sportsLine(last)}.`,
     `Average strain was ${strain} and average recovery ${recovery}.`,
     ...trainingPattern(full, last),
     ...trainingShowUp(full),

@@ -129,7 +129,7 @@ describe('the training answer', () => {
 
   it('never shows an unrecorded value as zero', () => {
     const text = renderTraining(synthetic({ trainingDays: null, averageStrain: null, sports: [] }), NOW)!;
-    expect(text).toContain('training days were not recorded: no sessions recorded.');
+    expect(text).toContain('training days were not recorded; no sessions recorded.');
     expect(text).toContain('Average strain was not recorded and average recovery 60%.');
     expect(text).not.toMatch(/\b0 (days|sessions)\b/);
   });
@@ -168,6 +168,10 @@ describe('the habits answer', () => {
     const text = renderHabits(synthetic({ wakeSpreadMinutes: null }), NOW)!;
     expect(text).not.toContain('wake time ±');
     expect(text).toContain('workout start ±30 min, bedtime ±25 min');
+  });
+
+  it('names the weeks it really averaged when fewer than four exist', () => {
+    expect(renderHabits(synthetic().slice(0, 3), NOW)).toContain('Averaged over the last 3 weeks');
   });
 
   it('gives null when nothing about the last full week was recorded', () => {
