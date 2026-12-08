@@ -1,6 +1,6 @@
 import board from '@/data/board.json';
 import {
-  APPROVED_DETAILS, EDUCATION, EXPERIENCE_OVERVIEW, FITNESS, HOW_HE_WORKS, JOBS, JOB_TARGET,
+  APPROVED_DETAILS, EDUCATION, EXPERIENCE_OVERVIEW, FITNESS, HOW_HE_WORKS, JOBS, OUTSIDE_WORK, JOB_TARGET,
   LANGUAGES, PROFILE_IDENTITY, RECRUITER_FAQ, SELF_DIRECTED_WORK, SKILL_FOCUS, SKILLS, SKILLS_NOTE,
 } from '@/data/profile';
 import { plainCharacters } from './plain-characters';
@@ -61,6 +61,7 @@ export const KNOWLEDGE_BASE = [
   background,
   skills,
   ['# How he works', bullets(HOW_HE_WORKS)].join('\n'),
+  ['# Outside of work', bullets(OUTSIDE_WORK)].join('\n'),
   ['# Fitness data', bullets(FITNESS)].join('\n'),
   faq,
   ['# Projects', ...board.projects.map(projectNote)].join('\n\n'),

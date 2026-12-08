@@ -20,7 +20,7 @@ export const JOB_TARGET = [
   "Availability: immediately, full time (40 hours per week), on site in New York City or remote in the US."
 ] as const;
 
-export const EXPERIENCE_OVERVIEW = "Experience: about 2.5 years of employment (Torre.ai May 2020 to Feb 2021, CPS Technology Jul 2021 to Apr 2023) plus 3 years of independent projects (Sep 2023 to now).";
+export const EXPERIENCE_OVERVIEW = "Experience: about 2.5 years of employment (Torre.ai May 2020 to Feb 2021, CPS Technology Jul 2021 to Apr 2023) plus 3 years of independent projects (Sep 2023 to now). The independent projects are self-directed and built with AI coding agents. They are not counted as employment, and the two periods are never added into one total.";
 
 export const SKILL_FOCUS = "The three skills he leads with: AI Evaluation, Workflow Mapping, API Integration.";
 
@@ -92,6 +92,12 @@ export const HOW_HE_WORKS = [
   "In AI product operations: he builds the automation behind AI workflows, monitors their failures, and keeps clear handoffs and human approval steps."
 ] as const;
 
+export const OUTSIDE_WORK = [
+  "He loves playing sports, mainly running, boxing and lifting.",
+  "He does charity work.",
+  "He volunteers at his church."
+] as const;
+
 export const FITNESS = [
   "He tracks recovery, sleep and strain with WHOOP and his runs with Strava.",
   "His fitness dashboard combines the two to show whether to train hard or recover today.",
@@ -125,14 +131,14 @@ export const RECRUITER_FAQ = [
   { id: "Q-04", asker: "Recruiter", question: "Is he open to internships?", answer: "Paid internships only, and he ranks them below full-time roles." },
   { id: "Q-05", asker: "Recruiter", question: "Where is he based, and is he open to remote work?", answer: "New York, NY. He is open to on-site or hybrid roles in New York City and to remote roles in the US." },
   { id: "Q-06", asker: "Recruiter", question: "Does he need visa sponsorship?", answer: "No. He is authorized to work in the United States and needs no sponsorship." },
-  { id: "Q-07", asker: "Recruiter", question: "How much experience does he have?", answer: "About 2.5 years of employment at Torre.ai and CPS Technology, plus 3 years of independent AI projects since Sep 2023. The two are counted separately." },
+  { id: "Q-07", asker: "Recruiter", question: "How much experience does he have?", answer: "About 2.5 years of employment: Torre.ai (Data Research Analyst, May 2020 to Feb 2021) and CPS Technology (Co-Founder, Jul 2021 to Apr 2023). Separately, 3 years of independent AI projects since Sep 2023, built with AI coding agents. The two are never added into one total." },
   { id: "Q-08", asker: "Recruiter", question: "Has he worked in AI at a company?", answer: "His AI work is in independent projects since Sep 2023, built with AI coding agents. His jobs were at Torre.ai and CPS Technology." },
   { id: "Q-09", asker: "Recruiter", question: "What is he strongest at?", answer: "AI evaluation, workflow mapping and API integration. He designs tests for AI workflows, measures their quality, and puts human review in the loop." },
   { id: "Q-10", asker: "Recruiter", question: "What are his technical skills?", answer: "- AI: LLM evaluation, AI agents, prompt engineering, LangGraph, Langfuse, MCP, OpenAI API, Claude, Gemini, Hugging Face\n- Build: Python, SQL, API integration, Rust, TypeScript and JavaScript with AI coding agents (Claude Code, Codex, Cursor)\n- Data: Excel, Google Sheets, Tableau, Power BI, Looker Studio, pandas, Postgres, BigQuery, dbt, Airflow\n- Cloud: AWS (S3, Lambda, Kinesis), Google Cloud Run, Vercel, Docker, Git" },
-  { id: "Q-11", asker: "Recruiter", question: "Does he write the code himself?", answer: "He writes Python and SQL himself. His larger builds (Invoz, Syncloom and Elucy) were built with AI coding agents that he directs and reviews, from his own vision and specs." },
-  { id: "Q-12", asker: "Recruiter", question: "Does he know Rust?", answer: "His Rust projects (Invoz's backend, Syncloom and Elucy) were built with AI coding agents that he directs and reviews. He does not say he writes Rust by hand." },
-  { id: "Q-13", asker: "Recruiter", question: "How does he test an AI workflow?", answer: "He sets the pass rule before the results come in and tests on data the AI has never seen. He scores the output with rubrics and LLM judges before human review, and reports what fails." },
-  { id: "Q-14", asker: "Recruiter", question: "How does he handle human review of AI?", answer: "In Syncloom, nothing posts until the exact version is approved, and every edit is saved. The first version scored posts with LLM judges and rubrics before his review." },
+  { id: "Q-11", asker: "Recruiter", question: "Does he write the code himself?", answer: "He writes Python and SQL himself, and he understands the code behind his larger builds. Invoz, Syncloom and Elucy were built with AI coding agents that he directs and reviews, from his own vision and specs." },
+  { id: "Q-12", asker: "Recruiter", question: "Does he know Rust?", answer: "Yes, he understands Rust, but he does not write it by hand. His Rust projects (Invoz's backend, Syncloom and Elucy) were built with AI coding agents that he directs and reviews, from his own vision and specs." },
+  { id: "Q-13", asker: "Recruiter", question: "How does he test an AI workflow?", answer: "He sets the pass rule before the results come in and tests on data the AI has never seen. He scores the output with rubrics and LLM judges, adds human review where it is needed, and reports what fails." },
+  { id: "Q-14", asker: "Recruiter", question: "How does he handle human review of AI?", answer: "He adds human review where it is needed. Syncloom always waits for him before posting: nothing posts until he approves the exact version, and any edit needs a new approval. Every draft, edit and approval is saved in a log. Syncloom is building LLM judges and rubrics that score each draft before his review." },
   { id: "Q-15", asker: "Recruiter", question: "What did he build?", answer: "- [Invoz](/projects/invoz-ai): helps people be understood at work\n- [Syncloom](/projects/syncloom): one written idea becomes posts you approve before anything is published\n- [Pilaster](/projects/pilaster): remembers the exact recipe behind every AI image or video\n- [Personal Fitness Analytics System](/projects/fitness-dashboard): shows whether to train hard or recover today\n- [Job Tracker](/projects/job-tracker): helps a job seeker find the roles that fit\n- [Elucy](/projects/elucy): a private space to understand any topic and log decisions" },
   { id: "Q-16", asker: "Recruiter", question: "Has he worked with clients, or done consulting?", answer: "He worked customer-facing with small family-run businesses, helping them adopt AI tools and organize their customer data. No further detail is published here." },
   { id: "Q-17", asker: "Recruiter", question: "What is his education?", answer: "MS in Business Analytics from Baruch College (Zicklin), GPA 3.5/4.0, conferred June 2026. BS in Petroleum Engineering from Universidad Industrial de Santander." },

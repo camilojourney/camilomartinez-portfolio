@@ -60,7 +60,14 @@ describe('what the assistant is told about the owner', () => {
 
   it('never counts the self-directed projects as a job', () => {
     expect(KNOWLEDGE_BASE).toContain('self-directed');
-    expect(KNOWLEDGE_BASE).toContain('The two are counted separately.');
+    expect(KNOWLEDGE_BASE).toContain('the two periods are never added into one total');
+  });
+
+  it('describes Syncloom in the present tense with no "first version", and carries his life outside work', () => {
+    expect(KNOWLEDGE_BASE).not.toMatch(/first version/i);
+    expect(KNOWLEDGE_BASE).toContain('Syncloom always waits for him before posting');
+    expect(KNOWLEDGE_BASE).toContain('Syncloom is building LLM judges and rubrics');
+    expect(KNOWLEDGE_BASE).toContain('He volunteers at his church.');
   });
 });
 
