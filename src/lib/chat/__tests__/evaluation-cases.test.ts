@@ -28,6 +28,12 @@ describe('evaluation case sheet', () => {
     expect(checkAnswer(sheet.every, roles, 'He is looking for work.')).toHaveLength(2);
   });
 
+  it('carries the Job Tracker classify-then-rank split and forbids the blended wording', () => {
+    const job = draftCases().cases.find(c => c.id === 'project-job-tracker')!;
+    expect(job.ideal).toContain('an AI model classifies each listing, then fixed rules score and rank them');
+    expect(checkAnswer(draftCases().every, job, 'It ranks roles using rule-based LLM scoring. /projects/job-tracker')).toEqual([{ kind: 'forbidden', detail: 'rule-based LLM' }]);
+  });
+
   it('compares required and forbidden phrases using the same plain characters', () => {
     const every = { ...draftCases().every, mustNot: [] };
     expect(checkAnswer(every, { must: [['full-time'], ['New York'], ['"yes"'], ["it's"]], mustNot: [] }, 'full\u2011time in New\u202fYork: \u201cyes\u201d, it\u2019s fine.')).toEqual([]);

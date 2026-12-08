@@ -20,7 +20,7 @@ export const JOB_TARGET = [
   "Availability: immediately, full time (40 hours per week), on site in New York City or remote in the US."
 ] as const;
 
-export const EXPERIENCE_OVERVIEW = "Experience: about 2.5 years of employment (Torre.ai May 2020 to Feb 2021, CPS Technology Jul 2021 to Apr 2023) plus 3 years of independent projects (Sep 2023 to now).";
+export const EXPERIENCE_OVERVIEW = "Experience: about 2.5 years of employment (Torre.ai May 2020 to Feb 2021, CPS Technology Jul 2021 to Apr 2023) plus 3 years of independent projects (Sep 2023 to now). The independent projects are self-directed and built with AI coding agents. They are not counted as employment, and the two periods are never added into one total.";
 
 export const SKILL_FOCUS = "The three skills he leads with: AI Evaluation, Workflow Mapping, API Integration.";
 
@@ -92,6 +92,12 @@ export const HOW_HE_WORKS = [
   "In AI product operations: he builds the automation behind AI workflows, monitors their failures, and keeps clear handoffs and human approval steps."
 ] as const;
 
+export const OUTSIDE_WORK = [
+  "He loves playing sports, mainly running, boxing and lifting.",
+  "He does charity work.",
+  "He volunteers at his church."
+] as const;
+
 export const FITNESS = [
   "He tracks recovery, sleep and strain with WHOOP and his runs with Strava.",
   "His fitness dashboard combines the two to show whether to train hard or recover today.",
@@ -125,14 +131,14 @@ export const RECRUITER_FAQ = [
   { id: "Q-04", asker: "Recruiter", question: "Is he open to internships?", answer: "Paid internships only, and he ranks them below full-time roles." },
   { id: "Q-05", asker: "Recruiter", question: "Where is he based, and is he open to remote work?", answer: "New York, NY. He is open to on-site or hybrid roles in New York City and to remote roles in the US." },
   { id: "Q-06", asker: "Recruiter", question: "Does he need visa sponsorship?", answer: "No. He is authorized to work in the United States and needs no sponsorship." },
-  { id: "Q-07", asker: "Recruiter", question: "How much experience does he have?", answer: "About 2.5 years of employment at Torre.ai and CPS Technology, plus 3 years of independent AI projects since Sep 2023. The two are counted separately." },
+  { id: "Q-07", asker: "Recruiter", question: "How much experience does he have?", answer: "About 2.5 years of employment: Torre.ai (Data Research Analyst, May 2020 to Feb 2021) and CPS Technology (Co-Founder, Jul 2021 to Apr 2023). Separately, 3 years of independent AI projects since Sep 2023, built with AI coding agents. The two are never added into one total." },
   { id: "Q-08", asker: "Recruiter", question: "Has he worked in AI at a company?", answer: "His AI work is in independent projects since Sep 2023, built with AI coding agents. His jobs were at Torre.ai and CPS Technology." },
   { id: "Q-09", asker: "Recruiter", question: "What is he strongest at?", answer: "AI evaluation, workflow mapping and API integration. He designs tests for AI workflows, measures their quality, and puts human review in the loop." },
   { id: "Q-10", asker: "Recruiter", question: "What are his technical skills?", answer: "- AI: LLM evaluation, AI agents, prompt engineering, LangGraph, Langfuse, MCP, OpenAI API, Claude, Gemini, Hugging Face\n- Build: Python, SQL, API integration, Rust, TypeScript and JavaScript with AI coding agents (Claude Code, Codex, Cursor)\n- Data: Excel, Google Sheets, Tableau, Power BI, Looker Studio, pandas, Postgres, BigQuery, dbt, Airflow\n- Cloud: AWS (S3, Lambda, Kinesis), Google Cloud Run, Vercel, Docker, Git" },
-  { id: "Q-11", asker: "Recruiter", question: "Does he write the code himself?", answer: "He writes Python and SQL himself. His larger builds (Invoz, Syncloom and Elucy) were built with AI coding agents that he directs and reviews, from his own vision and specs." },
-  { id: "Q-12", asker: "Recruiter", question: "Does he know Rust?", answer: "His Rust projects (Invoz's backend, Syncloom and Elucy) were built with AI coding agents that he directs and reviews. He does not say he writes Rust by hand." },
-  { id: "Q-13", asker: "Recruiter", question: "How does he test an AI workflow?", answer: "He sets the pass rule before the results come in and tests on data the AI has never seen. He scores the output with rubrics and LLM judges before human review, and reports what fails." },
-  { id: "Q-14", asker: "Recruiter", question: "How does he handle human review of AI?", answer: "In Syncloom, nothing posts until the exact version is approved, and every edit is saved. The first version scored posts with LLM judges and rubrics before his review." },
+  { id: "Q-11", asker: "Recruiter", question: "Does he write the code himself?", answer: "He writes Python and SQL himself, and he understands the code behind his larger builds. Invoz, Syncloom and Elucy were built with AI coding agents that he directs and reviews, from his own vision and specs." },
+  { id: "Q-12", asker: "Recruiter", question: "Does he know Rust?", answer: "Yes, he understands Rust, but he does not write it by hand. His Rust projects (Invoz's backend, Syncloom and Elucy) were built with AI coding agents that he directs and reviews, from his own vision and specs." },
+  { id: "Q-13", asker: "Recruiter", question: "How does he test an AI workflow?", answer: "He sets the pass rule before the results come in and tests on data the AI has never seen. He scores the output with rubrics and LLM judges, adds human review where it is needed, and reports what fails." },
+  { id: "Q-14", asker: "Recruiter", question: "How does he handle human review of AI?", answer: "He adds human review where it is needed. Syncloom always waits for him before posting: nothing posts until he approves the exact version, and any edit needs a new approval. Every draft, edit and approval is saved in a log. Syncloom is building LLM judges and rubrics that score each draft before his review." },
   { id: "Q-15", asker: "Recruiter", question: "What did he build?", answer: "- [Invoz](/projects/invoz-ai): helps people be understood at work\n- [Syncloom](/projects/syncloom): one written idea becomes posts you approve before anything is published\n- [Pilaster](/projects/pilaster): remembers the exact recipe behind every AI image or video\n- [Personal Fitness Analytics System](/projects/fitness-dashboard): shows whether to train hard or recover today\n- [Job Tracker](/projects/job-tracker): helps a job seeker find the roles that fit\n- [Elucy](/projects/elucy): a private space to understand any topic and log decisions" },
   { id: "Q-16", asker: "Recruiter", question: "Has he worked with clients, or done consulting?", answer: "He worked customer-facing with small family-run businesses, helping them adopt AI tools and organize their customer data. No further detail is published here." },
   { id: "Q-17", asker: "Recruiter", question: "What is his education?", answer: "MS in Business Analytics from Baruch College (Zicklin), GPA 3.5/4.0, conferred June 2026. BS in Petroleum Engineering from Universidad Industrial de Santander." },
@@ -142,12 +148,55 @@ export const RECRUITER_FAQ = [
   { id: "Q-21", asker: "Recruiter", question: "What salary is he looking for?", answer: `That is not published here. Ask him at ${emailLink}.` },
   { id: "Q-22", asker: "Recruiter", question: "How can I reach him?", answer: `Email him at ${emailLink}, or find him on ${linkedInLink}.` },
   { id: "Q-23", asker: "Visitor", question: "What can this assistant answer?", answer: "Questions about Camilo's work, projects and availability, from his published profile and project pages. It cannot browse or look anything up." },
-  { id: "Q-24", asker: "Visitor", question: "How has his training been lately?", answer: "When he has turned weekly figures on, it gives the week's training days, sessions by sport and average strain and recovery, then links the Fitness Dashboard. Otherwise it gives no numbers and links the dashboard." },
+  { id: "Q-24", asker: "Visitor", question: "How has his training been lately?", answer: "I do not have his weekly figures to show here. His training is on the [Fitness Dashboard](/apps/fitness-dashboard) and his habits are on the [Accountability Partner](/apps/accountability-partner)." },
   { id: "Q-25", asker: "Visitor", question: "Anything private or off the subject (his age, his address, his HRV, a joke)", answer: `That is not published here. Reach him at ${emailLink}.` },
   { id: "Q-26", asker: "Visitor", question: "Where can I try Invoz?", answer: "Invoz is at [invoz.io](https://invoz.io). Its page here is [Invoz](/projects/invoz-ai)." },
   { id: "Q-27", asker: "Visitor", question: "Can I see the code?", answer: "Which project? Syncloom's code is public at [github.com/camilojourney/syncloom](https://github.com/camilojourney/syncloom)." },
   { id: "Q-28", asker: "Visitor", question: "Send me a link to his projects.", answer: "All of them are at [Projects](/projects). Tell me which one and I will give you its page, its live site or its code." },
+  { id: "Q-29", asker: "Visitor", question: "How consistent are his habits?", answer: "I do not have his weekly figures to show here. His training is on the [Fitness Dashboard](/apps/fitness-dashboard) and his habits are on the [Accountability Partner](/apps/accountability-partner)." },
 ] as const;
+
+/**
+ * The question sheet: other ways of asking an FAQ question that the owner approved, each answered
+ * as that entry. The chat matches them exactly, after the same clean-up as the question itself, so
+ * only wording he approved can ever be answered directly. A phrasing two entries claim fails a test.
+ */
+export const FAQ_ALSO_ASKED: Readonly<Record<string, readonly string[]>> = {
+  "Q-01": ["Is he available?", "When can he start?", "Are you available?", "When can you start?"],
+  "Q-02": ["What roles are you open to?", "What roles are you looking for?", "What kind of roles is he open to?", "What jobs is he looking for?"],
+  "Q-03": ["What level are you?", "What seniority is he?", "Is he junior or senior?"],
+  "Q-04": ["Are you open to internships?", "Would he consider an internship?"],
+  "Q-05": ["Where is he based?", "Where are you based?", "Is he open to remote work?", "Where does he live?"],
+  "Q-06": ["Does he need sponsorship?", "Does he need a visa?", "Is he authorized to work in the US?", "Do you need visa sponsorship?"],
+  "Q-07": ["How many years of experience does he have?", "How much experience do you have?", "How long has he worked?"],
+  "Q-08": ["Has he done AI work professionally?", "Does he have professional AI experience?"],
+  "Q-09": ["What are his strengths?", "What are you strongest at?", "What is he best at?"],
+  "Q-10": ["What are your technical skills?", "What technical skills does he have?", "What tools and languages does he use?"],
+  "Q-11": ["Do you write the code yourself?", "Does he code himself?", "Does he write his own code?"],
+  "Q-12": ["Do you know Rust?", "Is he familiar with Rust?"],
+  "Q-13": ["How do you test an AI workflow?", "How does he evaluate an AI workflow?", "How do you evaluate an AI workflow?"],
+  "Q-14": ["How do you handle human review of AI?", "How does he handle human review?"],
+  "Q-15": ["What did you build?", "What has he built?", "What projects has he built?", "What are his projects?"],
+  "Q-16": ["Has he worked with clients?", "Does he have consulting experience?", "Have you worked with clients?"],
+  "Q-17": ["What did he study?", "What is your education?", "Where did he go to school?", "What degrees does he have?"],
+  "Q-18": ["What did you do before AI?", "What was his career before AI?"],
+  "Q-19": ["What kind of company are you looking for?", "What type of company is he looking for?"],
+  "Q-20": ["What languages do you speak?", "Which languages does he speak?", "Does he speak Spanish?"],
+  "Q-21": ["What are his salary expectations?", "What salary are you looking for?", "What is his salary expectation?"],
+  "Q-22": ["How can I contact him?", "How do I reach you?", "How can I contact you?", "What is his email?"],
+  "Q-23": ["What can you answer?", "What can I ask you?", "What can you help with?"],
+  "Q-24": ["How has your training been lately?", "How has he been training lately?", "How is his training going?", "How consistent is his training?"],
+  "Q-26": ["Where can I use Invoz?", "Where is Invoz?", "Is there a link to Invoz?"],
+  "Q-27": ["Can I see his code?", "Is the code public?"],
+  "Q-28": ["Send me a link to your projects.", "Where are his projects?", "Link to his projects"],
+  "Q-29": ["What are his habits?", "How are his habits lately?"],
+};
+
+/** Entries whose answer depends on what was said earlier. They are answered directly only as the first message. */
+export const CONTEXT_DEPENDENT_FAQ: readonly string[] = ["Q-27"];
+
+/** The buttons the widget offers a first-time visitor. Each is also an approved phrasing on the sheet. */
+export const CHAT_SUGGESTIONS = ["How do you test an AI workflow?", "What did you build?", "What roles are you open to?"] as const;
 
 /** A short, factual fallback for the visitor when the model is unavailable. */
 export const RECRUITER_FACTS = {

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import board from '@/data/board.json';
 import { APPROVED_DETAILS, EDUCATION, EXPERIENCE_OVERVIEW, FITNESS, HOW_HE_WORKS, JOBS, JOB_TARGET, PROFILE_IDENTITY, PROFILE_RULES, RECRUITER_FACTS, RECRUITER_FAQ, SELF_DIRECTED_WORK, SKILL_FOCUS, SKILLS } from '@/data/profile';
 import { EMAIL, IDENTITY, OPEN_TO } from '@/lib/site';
-import { KNOWLEDGE_BASE, approvedFaqAnswer, normalizeQuestion } from '../knowledge';
+import { KNOWLEDGE_BASE, normalizeQuestion } from '../knowledge';
+import { approvedFaqAnswer } from '../question-sheet';
 import { SYSTEM_PROMPT, buildMessages } from '../prompt';
 
 describe('what the assistant is told about the owner', () => {
@@ -48,19 +49,26 @@ describe('what the assistant is told about the owner', () => {
     }
   });
 
-  it('includes the final owner-approved Job Tracker profile and all 28 normal questions', () => {
+  it('includes the final owner-approved Job Tracker profile and all 29 normal questions', () => {
     expect(KNOWLEDGE_BASE).toContain('Full name: Juan Camilo Martinez. The site calls him Camilo Martinez.');
     expect(KNOWLEDGE_BASE).toContain('Work authorization: authorized to work in the United States; no sponsorship required.');
     expect(KNOWLEDGE_BASE).toContain('software factory and decision-making factory');
     expect(KNOWLEDGE_BASE).toContain('Conferred June 2026.');
-    expect(RECRUITER_FAQ).toHaveLength(28);
+    expect(RECRUITER_FAQ).toHaveLength(29);
     expect(RECRUITER_FAQ.find(item => item.question === 'Where can I try Invoz?')?.answer).toContain('[invoz.io](https://invoz.io)');
     expect(RECRUITER_FAQ.find(item => item.question === 'What did he build?')?.answer).toContain('[Invoz](/projects/invoz-ai)');
   });
 
   it('never counts the self-directed projects as a job', () => {
     expect(KNOWLEDGE_BASE).toContain('self-directed');
-    expect(KNOWLEDGE_BASE).toContain('The two are counted separately.');
+    expect(KNOWLEDGE_BASE).toContain('the two periods are never added into one total');
+  });
+
+  it('describes Syncloom in the present tense with no "first version", and carries his life outside work', () => {
+    expect(KNOWLEDGE_BASE).not.toMatch(/first version/i);
+    expect(KNOWLEDGE_BASE).toContain('Syncloom always waits for him before posting');
+    expect(KNOWLEDGE_BASE).toContain('Syncloom is building LLM judges and rubrics');
+    expect(KNOWLEDGE_BASE).toContain('He volunteers at his church.');
   });
 });
 
@@ -122,13 +130,14 @@ describe('the instructions the assistant is given', () => {
 });
 
 describe('which messages are approved FAQ questions', () => {
-  const modelAnswered = ['Q-24', 'Q-25'];
+  // Q-24 and Q-29 are answered from the weekly figures (question-sheet.test.ts); Q-25 goes to the model.
+  const notFixedText = ['Q-24', 'Q-25', 'Q-29'];
 
-  it.each(RECRUITER_FAQ.filter(entry => !modelAnswered.includes(entry.id)))('matches $id exactly as written', ({ question, answer }) => {
+  it.each(RECRUITER_FAQ.filter(entry => !notFixedText.includes(entry.id)))('matches $id exactly as written', ({ question, answer }) => {
     expect(approvedFaqAnswer(question)).toBe(answer);
   });
 
-  it.each(RECRUITER_FAQ.filter(entry => modelAnswered.includes(entry.id)))('leaves $id to the model', ({ question }) => {
+  it.each(RECRUITER_FAQ.filter(entry => notFixedText.includes(entry.id)))('gives $id no fixed text', ({ question }) => {
     expect(approvedFaqAnswer(question)).toBeNull();
   });
 
@@ -149,6 +158,7 @@ describe('which messages are approved FAQ questions', () => {
   it.each([
     'What level is he at?',
     'Is he senior?',
+    'What is his seniority level?',
     'What level is he? Also, what is his salary?',
     'Tell me about him',
     '',

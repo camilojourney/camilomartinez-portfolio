@@ -138,7 +138,7 @@
       "bullets": [
         "Built Syncloom in Rust with AI coding agents, turning one written idea into English or Spanish posts for review.",
         "Enforced approval rules so nothing posts until the exact version is approved, and saved every edit for future tuning.",
-        "Scored posts with LLM judges and rubrics before my review in the first version, and paused it after three failed runs."
+        "Syncloom is building LLM judges and rubrics that score each post before my review."
       ],
       "link": "github.com/camilojourney/syncloom",
       "repo": "https://github.com/camilojourney/syncloom",
@@ -160,7 +160,7 @@
             "Read, edit and preview every draft in a browser studio that runs on your own machine.",
             "Approve the exact version. Nothing posts until that version is approved, and every edit is saved.",
             "Publishing is its own explicit step after approval.",
-            "In the first version, LLM judges and rubrics scored posts before my review, and it paused after three failed runs."
+            "Syncloom is building LLM judges and rubrics that score each draft before my review."
           ],
           "list": true
         },
@@ -302,7 +302,7 @@
           "heading": "How it works",
           "items": [
             "Pulls open roles from company career systems (Greenhouse, Lever, Ashby) through their APIs.",
-            "Classifies each role with an LLM.",
+            "Job Tracker scores and ranks job listings: an AI model classifies each listing, then fixed rules score and rank them.",
             "Ranks roles with written rules, so the model cannot override the evidence.",
             "Shows the reason and the official link behind every recommendation. Each application and message stays in the person's hands.",
             "Finds the direct contact of a company's recruiter, or of other people worth reaching, through the Hunter API."

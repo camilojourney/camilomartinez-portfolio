@@ -1,6 +1,6 @@
 import board from '@/data/board.json';
 import {
-  APPROVED_DETAILS, EDUCATION, EXPERIENCE_OVERVIEW, FITNESS, HOW_HE_WORKS, JOBS, JOB_TARGET,
+  APPROVED_DETAILS, EDUCATION, EXPERIENCE_OVERVIEW, FITNESS, HOW_HE_WORKS, JOBS, OUTSIDE_WORK, JOB_TARGET,
   LANGUAGES, PROFILE_IDENTITY, RECRUITER_FAQ, SELF_DIRECTED_WORK, SKILL_FOCUS, SKILLS, SKILLS_NOTE,
 } from '@/data/profile';
 import { plainCharacters } from './plain-characters';
@@ -61,6 +61,7 @@ export const KNOWLEDGE_BASE = [
   background,
   skills,
   ['# How he works', bullets(HOW_HE_WORKS)].join('\n'),
+  ['# Outside of work', bullets(OUTSIDE_WORK)].join('\n'),
   ['# Fitness data', bullets(FITNESS)].join('\n'),
   faq,
   ['# Projects', ...board.projects.map(projectNote)].join('\n\n'),
@@ -74,19 +75,4 @@ export const KNOWLEDGE_BASE = [
  */
 export function normalizeQuestion(text: string): string {
   return plainCharacters(text).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.?!\u2026\s]+$/, '');
-}
-
-/**
- * FAQ entries the model answers instead: Q-24 depends on the weekly figures the owner may have
- * turned on, and Q-25 names a category of requests rather than a question anyone asks.
- */
-const MODEL_ANSWERED_FAQ: ReadonlySet<string> = new Set(['Q-24', 'Q-25']);
-
-const FAQ_BY_QUESTION = new Map(RECRUITER_FAQ
-  .filter(entry => !MODEL_ANSWERED_FAQ.has(entry.id))
-  .map(entry => [normalizeQuestion(entry.question), entry.answer]));
-
-/** The approved answer, word for word, when the message is exactly a directly answered FAQ question; otherwise null. */
-export function approvedFaqAnswer(message: string): string | null {
-  return FAQ_BY_QUESTION.get(normalizeQuestion(message)) ?? null;
 }

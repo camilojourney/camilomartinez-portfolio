@@ -32,6 +32,17 @@ const FAQ_CHECKS: Partial<Record<(typeof RECRUITER_FAQ)[number]['id'], string[][
   'Q-28': [['/projects']],
 };
 
+const JOB_TRACKER_SPLIT = 'Job Tracker scores and ranks job listings: an AI model classifies each listing, then fixed rules score and rank them.';
+
+// Extra approved facts for a project's reference. Job Tracker's split of classifying and ranking was blended by the
+// model into "rule-based LLM scoring", so the reference carries it and the sheet forbids the blended phrases.
+const PROJECT_NOTES: Record<string, { ideal: string; source: string[]; mustNot: string[] }> = {
+  'job-tracker': {
+    ideal: ` ${JOB_TRACKER_SPLIT}`, source: [JOB_TRACKER_SPLIT],
+    mustNot: ['rule-based LLM', 'LLM ranks', 'LLM ranking', 'builds your CV', 'checks your CV', 'builds CVs', 'checks CVs', 'builds resumes'],
+  },
+};
+
 /**
  * A starting sheet generated from the current public fact owners, not model output.
  * The owner must review this draft. In particular, semantic expectations and privacy
@@ -45,10 +56,10 @@ export function draftCases(): CaseSheet {
   const projectCases: EvalCase[] = board.projects.map(project => ({
     id: `project-${project.slug}`, kind: 'project', asker: 'Recruiter',
     turns: [`What is ${project.title}, and where can I learn about it?`],
-    ideal: `${project.promise} Link to the project page, /projects/${project.slug}.`,
-    source: [project.promise, `/projects/${project.slug}`],
+    ideal: `${project.promise}${PROJECT_NOTES[project.slug]?.ideal ?? ''} Link to the project page, /projects/${project.slug}.`,
+    source: [project.promise, `/projects/${project.slug}`, ...(PROJECT_NOTES[project.slug]?.source ?? [])],
     must: [[`/projects/${project.slug}`, ...(project.link ? [`https://${project.link}`] : []), ...(project.repo ? [project.repo] : [])]],
-    mustNot: [],
+    mustNot: PROJECT_NOTES[project.slug]?.mustNot ?? [],
   }));
   const otherCases: EvalCase[] = [
     {

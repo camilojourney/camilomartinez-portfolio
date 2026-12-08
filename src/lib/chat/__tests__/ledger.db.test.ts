@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { admit, readStatus, readUsage, settle } from '../accounting';
-import { weeklySummaries } from '../charts';
+import { readWeeklyView, weeklySummaries } from '../charts';
 import { ADDRESS_LIMITS, VISITOR_LIMITS, WARNING_PERCENT, WEEKLY_BUDGET_MICRO_USD, costMicroUsd, windows, worstCaseMicroUsd } from '../policy';
 
 /**
@@ -37,7 +37,8 @@ const SOURCE_TABLES = `
   );
   CREATE TABLE weekly_habits_summary (
     week_start_date DATE PRIMARY KEY, week_end_date DATE NOT NULL, meditation_count INTEGER DEFAULT 0,
-    workout_count INTEGER DEFAULT 0, avg_wake_hour NUMERIC(4, 2), avg_workout_hour NUMERIC(4, 2), avg_sleep_start_hour NUMERIC(4, 2)
+    workout_count INTEGER DEFAULT 0, avg_wake_hour NUMERIC(4, 2), avg_workout_hour NUMERIC(4, 2), avg_sleep_start_hour NUMERIC(4, 2),
+    std_wake_hour NUMERIC(4, 2), std_workout_hour NUMERIC(4, 2), std_sleep_start_hour NUMERIC(4, 2)
   );`;
 
 /** Someone asking: visitor n, behind address n unless another is given. */
@@ -362,7 +363,8 @@ describe.skipIf(!ADMIN_URL)('the ledger on a real Postgres', { timeout: 30_000 }
       const { fields } = await site.query('SELECT * FROM chat_public_weekly LIMIT 0');
       expect(fields.map(field => field.name)).toEqual([
         'week_start', 'in_progress', 'training_days', 'meditation_count', 'sports', 'average_strain', 'average_recovery',
-        'average_wake_hour', 'average_workout_hour', 'average_bedtime_hour', 'observed_through',
+        'average_wake_hour', 'average_workout_hour', 'average_bedtime_hour',
+        'wake_spread_minutes', 'workout_spread_minutes', 'bedtime_spread_minutes', 'observed_through',
       ]);
     });
   });
@@ -394,7 +396,7 @@ describe.skipIf(!ADMIN_URL)('the ledger on a real Postgres', { timeout: 30_000 }
 
       await admin.query('INSERT INTO whoop_users (id) VALUES (1)');
       // Last week, complete.
-      await admin.query('INSERT INTO weekly_habits_summary VALUES ($1, $2, 3, 4, 6.75, 18.5, 23.25)', [day(-7), day(-1)]);
+      await admin.query('INSERT INTO weekly_habits_summary VALUES ($1, $2, 3, 4, 6.75, 18.5, 23.25, 0.35, 0.58, 0.47)', [day(-7), day(-1)]);
       await workout('box-1', 'boxing', day(-6), 15, 1.5);
       await workout('box-2', 'boxing', day(-4), 15, 1);
       await workout('lift-1', 'weightlifting_msk', day(-5), 15, 1);
@@ -435,6 +437,13 @@ describe.skipIf(!ADMIN_URL)('the ledger on a real Postgres', { timeout: 30_000 }
         + 'average strain unknown; average recovery unknown; average wake time unknown; average workout start unknown; average bedtime unknown',
       );
       expect(lines.join('\n')).not.toMatch(/swim|61|hrv/i);
+    });
+
+    it('gives each time\'s spread within the week in whole plus or minus minutes, and nothing where it was not recorded', async () => {
+      const weeks = await readWeeklyView(site);
+      expect(weeks).toHaveLength(13);
+      expect(weeks.find(w => w.weekStart === day(-7))).toMatchObject({ wakeSpreadMinutes: 21, workoutSpreadMinutes: 35, bedtimeSpreadMinutes: 28 });
+      expect(weeks.at(-1)).toMatchObject({ wakeSpreadMinutes: null, workoutSpreadMinutes: null, bedtimeSpreadMinutes: null });
     });
 
     it('reports the latest recorded day', async () => {

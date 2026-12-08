@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RECRUITER_FAQ } from '@/data/profile';
+import { CHAT_SUGGESTIONS, RECRUITER_FAQ } from '@/data/profile';
 import type { Admission } from '../accounting';
 
 /**
@@ -32,16 +32,20 @@ vi.mock('../provider', async importOriginal => ({
     return { chat: { completions: { create: (...args: unknown[]) => (steps.push('call'), create(...args)) } } };
   },
 }));
-vi.mock('../charts', () => ({ weeklySummaries: vi.fn(async () => '') }));
+vi.mock('../charts', async importOriginal => ({
+  ...(await importOriginal<typeof import('../charts')>()),
+  weeklySummaries: vi.fn(async () => ''),
+  readWeeklyView: vi.fn(async () => []),
+}));
 
-import { weeklySummaries } from '../charts';
+import { readWeeklyView, weeklySummaries } from '../charts';
 import { askAssistant, assistantStatus } from '../assistant';
 import { GET } from '@/app/api/chat/route';
 import { STATUS_READ_LIMIT } from '../policy';
 
 const quota = { remainingDay: 9, remainingWeek: 29, dayReset: '2026-12-01T00:00:00.000Z', weekReset: '2026-12-07T00:00:00.000Z' };
 const admitted: Admission = { admitted: true, reservationId: 'reservation-1', quota };
-const turn = { message: 'What did you build?', history: [] };
+const turn = { message: 'Which project took the longest?', history: [] };
 const request = () => new Request('https://example.test/api/chat', { method: 'POST' });
 
 type Chunk = { choices: Array<{ delta?: { content?: string }; finish_reason?: string | null }>; usage?: unknown; x_groq?: unknown };
@@ -99,14 +103,39 @@ describe('when the assistant is not set up', () => {
 });
 
 describe('approved FAQ questions are answered without a model', () => {
-  const modelAnswered = ['Q-24', 'Q-25'];
+  const modelAnswered = ['Q-25'];
+  const weekly = ['Q-24', 'Q-29'];
 
-  it.each(RECRUITER_FAQ.filter(entry => !modelAnswered.includes(entry.id)))('returns $id word for word and touches neither ledger, charts nor model', async ({ question, answer }) => {
+  it.each(RECRUITER_FAQ.filter(entry => !modelAnswered.includes(entry.id) && !weekly.includes(entry.id)))('returns $id word for word and touches neither ledger, charts nor model', async ({ question, answer }) => {
     const reply = await askAssistant(request(), { message: question, history: [] });
     expect(reply).toEqual({ status: 'direct', cookie: expect.stringMatching(/^chat_visitor=/), text: answer });
     expect(steps).toEqual([]);
     expect(clients).toEqual([]);
     expect(weeklySummaries).not.toHaveBeenCalled();
+    expect(readWeeklyView).not.toHaveBeenCalled();
+  });
+
+  it.each(RECRUITER_FAQ.filter(entry => weekly.includes(entry.id)))('answers $id from the sheet with no figures, never touching ledger or model', async ({ question, answer }) => {
+    const reply = await askAssistant(request(), { message: question, history: [] });
+    expect(reply).toEqual({ status: 'direct', cookie: expect.stringMatching(/^chat_visitor=/), text: answer });
+    expect(steps).toEqual([]);
+    expect(clients).toEqual([]);
+  });
+
+  it('answers every chip directly', async () => {
+    for (const message of CHAT_SUGGESTIONS) {
+      expect((await askAssistant(request(), { message, history: [] })).status).toBe('direct');
+    }
+    expect(steps).toEqual([]);
+  });
+
+  it('sends a context-dependent question to the model once the conversation has begun', async () => {
+    create.mockResolvedValue(streamOf([word('Which project?'), END, usage(10, 1)]));
+    const history = [{ role: 'user' as const, content: 'Tell me about Invoz' }, { role: 'assistant' as const, content: 'Invoz helps people be understood at work.' }];
+    const reply = await askAssistant(request(), { message: 'Can I see the code?', history });
+    expect(reply.status).toBe('answering');
+    if (reply.status === 'answering') await reply.finished;
+    expect(steps).toEqual(['admit', 'call', 'settle']);
   });
 
   it.each(RECRUITER_FAQ.filter(entry => modelAnswered.includes(entry.id)))('sends $id through admission and the model', async ({ question }) => {
@@ -119,7 +148,7 @@ describe('approved FAQ questions are answered without a model', () => {
 
   it('sends a near-miss paraphrase through admission and the model', async () => {
     create.mockResolvedValue(streamOf([word('Entry level.'), END, usage(10, 1)]));
-    const reply = await askAssistant(request(), { message: 'What seniority is he?', history: [] });
+    const reply = await askAssistant(request(), { message: 'What is his seniority level?', history: [] });
     expect(reply.status).toBe('answering');
     if (reply.status === 'answering') await reply.finished;
     expect(steps).toEqual(['admit', 'call', 'settle']);
@@ -157,7 +186,7 @@ describe('admission comes before every call', () => {
     expect(body).toMatchObject({ model: 'openai/gpt-oss-20b', stream: true, stream_options: { include_usage: true }, max_completion_tokens: 500 });
     expect(Object.keys(body).sort()).toEqual(['max_completion_tokens', 'messages', 'model', 'reasoning_effort', 'stream', 'stream_options']);
     expect(options.signal).toBeInstanceOf(AbortSignal);
-    expect(body.messages.at(-1)).toEqual({ role: 'user', content: 'What did you build?' });
+    expect(body.messages.at(-1)).toEqual({ role: 'user', content: 'Which project took the longest?' });
   });
 
   it('does not call the model when the ledger refuses', async () => {

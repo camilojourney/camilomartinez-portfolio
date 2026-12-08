@@ -8,7 +8,7 @@ const row = {
   week_start: '2026-11-22', in_progress: false, training_days: 4, meditation_count: 3,
   sports: [{ sport: 'boxing', sessions: 2, hours: 2.5 }, { sport: 'running', sessions: 1, hours: 0.8 }],
   average_strain: '12.4', average_recovery: '63', average_wake_hour: '6.75', average_workout_hour: '18.50',
-  average_bedtime_hour: '23.25', observed_through: '2026-11-28',
+  average_bedtime_hour: '23.25', wake_spread_minutes: 21, workout_spread_minutes: '34', bedtime_spread_minutes: 28, observed_through: '2026-11-28',
 };
 
 /** A database that records what it was asked and answers every query with the same rows. */
@@ -53,7 +53,7 @@ describe('one week of approved figures', () => {
       weekStart: '2026-11-22', inProgress: false, trainingDays: 4, meditationCount: 3,
       sports: [{ sport: 'boxing', sessions: 2, hours: 2.5 }, { sport: 'running', sessions: 1, hours: 0.8 }],
       averageStrain: 12.4, averageRecovery: 63, averageWakeHour: 6.75, averageWorkoutHour: 18.5,
-      averageBedtimeHour: 23.25, observedThrough: '2026-11-28',
+      averageBedtimeHour: 23.25, wakeSpreadMinutes: 21, workoutSpreadMinutes: 34, bedtimeSpreadMinutes: 28, observedThrough: '2026-11-28',
     });
   });
 
