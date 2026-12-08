@@ -1,9 +1,9 @@
 import type { ChatLimitReason, ChatQuota, ChatTurn } from '@/types/chat';
 import { admit, chatDatabase, readStatus, settle, type ChatDatabase } from './accounting';
 import { weeklySummaries } from './charts';
-import { approvedFaqAnswer } from './knowledge';
 import { MAX_COMPLETION_TOKENS, STATUS_READ_LIMIT } from './policy';
 import { buildMessages } from './prompt';
+import { routeQuestion, sheetAnswer } from './question-sheet';
 import { chatProvider, createChatClient, type ChatProvider } from './provider';
 import { identifyVisitor, type Visitor } from './visitor';
 
@@ -21,7 +21,7 @@ export type AssistantReply =
   | { status: 'unavailable'; quota?: ChatQuota; cookie?: string }
   /** A limit was reached, so the model was not called. */
   | { status: 'limited'; reason: ChatLimitReason; resetAt: string; quota: ChatQuota; cookie: string }
-  /** The message was an approved FAQ question: its answer, word for word. No model was called and no budget was spent. */
+  /** The message was on the question sheet: the approved answer, or the weekly template. No model was called, the ledger was not touched and no budget was spent. */
   | { status: 'direct'; cookie: string; text: string }
   | {
     status: 'answering';
@@ -133,8 +133,8 @@ export async function askAssistant(
   const { cookie } = visitor;
 
   // Still behind setup, so a site with the assistant off stays off. Before admission: the ledger is not touched.
-  const direct = approvedFaqAnswer(turn.message);
-  if (direct !== null) return { status: 'direct', cookie, text: direct };
+  const sheet = routeQuestion(turn.message, turn.history);
+  if (sheet) return { status: 'direct', cookie, text: await sheetAnswer(database, sheet) };
 
   const admission = await admit(database, visitor, provider.model);
   if (!admission.admitted) return { status: 'limited', reason: admission.reason, resetAt: admission.resetAt, quota: admission.quota, cookie };

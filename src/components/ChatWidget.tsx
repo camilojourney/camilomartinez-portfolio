@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send, Loader2, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/profile';
+import { CHAT_SUGGESTIONS, CHAT_UNAVAILABLE_RECRUITER_FALLBACK } from '@/data/profile';
 import { readSse, renderChatContent } from '@/lib/chat/format';
 import { VISITOR_LIMITS } from '@/lib/chat/policy';
 import { blockedUntil, countdown, limitFrom, parseStatus, quotaFromHeader } from '@/lib/chat/quota';
@@ -28,11 +28,6 @@ const INITIAL_MESSAGE: Message = {
   content: 'I can answer questions about how I test AI workflows, the projects I built, my availability, or me personally.',
 };
 
-const SUGGESTED = [
-  'How do you test an AI workflow?',
-  'What did you build?',
-  'What roles are you open to?',
-];
 
 function conversationHistory(messages: Message[]): Message[] {
   const history: Message[] = [];
@@ -330,7 +325,7 @@ export default function ChatWidget() {
 
             {fresh && !waitUntil && (
               <div className="flex flex-col gap-1.5 pt-1">
-                {SUGGESTED.map((q) => (
+                {CHAT_SUGGESTIONS.map((q) => (
                   <button
                     key={q}
                     onClick={() => send(q)}

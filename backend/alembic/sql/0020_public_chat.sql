@@ -107,6 +107,11 @@ SELECT w.week_start,
        h.avg_wake_hour AS average_wake_hour,
        h.avg_workout_hour AS average_workout_hour,
        h.avg_sleep_start_hour AS average_bedtime_hour,
+       -- How far each time moved within the week, in plus or minus minutes: the figures the public
+       -- Accountability Partner page already shows.
+       round(h.std_wake_hour * 60)::int AS wake_spread_minutes,
+       round(h.std_workout_hour * 60)::int AS workout_spread_minutes,
+       round(h.std_sleep_start_hour * 60)::int AS bedtime_spread_minutes,
        GREATEST(s.last_day, r.last_day) AS observed_through
 FROM weeks w
 LEFT JOIN weekly_habits_summary h ON h.week_start_date = w.week_start

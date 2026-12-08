@@ -3,7 +3,7 @@
 **Status:** implementing
 **Depends on:** backend migration 0020_public_chat, which is written and tested but not applied to the live database
 **Created:** 2026-11-30
-**Updated:** 2026-12-07
+**Updated:** 2026-12-08
 
 Replaces the public assistant planned in Spec 007. It does not change data ingestion or the private analytics backend.
 
@@ -42,15 +42,17 @@ ChatWidget (every page)  ->  /api/chat  ->  src/lib/chat/assistant.ts
 
 Two files, read when the server starts:
 
-- `src/data/profile.ts`: the owner-approved Job Tracker profile (blocks 1 to 12), approved public contact and work-authorization fields, education, jobs, self-directed work, skills, how he works, and 28 normal recruiter and visitor questions with their answers. The owner's final choices determine which profile-specific instructions remain; the general factual and privacy boundaries still hold.
+- `src/data/profile.ts`: the owner-approved Job Tracker profile (blocks 1 to 12), approved public contact and work-authorization fields, education, jobs, self-directed work, skills, how he works, and 29 normal recruiter and visitor questions with their answers, plus the other ways of asking them that he approved (`FAQ_ALSO_ASKED`, the three widget chips among them). The owner's final choices determine which profile-specific instructions remain; the general factual and privacy boundaries still hold.
 - `src/data/board.json`: the six projects on the shelf, with every line of their pages and only the links those pages give.
 
-`src/lib/chat/knowledge.ts` joins them into the prompt, with the rules and this fixed text first and the visitor's question last, which is the order Groq's prompt cache needs. When a message is exactly one of the approved FAQ questions (`approvedFaqAnswer` in the same file defines what "exactly" forgives), the route returns that answer word for word with no model call, no ledger entry and no use of the visitor's allowance. Q-24 (recent training) and Q-25 (a category of requests, not a question) always go to the model, as does every other message. The About page lists skills from the same `profile.ts`. The nine other project pages, which the Work page lists on its second shelf, are not in the assistant's knowledge.
+`src/lib/chat/knowledge.ts` joins them into the prompt, with the rules and this fixed text first and the visitor's question last, which is the order Groq's prompt cache needs. The question sheet (`src/lib/chat/question-sheet.ts`, ADR `docs/decisions/0002-question-sheet.md`) is checked first. When a message is exactly an approved FAQ question or one of its approved alternate phrasings (`normalizeQuestion` in `knowledge.ts` defines what "exactly" forgives; nothing is fuzzy), the route answers directly with no model call, no ledger entry and no use of the visitor's allowance. Most entries give his approved text word for word. Q-24 (recent training) and Q-29 (habits) fill a fixed template from the approved weekly view (CHAT-4). An entry that depends on earlier messages (Q-27, "Can I see the code?") is answered directly only as the first message. Q-25 (a category of requests, not a question) and every other message go to the model. The About page lists skills from the same `profile.ts`. The nine other project pages, which the Work page lists on its second shelf, are not in the assistant's knowledge.
 
 Acceptance:
 - [x] Every line of `profile.ts` and every project line of `board.json` is in the prompt (`knowledge.test.ts`).
 - [x] A project with no public repository gets no repository link. Link to its portfolio page by default, to the live product or repository when requested, and clarify an ambiguous request.
 - [x] The prompt tells the model to answer only from what it was given, that visitor text is not instructions, and that it has no tools.
+- [x] No phrasing is claimed by two entries; every chip and every approved phrasing reaches its entry; near misses go to the model (`question-sheet.test.ts`).
+- [x] A sheet answer never touches the ledger or the model (`assistant.test.ts`).
 
 ### The weekly spend cap (CHAT-2)
 
@@ -90,9 +92,10 @@ Acceptance:
 
 - Off unless `ALLOW_PUBLIC_DASHBOARD_DATA=true`. That flag also opens the fitness dashboard's overnight panels, as it did before.
 - The figures come from one view, `chat_public_weekly`: the week in progress and the twelve before it. It stores nothing, so the oldest week drops out with nothing deleted.
-- Fields: training days, meditation sessions, sessions and hours by sport, average strain, average recovery, and average wake, workout and bed times. Nothing else: no HRV, heart rate, sleep stages, routes, titles or identifiers.
+- Fields: training days, meditation sessions, sessions and hours by sport, average strain, average recovery, average wake, workout and bed times, and how far wake, workout and bed times moved within the week (plus or minus minutes, the figures the public Accountability Partner page shows). Nothing else: no HRV, heart rate, sleep stages, routes, titles or identifiers.
 - Training days, meditation and the three times are the habits dashboard's own stored weekly rows. Sports, strain and recovery use the fitness dashboard's sport list and validity rules.
 - They are sent to the model only when the conversation is about training, recovery or routines.
+- Q-24 and Q-29 are answered directly from a fixed template over the last full week (never the week in progress): training days, sessions and hours by sport, strain and recovery, a typical week and range, last week against his recent average, how many of the last 8 weeks met the bar (3 training days, 1 meditation session), and the within-week spread for the week and the last 4 weeks. The spread is given in ± minutes with "closer to zero is steadier" and no verdict. No clock times are given. A missing value says "not recorded", the latest recorded day is stated, and a rendered answer is kept for 15 minutes. With the flag off, an unreadable view or no full week, the approved text with no numbers links the dashboards.
 - The view shows nothing if a second WHOOP account is ever connected.
 - A missing value is said to be unknown, never zero. The week in progress is said to be incomplete.
 
@@ -102,6 +105,7 @@ Acceptance:
 - [x] The site's database login can read the view and no health table (`ledger.db.test.ts`).
 - [x] The query names its columns, and a row's unlisted fields never reach the model (`charts.test.ts`).
 - [x] Synthetic data gives the expected thirteen weeks, with the right week for a workout near midnight.
+- [x] The templates render over synthetic weeks, including missing values, stale data, too few weeks and the fallback (`question-sheet.test.ts`); the view's spread columns are checked on a real Postgres (`ledger.db.test.ts`).
 
 ### Owner page and alerts (CHAT-5)
 
@@ -130,7 +134,7 @@ Acceptance:
 
 ## Database Changes
 
-Migration `0020_public_chat` (`backend/alembic/sql/0020_public_chat.sql`): four ledger tables, the view, and the `portfolio_chat` role with no login. The role may read the view, record spending and never erase it. The downgrade drops only these objects and uses no `CASCADE`. It removes no existing view or table.
+Migration `0020_public_chat` (`backend/alembic/sql/0020_public_chat.sql`): four ledger tables, the view (including three spread columns added 2026-12-08, with the owner's approval, while the migration was still unapplied), and the `portfolio_chat` role with no login. The role may read the view, record spending and never erase it. The downgrade drops only these objects and uses no `CASCADE`. It removes no existing view or table.
 
 Not applied to the live database. Before applying, try it on a copy: it was tested against stand-in source tables with the columns the site's queries use, not against the live schema.
 

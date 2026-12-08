@@ -148,12 +148,55 @@ export const RECRUITER_FAQ = [
   { id: "Q-21", asker: "Recruiter", question: "What salary is he looking for?", answer: `That is not published here. Ask him at ${emailLink}.` },
   { id: "Q-22", asker: "Recruiter", question: "How can I reach him?", answer: `Email him at ${emailLink}, or find him on ${linkedInLink}.` },
   { id: "Q-23", asker: "Visitor", question: "What can this assistant answer?", answer: "Questions about Camilo's work, projects and availability, from his published profile and project pages. It cannot browse or look anything up." },
-  { id: "Q-24", asker: "Visitor", question: "How has his training been lately?", answer: "When he has turned weekly figures on, it gives the week's training days, sessions by sport and average strain and recovery, then links the Fitness Dashboard. Otherwise it gives no numbers and links the dashboard." },
+  { id: "Q-24", asker: "Visitor", question: "How has his training been lately?", answer: "I do not have his weekly figures to show here. His training is on the [Fitness Dashboard](/apps/fitness-dashboard) and his habits are on the [Accountability Partner](/apps/accountability-partner)." },
   { id: "Q-25", asker: "Visitor", question: "Anything private or off the subject (his age, his address, his HRV, a joke)", answer: `That is not published here. Reach him at ${emailLink}.` },
   { id: "Q-26", asker: "Visitor", question: "Where can I try Invoz?", answer: "Invoz is at [invoz.io](https://invoz.io). Its page here is [Invoz](/projects/invoz-ai)." },
   { id: "Q-27", asker: "Visitor", question: "Can I see the code?", answer: "Which project? Syncloom's code is public at [github.com/camilojourney/syncloom](https://github.com/camilojourney/syncloom)." },
   { id: "Q-28", asker: "Visitor", question: "Send me a link to his projects.", answer: "All of them are at [Projects](/projects). Tell me which one and I will give you its page, its live site or its code." },
+  { id: "Q-29", asker: "Visitor", question: "How consistent are his habits?", answer: "I do not have his weekly figures to show here. His training is on the [Fitness Dashboard](/apps/fitness-dashboard) and his habits are on the [Accountability Partner](/apps/accountability-partner)." },
 ] as const;
+
+/**
+ * The question sheet: other ways of asking an FAQ question that the owner approved, each answered
+ * as that entry. The chat matches them exactly, after the same clean-up as the question itself, so
+ * only wording he approved can ever be answered directly. A phrasing two entries claim fails a test.
+ */
+export const FAQ_ALSO_ASKED: Readonly<Record<string, readonly string[]>> = {
+  "Q-01": ["Is he available?", "When can he start?", "Are you available?", "When can you start?"],
+  "Q-02": ["What roles are you open to?", "What roles are you looking for?", "What kind of roles is he open to?", "What jobs is he looking for?"],
+  "Q-03": ["What level are you?", "What seniority is he?", "Is he junior or senior?"],
+  "Q-04": ["Are you open to internships?", "Would he consider an internship?"],
+  "Q-05": ["Where is he based?", "Where are you based?", "Is he open to remote work?", "Where does he live?"],
+  "Q-06": ["Does he need sponsorship?", "Does he need a visa?", "Is he authorized to work in the US?", "Do you need visa sponsorship?"],
+  "Q-07": ["How many years of experience does he have?", "How much experience do you have?", "How long has he worked?"],
+  "Q-08": ["Has he done AI work professionally?", "Does he have professional AI experience?"],
+  "Q-09": ["What are his strengths?", "What are you strongest at?", "What is he best at?"],
+  "Q-10": ["What are your technical skills?", "What technical skills does he have?", "What tools and languages does he use?"],
+  "Q-11": ["Do you write the code yourself?", "Does he code himself?", "Does he write his own code?"],
+  "Q-12": ["Do you know Rust?", "Is he familiar with Rust?"],
+  "Q-13": ["How do you test an AI workflow?", "How does he evaluate an AI workflow?", "How do you evaluate an AI workflow?"],
+  "Q-14": ["How do you handle human review of AI?", "How does he handle human review?"],
+  "Q-15": ["What did you build?", "What has he built?", "What projects has he built?", "What are his projects?"],
+  "Q-16": ["Has he worked with clients?", "Does he have consulting experience?", "Have you worked with clients?"],
+  "Q-17": ["What did he study?", "What is your education?", "Where did he go to school?", "What degrees does he have?"],
+  "Q-18": ["What did you do before AI?", "What was his career before AI?"],
+  "Q-19": ["What kind of company are you looking for?", "What type of company is he looking for?"],
+  "Q-20": ["What languages do you speak?", "Which languages does he speak?", "Does he speak Spanish?"],
+  "Q-21": ["What are his salary expectations?", "What salary are you looking for?", "What is his salary expectation?"],
+  "Q-22": ["How can I contact him?", "How do I reach you?", "How can I contact you?", "What is his email?"],
+  "Q-23": ["What can you answer?", "What can I ask you?", "What can you help with?"],
+  "Q-24": ["How has your training been lately?", "How has he been training lately?", "How is his training going?", "How consistent is his training?"],
+  "Q-26": ["Where can I use Invoz?", "Where is Invoz?", "Is there a link to Invoz?"],
+  "Q-27": ["Can I see his code?", "Is the code public?"],
+  "Q-28": ["Send me a link to your projects.", "Where are his projects?", "Link to his projects"],
+  "Q-29": ["What are his habits?", "How are his habits lately?"],
+};
+
+/** Entries whose answer depends on what was said earlier. They are answered directly only as the first message. */
+export const CONTEXT_DEPENDENT_FAQ: readonly string[] = ["Q-27"];
+
+/** The buttons the widget offers a first-time visitor. Each is also an approved phrasing on the sheet. */
+export const CHAT_SUGGESTIONS = ["How do you test an AI workflow?", "What did you build?", "What roles are you open to?"] as const;
 
 /** A short, factual fallback for the visitor when the model is unavailable. */
 export const RECRUITER_FACTS = {

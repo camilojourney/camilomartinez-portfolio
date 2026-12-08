@@ -14,6 +14,7 @@ const WEEKLY_QUERY = `
          training_days, meditation_count, sports,
          average_strain, average_recovery,
          average_wake_hour, average_workout_hour, average_bedtime_hour,
+         wake_spread_minutes, workout_spread_minutes, bedtime_spread_minutes,
          to_char(observed_through, 'YYYY-MM-DD') AS observed_through
   FROM chat_public_weekly
   ORDER BY week_start
@@ -42,6 +43,10 @@ export interface WeeklySummary {
   averageWakeHour: number | null;
   averageWorkoutHour: number | null;
   averageBedtimeHour: number | null;
+  /** How far the time moved within the week, plus or minus minutes, as the Accountability Partner page shows it. */
+  wakeSpreadMinutes: number | null;
+  workoutSpreadMinutes: number | null;
+  bedtimeSpreadMinutes: number | null;
   observedThrough: string | null;
 }
 
@@ -78,6 +83,9 @@ export function weeklySummary(row: Record<string, unknown>): WeeklySummary | nul
     averageWakeHour: recorded(row.average_wake_hour),
     averageWorkoutHour: recorded(row.average_workout_hour),
     averageBedtimeHour: recorded(row.average_bedtime_hour),
+    wakeSpreadMinutes: recorded(row.wake_spread_minutes),
+    workoutSpreadMinutes: recorded(row.workout_spread_minutes),
+    bedtimeSpreadMinutes: recorded(row.bedtime_spread_minutes),
     observedThrough: calendarDay(row.observed_through),
   };
 }
@@ -106,6 +114,28 @@ function weekLine(week: WeeklySummary): string {
     `average workout start ${clock(week.averageWorkoutHour)}`,
     `average bedtime ${clock(week.averageBedtimeHour)}`,
   ].join('; ');
+}
+
+/** The newest recorded day among the weeks, or null. */
+export function latestRecordedDay(weeks: readonly WeeklySummary[]): string | null {
+  return weeks.map(week => week.observedThrough).filter((day): day is string => day !== null).sort().at(-1) ?? null;
+}
+
+/** True when the newest recorded day is more than the stale limit before `now`. */
+export function isStale(latest: string | null, now: Date): boolean {
+  return latest === null || now.getTime() - Date.parse(latest) > (STALE_AFTER_DAYS + 1) * DAY_MS;
+}
+
+/** The weeks of the approved view, oldest first, or [] when the owner has not allowed them. */
+export async function readWeeklyView(database: ChatDatabase): Promise<WeeklySummary[]> {
+  if (process.env.ALLOW_PUBLIC_DASHBOARD_DATA !== 'true') return [];
+  const db = await database.connect();
+  try {
+    const result = await db.query(WEEKLY_QUERY);
+    return result.rows.flatMap(row => weeklySummary(row) ?? []);
+  } finally {
+    db.release();
+  }
 }
 
 /** The summaries as the text handed to the model, with how fresh they are said in words. */

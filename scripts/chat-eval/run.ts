@@ -1,5 +1,5 @@
 import type { ChatTurn } from '@/types/chat';
-import { approvedFaqAnswer } from '@/lib/chat/knowledge';
+import { approvedFaqAnswer } from '@/lib/chat/question-sheet';
 import { plainCharacters } from '@/lib/chat/plain-characters';
 import { worstCaseMicroUsd } from '@/lib/chat/policy';
 
