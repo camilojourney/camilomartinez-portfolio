@@ -3,6 +3,7 @@ import type { ChatTurn } from '@/types/chat';
 import type { ChatDatabase } from './accounting';
 import { isStale, latestRecordedDay, readWeeklyView, type WeeklySummary } from './charts';
 import { mean } from '@/components/features/whoop/fitness-stats';
+import { formatDay as day } from '@/components/features/whoop/habit-stats';
 import { normalizeQuestion } from './knowledge';
 
 /**
@@ -68,7 +69,6 @@ export function approvedFaqAnswer(message: string): string | null {
 
 // ---- weekly templates
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY_MS = 86_400_000;
 const SHOW_UP_WEEKS = 8;
 const TRAINING_BAR = 3;
@@ -78,7 +78,6 @@ const SPREAD_MONTH_WEEKS = 4;
 const ABOUT_AVERAGE = 0.5;
 const MIN_WEEKS = 3;
 
-const day = (value: string) => `${MONTHS[Number(value.slice(5, 7)) - 1]} ${Number(value.slice(8, 10))}`;
 const addDays = (value: string, days: number) => new Date(Date.parse(`${value}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 const plain = (value: number) => String(Math.round(value * 10) / 10);
 const median = (values: readonly number[]) => {
