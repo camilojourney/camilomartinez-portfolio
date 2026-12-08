@@ -2,6 +2,7 @@ import { CONTEXT_DEPENDENT_FAQ, FAQ_ALSO_ASKED, RECRUITER_FAQ } from '@/data/pro
 import type { ChatTurn } from '@/types/chat';
 import type { ChatDatabase } from './accounting';
 import { isStale, latestRecordedDay, readWeeklyView, type WeeklySummary } from './charts';
+import { mean } from '@/components/features/whoop/fitness-stats';
 import { normalizeQuestion } from './knowledge';
 
 /**
@@ -80,7 +81,6 @@ const MIN_WEEKS = 3;
 const day = (value: string) => `${MONTHS[Number(value.slice(5, 7)) - 1]} ${Number(value.slice(8, 10))}`;
 const addDays = (value: string, days: number) => new Date(Date.parse(`${value}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 const plain = (value: number) => String(Math.round(value * 10) / 10);
-const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const median = (values: readonly number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = sorted.length >> 1;
