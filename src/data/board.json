@@ -302,7 +302,7 @@
           "heading": "How it works",
           "items": [
             "Pulls open roles from company career systems (Greenhouse, Lever, Ashby) through their APIs.",
-            "Classifies each role with an LLM.",
+            "Job Tracker scores and ranks job listings: an AI model classifies each listing, then fixed rules score and rank them.",
             "Ranks roles with written rules, so the model cannot override the evidence.",
             "Shows the reason and the official link behind every recommendation. Each application and message stays in the person's hands.",
             "Finds the direct contact of a company's recruiter, or of other people worth reaching, through the Hunter API."
