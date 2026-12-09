@@ -28,6 +28,7 @@ describe('which questions get the weekly figures', () => {
     for (const question of [
       'How many workouts did you do last week?', 'what time do you wake up', 'Do you meditate?', 'How is your recovery?',
       'did you run this week', 'How much do you box?', 'Tell me about your WHOOP data', 'what is your bedtime',
+      'What was his week?', 'How was last month?', 'How is his meditation consistency?',
     ]) {
       expect(asksAboutFitness([question]), question).toBe(true);
     }
@@ -36,7 +37,7 @@ describe('which questions get the weekly figures', () => {
   it('leaves them out of questions about work', () => {
     for (const question of [
       'What did you build?', 'What roles are you open to?', 'How do you test an AI workflow?', 'Tell me about Syncloom',
-      'Where did you study?', 'What is your background?',
+      'Where did you study?', 'What is your background?', 'Can he start next week?',
     ]) {
       expect(asksAboutFitness([question]), question).toBe(false);
     }
@@ -86,7 +87,8 @@ describe('the text handed to the model', () => {
   it('names the week, each figure and its unit', () => {
     const text = summariesText([week], now);
     expect(text).toContain('Weeks run Sunday to Saturday');
-    expect(text).toContain('- Week of 2026-11-22; training days 4; meditation sessions 3; sessions by sport boxing 2 (2.5 h), running 1 (0.8 h); average strain 12.4; average recovery 63%; average wake time 06:45; average workout start 18:30; average bedtime 23:15');
+    expect(text).toContain('- Week of 2026-11-22; training days 4; meditation sessions 3; sessions by sport boxing 2 (2.5 h), running 1 (0.8 h); average strain 12.4; average recovery 63%');
+    expect(text).not.toMatch(/wake time|workout start|bedtime|\d\d:\d\d|24-hour/);
   });
 
   it('marks the week in progress and says unknown for what was not recorded', () => {
@@ -99,9 +101,9 @@ describe('the text handed to the model', () => {
     expect(text.split('\n').at(-1)).not.toMatch(/\b0\b/);
   });
 
-  it('shows a bedtime after midnight on the clock', () => {
+  it('gives no clock times, even for a bedtime after midnight', () => {
     const late = weeklySummary({ ...row, average_bedtime_hour: '0.50' })!;
-    expect(summariesText([late], now)).toContain('average bedtime 00:30');
+    expect(summariesText([late], now)).not.toMatch(/bedtime|\d\d:\d\d/);
   });
 
   it('says how fresh the figures are', () => {

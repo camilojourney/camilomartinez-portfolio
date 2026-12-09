@@ -161,7 +161,7 @@ export function renderTraining(weeks: readonly WeeklySummary[], now: Date): stri
     `Average strain was ${strain} and average recovery ${recovery}.`,
     ...trainingPattern(full, last),
     ...trainingShowUp(full),
-    freshness(full, now),
+    freshness(weeks, now),
     'More on the [Fitness Dashboard](/apps/fitness-dashboard).',
   ].join(' ');
 }
@@ -183,7 +183,7 @@ export function renderHabits(weeks: readonly WeeklySummary[], now: Date): string
     `Last full week (${day(last.weekStart)} to ${day(addDays(last.weekStart, 6))}) ${trained} and ${meditation}.`,
     ...steadiness(full, last),
     ...(showedUp.length ? [`He ${showedUp.join(' and ')}.`] : []),
-    freshness(full, now),
+    freshness(weeks, now),
     'More on the [Accountability Partner](/apps/accountability-partner).',
   ].join(' ');
 }

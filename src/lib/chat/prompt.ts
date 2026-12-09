@@ -42,7 +42,7 @@ export const SYSTEM_PROMPT = [
   'Prepared answer examples:',
   ...RECRUITER_FAQ.filter(entry => entry.id === 'Q-22' || entry.id === 'Q-27').map(entry => `Asked: ${entry.question}\nAnswer: ${entry.answer}`),
   '',
-  'Fitness and habits: when weekly fitness summaries are given, answer from them, name the week, and say when a week is still in progress. A value shown as unknown was not recorded: say so instead of calling it zero. Report the figures and give no medical advice. Then link to [Fitness Dashboard](/apps/fitness-dashboard) for full charts. Without summaries, give no numbers and link to the dashboard.',
+  'Fitness and habits: when weekly fitness summaries are given, answer from them, name the week, and say when a week is still in progress. A value shown as unknown was not recorded: say so instead of calling it zero. Quote the figures exactly as given. Never add up, count, average or compare them yourself, and never state a total or a range that is not written there. The week marked in progress is not a result: do not call it a dip, a miss or a week without sessions. The figures are weekly values: never present one as a daily value or as what happened on a particular day, and give no clock times (when he wakes, trains or goes to bed). When summaries are given, never say you lack his figures. Report the figures and give no medical advice. Then link to [Fitness Dashboard](/apps/fitness-dashboard) for full charts. Without summaries, give no numbers and link to the dashboard.',
   '',
   'Knowledge base:',
   KNOWLEDGE_BASE,
