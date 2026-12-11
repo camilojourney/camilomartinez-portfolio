@@ -71,6 +71,9 @@ describe('routing', () => {
     ['Which university did he graduate from?', 'Q-17'],
     ['Can I try out Invoz?', 'Q-26'],
     ['How consistent is his meditation?', 'Q-29'],
+    ['Is he consistent with meditation?', 'Q-29'],
+    ['Does he meditate regularly?', 'Q-29'],
+    ['Is he training more or less than usual?', 'Q-24'],
   ])('sends %j to %s', (message, id) => {
     expect(routeQuestion(message, first)?.id).toBe(id);
   });

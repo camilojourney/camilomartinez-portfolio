@@ -185,11 +185,11 @@ export const FAQ_ALSO_ASKED: Readonly<Record<string, readonly string[]>> = {
   "Q-21": ["What are his salary expectations?", "What salary are you looking for?", "What is his salary expectation?"],
   "Q-22": ["How can I contact him?", "How do I reach you?", "How can I contact you?", "What is his email?"],
   "Q-23": ["What can you answer?", "What can I ask you?", "What can you help with?"],
-  "Q-24": ["How has your training been lately?", "How has he been training lately?", "How is his training going?", "How consistent is his training?"],
+  "Q-24": ["How has your training been lately?", "How has he been training lately?", "How is his training going?", "How consistent is his training?", "Is he training more or less than usual?"],
   "Q-26": ["Where can I use Invoz?", "Where is Invoz?", "Is there a link to Invoz?", "Can I try out Invoz?", "Where can I try Invoz?"],
   "Q-27": ["Can I see his code?", "Is the code public?"],
   "Q-28": ["Send me a link to your projects.", "Where are his projects?", "Link to his projects"],
-  "Q-29": ["What are his habits?", "How are his habits lately?", "How consistent is his meditation?", "How consistent are his habits lately?"],
+  "Q-29": ["What are his habits?", "How are his habits lately?", "How consistent is his meditation?", "How consistent are his habits lately?", "Is he consistent with meditation?", "Does he meditate regularly?"],
 };
 
 /** Entries whose answer depends on what was said earlier. They are answered directly only as the first message. */
