@@ -25,7 +25,7 @@ const STALE_AFTER_DAYS = 2;
 const DAY_MS = 86_400_000;
 
 // Words that mark a question as being about training, recovery or routines.
-const FITNESS_TOPIC = /\b(fitness|health|habit|workout|work(?:ed|ing|s)? out|exercis|train|gym|sport|run(?:s|ning)?\b|ran\b|box|lift|strain|recover|meditat|sleep|bedtime|wake|woke|whoop|strava)/i;
+const FITNESS_TOPIC = /\b(fitness|health|habit|workout|work(?:ed|ing|s)? out|exercis|train|gym|sport|run(?:s|ning)?\b|ran\b|box|lift|strain|recover|meditat|sleep|bedtime|wake|woke|whoop|strava|consisten|\b(?:his|the|last|this|past) (?:week|month)s?\b)/i;
 
 /** True when any of the texts touches fitness or habits. Only then are the weekly figures sent. */
 export function asksAboutFitness(texts: readonly string[]): boolean {
@@ -92,13 +92,6 @@ export function weeklySummary(row: Record<string, unknown>): WeeklySummary | nul
 
 const shown = (value: number | null, unit = '') => (value === null ? 'unknown' : `${value}${unit}`);
 
-/** 6.75 as "06:45". A bedtime after midnight is stored above 24 by some weeks, so it wraps. */
-function clock(hour: number | null): string {
-  if (hour === null) return 'unknown';
-  const minutes = Math.round(hour * 60) % (24 * 60);
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-}
-
 function weekLine(week: WeeklySummary): string {
   const sports = week.sports.length
     ? week.sports.map(s => `${s.sport} ${s.sessions} (${s.hours} h)`).join(', ')
@@ -110,9 +103,6 @@ function weekLine(week: WeeklySummary): string {
     `sessions by sport ${sports}`,
     `average strain ${shown(week.averageStrain)}`,
     `average recovery ${shown(week.averageRecovery, '%')}`,
-    `average wake time ${clock(week.averageWakeHour)}`,
-    `average workout start ${clock(week.averageWorkoutHour)}`,
-    `average bedtime ${clock(week.averageBedtimeHour)}`,
   ].join('; ');
 }
 
@@ -148,7 +138,7 @@ export function summariesText(weeks: readonly WeeklySummary[], now: Date): strin
       ? `The latest recorded day is ${latest}, more than ${STALE_AFTER_DAYS} days ago: say the figures may be out of date.`
       : `The latest recorded day is ${latest}.`;
   return [
-    'Weeks run Sunday to Saturday, oldest first. Times are local, on a 24-hour clock. Strain is on WHOOP\'s 0 to 21 scale.',
+    'Weeks run Sunday to Saturday, oldest first. Strain is on WHOOP\'s 0 to 21 scale.',
     freshness,
     ...weeks.map(weekLine),
   ].join('\n');

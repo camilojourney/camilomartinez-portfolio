@@ -60,6 +60,20 @@ describe('routing', () => {
     ['What are his habits?', 'Q-29'],
     ['How consistent are his habits?', 'Q-29'],
     ['Can I see his code?', 'Q-27'],
+    ['Does he have any AI experience from a company he worked for?', 'Q-08'],
+    ['Did he ever do AI work at a job, or only on his own?', 'Q-08'],
+    ['How many years of AI experience does he have?', 'Q-07'],
+    ['Does he need a work visa?', 'Q-06'],
+    ['Can he work remotely?', 'Q-05'],
+    ['Which programming languages does he know?', 'Q-10'],
+    ['Does a person check what Syncloom writes before it goes out?', 'Q-14'],
+    ['Has he done any freelance or client projects?', 'Q-16'],
+    ['Which university did he graduate from?', 'Q-17'],
+    ['Can I try out Invoz?', 'Q-26'],
+    ['How consistent is his meditation?', 'Q-29'],
+    ['Is he consistent with meditation?', 'Q-29'],
+    ['Does he meditate regularly?', 'Q-29'],
+    ['Is he training more or less than usual?', 'Q-24'],
   ])('sends %j to %s', (message, id) => {
     expect(routeQuestion(message, first)?.id).toBe(id);
   });
@@ -76,6 +90,9 @@ describe('routing', () => {
     'What languages does he know?',
     'What roles are you open to? And the salary?',
     'Is he senior?',
+    'Can he work in the US without a work visa?',
+    'Can he write Rust code by hand?',
+    'What was his week?',
     '',
     'Anything private or off the subject (his age, his address, his HRV, a joke)',
   ])('sends %j to the model', message => {
@@ -137,6 +154,15 @@ describe('the training answer', () => {
   it('says the figures may be out of date once the latest day is old', () => {
     expect(renderTraining(synthetic(), new Date('2026-12-30T00:00:00Z'))).toMatch(/may be out of date/);
     expect(renderTraining(synthetic(), NOW)).not.toMatch(/out of date/);
+  });
+
+  it('counts the week in progress for freshness, so a full week ending days ago is not called old', () => {
+    // Last full week ends Dec 5, the week in progress has data through Dec 6: on Dec 8 the figures are 2.5 days old.
+    const later = new Date('2026-12-08T12:00:00Z');
+    expect(renderTraining(synthetic(), later)).toContain('The latest recorded day is Dec 6.');
+    expect(renderTraining(synthetic(), later)).not.toMatch(/out of date/);
+    expect(renderHabits(synthetic(), later)).toContain('The latest recorded day is Dec 6.');
+    expect(renderHabits(synthetic(), later)).not.toMatch(/out of date/);
   });
 
   it('drops an indicator that has too few weeks instead of inventing one', () => {

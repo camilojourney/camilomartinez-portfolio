@@ -425,16 +425,16 @@ describe.skipIf(!ADMIN_URL)('the ledger on a real Postgres', { timeout: 30_000 }
       expect(lines[2]).toContain(`Week of ${day(-84)};`);
       expect(lines.at(-2)).toBe(
         `- Week of ${day(-7)}; training days 4; meditation sessions 3; sessions by sport boxing 2 (2.5 h), running 1 (1 h), weightlifting 2 (1.5 h); `
-        + 'average strain 12; average recovery 70%; average wake time 06:45; average workout start 18:30; average bedtime 23:15',
+        + 'average strain 12; average recovery 70%',
       );
       expect(lines.at(-1)).toBe(
         `- Week of ${day(0)} (still in progress, not a full week); training days unknown; meditation sessions unknown; sessions by sport boxing 1 (1 h); `
-        + 'average strain unknown; average recovery unknown; average wake time unknown; average workout start unknown; average bedtime unknown',
+        + 'average strain unknown; average recovery unknown',
       );
       // A week with nothing recorded says so and invents nothing.
       expect(lines[3]).toBe(
         `- Week of ${day(-77)}; training days unknown; meditation sessions unknown; sessions by sport none recorded; `
-        + 'average strain unknown; average recovery unknown; average wake time unknown; average workout start unknown; average bedtime unknown',
+        + 'average strain unknown; average recovery unknown',
       );
       expect(lines.join('\n')).not.toMatch(/swim|61|hrv/i);
     });
