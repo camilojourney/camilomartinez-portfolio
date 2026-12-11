@@ -93,7 +93,7 @@ pnpm exec tsx scripts/chat-eval/review-cli.ts results cases.json run.json result
 An optional last argument to the results command is a JSON list of small proposed
 fixes (see the `Fix` type). The results page queues the owner's selected fixes but
 never writes application code. Stop the proxy after grading. The owner must accept
-the first-run calibration result before using the judge alone.
+the first-run calibration result before using the judge alone. Why owner labels are taken before the verdict is shown: [human review of LLM judges](../research/2026-12-07-human-review-of-llm-judge.md).
 
 Keep the approximately eight held-out cases in the owner's own file. Only the owner
 runs the `holdout` command (same arguments and explicit spend approval as `run`).
